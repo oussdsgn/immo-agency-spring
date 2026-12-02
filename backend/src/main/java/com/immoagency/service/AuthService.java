@@ -1,0 +1,21 @@
+package com.immoagency.service;
+
+import com.immoagency.dto.auth.*;
+
+/** Comptes : inscription, connexion, premier administrateur, mot de passe oublié. */
+public interface AuthService {
+    AuthResponse registerResident(RegisterResidentRequest request);
+
+    AuthResponse registerStaff(RegisterStaffRequest request);
+
+    AuthResponse login(LoginRequest request);
+
+    UserDto me();
+
+    /** Le premier compte agence devient administrateur, une seule fois. */
+    boolean bootstrapAdmin();
+
+    void requestPasswordReset(PasswordResetRequest request);
+
+    void confirmPasswordReset(PasswordResetConfirm request);
+}

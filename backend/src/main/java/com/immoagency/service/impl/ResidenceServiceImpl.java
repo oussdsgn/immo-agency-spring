@@ -1,0 +1,185 @@
+package com.immoagency.service.impl;
+
+import com.immoagency.dto.agency.*;
+import com.immoagency.entity.*;
+import com.immoagency.exception.ApiException;
+import com.immoagency.mapper.RealEstateMapper;
+import com.immoagency.repository.*;
+import com.immoagency.security.AccessCodeGenerator;
+import com.immoagency.service.ResidenceService;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class ResidenceServiceImpl implements ResidenceService {
+
+    private final ResidenceRepository residences;
+    private final BuildingRepository buildings;
+    private final UnitRepository units;
+    private final MembershipRepository memberships;
+    private final ReportRepository reports;
+    private final AccessCodeGenerator codes;
+    private final RealEstateMapper mapper;
+
+    public ResidenceServiceImpl(ResidenceRepository residences, BuildingRepository buildings, UnitRepository units,
+            MembershipRepository memberships, ReportRepository reports, AccessCodeGenerator codes, RealEstateMapper mapper) {
+        this.residences = residences;
+        this.buildings = buildings;
+        this.units = units;
+        this.memberships = memberships;
+        this.reports = reports;
+        this.codes = codes;
+        this.mapper = mapper;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ResidenceSummaryDto> list() {
+        Map<UUID, Long> buildingCount = buildings.findAll().stream()
+                .collect(Collectors.groupingBy(b -> b.getResidence().getId(), Collectors.counting()));
+        Map<UUID, Long> unitCount = units.findAll().stream()
+                .collect(Collectors.groupingBy(u -> u.getBuilding().getResidence().getId(), Collectors.counting()));
+        Map<UUID, Long> open = reports.findAllForAgency().stream().filter(r -> r.getStatus().isOpen())
+                .collect(Collectors.groupingBy(r -> r.getUnit().getBuilding().getResidence().getId(), Collectors.counting()));
+        return residences.findAllByOrderByNameAsc().stream()
+                .map(r -> new ResidenceSummaryDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getPalette(), r.getStyle(), r.getFloors(),
+                        buildingCount.getOrDefault(r.getId(), 0L).intValue(), unitCount.getOrDefault(r.getId(), 0L).intValue(),
+                        open.getOrDefault(r.getId(), 0L)))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResidenceDetailDto get(UUID id) {
+        Residence r = residences.findById(id).orElseThrow(() -> ApiException.notFound("Résidence"));
+        Map<UUID, List<Membership>> members = memberships.findByResidence(id).stream()
+                .collect(Collectors.groupingBy(m -> m.getUnit().getId()));
+        return mapper.toDetail(r, buildings.findByResidenceIdOrderByNameAsc(id), units.findByResidence(id), members);
+    }
+
+    @Override
+    public ResidenceDetailDto create(ResidenceRequest req) {
+        Residence r = new Residence();
+        r.setCreatedAt(Instant.now());
+        apply(r, req);
+        residences.save(r);
+        return get(r.getId());
+    }
+
+    @Override
+    public ResidenceDetailDto update(UUID id, ResidenceRequest req) {
+        Residence r = residences.findById(id).orElseThrow(() -> ApiException.notFound("Résidence"));
+        apply(r, req);
+        return get(id);
+    }
+
+    private static void apply(Residence r, ResidenceRequest q) {
+        r.setName(q.name().trim());
+        r.setAddress(trim(q.address(), ""));
+        r.setCity(trim(q.city(), ""));
+        r.setManagerName(trim(q.managerName(), null));
+        r.setPhone(trim(q.phone(), null));
+        r.setEmail(trim(q.email(), null));
+        r.setEmergencyPhone(trim(q.emergencyPhone(), null));
+        r.setGuardPhone(trim(q.guardPhone(), null));
+        r.setAmenities(q.amenities() == null ? new HashSet<>() : new HashSet<>(q.amenities()));
+        r.setPalette(q.palette() == null ? "sand" : q.palette());
+        r.setStyle(q.style() == null ? "block" : q.style());
+        r.setFloors(q.floors() == null ? 5 : q.floors());
+    }
+
+    private static String trim(String s, String fallback) {
+        return s == null || s.isBlank() ? fallback : s.trim();
+    }
+
+    @Override
+    public void delete(UUID id) {
+        Residence r = residences.findById(id).orElseThrow(() -> ApiException.notFound("Résidence"));
+        if (reports.existsForResidence(id)) {
+            throw ApiException.conflict("in_use", "Des signalements sont liés à cette résidence : suppression impossible");
+        }
+        units.deleteAll(units.findByResidence(id));
+        units.flush();
+        residences.delete(r);
+    }
+
+    @Override
+    public ResidenceDetailDto addBuilding(UUID residenceId, BuildingRequest req) {
+        Residence r = residences.findById(residenceId).orElseThrow(() -> ApiException.notFound("Résidence"));
+        if (buildings.existsByResidenceIdAndNameIgnoreCase(residenceId, req.name().trim())) {
+            throw ApiException.conflict("duplicate", "Ce bâtiment existe déjà");
+        }
+        Building b = new Building();
+        b.setResidence(r);
+        b.setName(req.name().trim());
+        buildings.save(b);
+        return get(residenceId);
+    }
+
+    @Override
+    public void deleteBuilding(UUID buildingId) {
+        Building b = buildings.findById(buildingId).orElseThrow(() -> ApiException.notFound("Bâtiment"));
+        if (!units.findByBuildingId(buildingId).isEmpty()) {
+            throw ApiException.conflict("in_use", "Supprimez d’abord les logements de ce bâtiment");
+        }
+        buildings.delete(b);
+    }
+
+    @Override
+    public UnitDto addUnit(UUID buildingId, UnitRequest req) {
+        Building b = buildings.findById(buildingId).orElseThrow(() -> ApiException.notFound("Bâtiment"));
+        if (units.findByBuildingId(buildingId).stream().anyMatch(u -> u.getNumber().equalsIgnoreCase(req.number().trim()))) {
+            throw ApiException.conflict("duplicate", "Ce numéro de logement existe déjà dans le bâtiment");
+        }
+        Unit u = new Unit();
+        u.setBuilding(b);
+        u.setNumber(req.number().trim());
+        u.setFloor(req.floor());
+        u.setAreaSqm(req.areaSqm());
+        u.setRooms(req.rooms());
+        u.setAccessCode(freeCode());
+        u.setCreatedAt(Instant.now());
+        units.save(u);
+        return new UnitDto(u.getId(), u.getFloor(), u.getNumber(), u.getAreaSqm(), u.getRooms(), u.getAccessCode(), List.of());
+    }
+
+    private String freeCode() {
+        for (int i = 0; i < 5; i++) {
+            String code = codes.next();
+            if (!units.existsByAccessCode(code)) {
+                return code;
+            }
+        }
+        throw new IllegalStateException("Aucun code libre trouvé");
+    }
+
+    @Override
+    public void deleteUnit(UUID unitId) {
+        Unit u = units.findById(unitId).orElseThrow(() -> ApiException.notFound("Logement"));
+        if (reports.existsByUnitId(unitId)) {
+            throw ApiException.conflict("in_use", "Des signalements sont liés à ce logement : suppression impossible");
+        }
+        units.delete(u);
+    }
+
+    /** Nouveau code : l’ancien cesse de fonctionner, les comptes déjà rattachés restent liés. */
+    @Override
+    public String regenerateCode(UUID unitId) {
+        Unit u = units.findById(unitId).orElseThrow(() -> ApiException.notFound("Logement"));
+        u.setAccessCode(freeCode());
+        return u.getAccessCode();
+    }
+
+    @Override
+    public void removeMember(UUID unitId, UUID userId) {
+        memberships.delete(memberships.findByUserIdAndUnitId(userId, unitId).orElseThrow(() -> ApiException.notFound("Occupant")));
+    }
+
+}

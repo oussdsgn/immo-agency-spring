@@ -1,0 +1,55 @@
+# Configuration IMMO Agency — les secrets viennent de variables d’environnement.
+spring:
+  application:
+    name: immo-agency-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/immo}
+    username: ${DB_USER:immo}
+    password: ${DB_PASSWORD:immo}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: always
+  servlet:
+    multipart:
+      enabled: false
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 1MB
+    max-swallow-size: 12MB
+
+app:
+  jwt:
+    # 256 bits minimum, en Base64. À remplacer en production (variable JWT_SECRET).
+    secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWNoYW5nZS1tZS1pbi1wcm9kdWN0aW9uLTEyMzQ1Ng==}
+    ttl: PT12H
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,https://localhost,capacitor://localhost}
+  # Lien envoyé par e-mail pour réinitialiser un mot de passe.
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  mail-from: ${MAIL_FROM:no-reply@immo-agency.dz}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
