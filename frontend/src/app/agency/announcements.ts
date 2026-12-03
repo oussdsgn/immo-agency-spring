@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Api } from '../core/api.service';
+import { problem } from '../core/http';
+import { Loader } from '../core/load';
+import { AnnouncementDto, ResidenceSummaryDto } from '../core/models';
+import { Icon } from '../shared/icon';
+import { Loading } from '../shared/states';
+import { Toasts } from '../shared/toast';
+import { PageHeader, fr } from './ui';
+
+/** Annonces bilingues (FR/AR) envoyées aux résidents d’une résidence. */
+@Component({
+  selector: 'app-announcements',
+  imports: [FormsModule, Icon, Loading, PageHeader],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-page-header title="Annonces" subtitle="Informez les résidents d’une résidence (notification dans l’application)" />
+    <form class="card mb-6 grid gap-4 p-5 lg:grid-cols-2" (ngSubmit)="publish()">
+      <label class="lg:col-span-2"><span class="label">Résidence</span>
+        <select class="input" name="res" [(ngModel)]="residenceId" required>
+          <option value="" disabled>Choisir…</option>
+          @for (r of residences(); track r.id) { <option [value]="r.id">{{ r.name }}</option> }
+        </select></label>
+      <label><span class="label">Titre (français)</span><input class="input" name="tf" maxlength="120" [(ngModel)]="titleFr" /></label>
+      <label><span class="label">العنوان (arabe)</span><input class="input" name="ta" dir="rtl" lang="ar" maxlength="120" [(ngModel)]="titleAr" /></label>
+      <label><span class="label">Message (français)</span><textarea class="input" name="bf" rows="4" maxlength="2000" [(ngModel)]="bodyFr"></textarea></label>
+      <label><span class="label">الرسالة (arabe)</span><textarea class="input" name="ba" dir="rtl" lang="ar" rows="4" maxlength="2000" [(ngModel)]="bodyAr"></textarea></label>
+      <label class="flex items-center gap-2 text-sm font-semibold text-ink"><input type="checkbox" class="size-4 accent-brand" name="imp" [(ngModel)]="important" />Annonce importante</label>
+      <div class="lg:text-end"><button type="submit" class="btn-primary" [disabled]="busy()"><app-icon name="Megaphone" [size]="16" />Publier</button></div>
+      @if (error()) { <p class="field-error lg:col-span-2" role="alert">{{ error() }}</p> }
+    </form>
+    @if (!list.data()) { <app-loading /> } @else {
+      <div class="space-y-3">
+        @for (a of list.data(); track a.id) {
+          <article class="card p-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs text-muted">@if (a.important) { <span class="me-1 rounded-full bg-attention-soft px-2 py-0.5 font-bold text-attention-ink">Important</span> }{{ a.residenceName }} · {{ date(a.publishedAt) }}</p>
+                <h3 class="mt-1 font-bold text-ink">{{ a.titleFr }}</h3>
+                <p class="mt-1 text-sm whitespace-pre-line text-ink-soft">{{ a.bodyFr }}</p>
+                <p class="mt-2 text-sm text-ink-soft" dir="rtl" lang="ar"><strong>{{ a.titleAr }}</strong> — {{ a.bodyAr }}</p>
+              </div>
+              <button type="button" class="btn-ghost text-danger-ink" (click)="remove(a)" aria-label="Supprimer l’annonce"><app-icon name="Trash2" [size]="16" /></button>
+            </div>
+          </article>
+        } @empty { <p class="card p-6 text-center text-sm text-muted">Aucune annonce publiée.</p> }
+      </div>
+    }`,
+})
+export class Announcements implements OnInit {
+  private readonly api = inject(Api);
+  private readonly toasts = inject(Toasts);
+  protected readonly list = new Loader(() => this.api.agencyAnnouncements());
+  protected readonly residences = signal<ResidenceSummaryDto[]>([]);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly date = fr.date;
+  residenceId = ''; titleFr = ''; titleAr = ''; bodyFr = ''; bodyAr = ''; important = false;
+
+  ngOnInit() {
+    void this.list.load();
+    void this.api.residences().then((r) => this.residences.set(r)).catch(() => undefined);
+  }
+
+  async publish() {
+    if (!this.residenceId) return this.error.set('Choisissez une résidence.');
+    if (this.titleFr.trim().length < 3 || !this.titleAr.trim() || this.bodyFr.trim().length < 3 || !this.bodyAr.trim())
+      return this.error.set('Renseignez le titre et le message dans les deux langues.');
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await this.api.publish({ residenceId: this.residenceId, titleFr: this.titleFr.trim(), titleAr: this.titleAr.trim(),
+        bodyFr: this.bodyFr.trim(), bodyAr: this.bodyAr.trim(), important: this.important });
+      this.titleFr = this.titleAr = this.bodyFr = this.bodyAr = '';
+      this.important = false;
+      this.toasts.show('Annonce publiée');
+      await this.list.load(true);
+    } catch (e) {
+      this.error.set(problem(e).detail ?? 'Publication impossible.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async remove(a: AnnouncementDto) {
+    if (!confirm('Supprimer cette annonce ?')) return;
+    await this.api.deleteAnnouncement(a.id);
+    await this.list.load(true);
+  }
+}

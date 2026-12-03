@@ -1,0 +1,99 @@
+# APK Android (Capacitor) autour de l’application Angular.
+# - Variable de dépôt API_URL : adresse HTTPS publique de l’API, ex. https://api.mon-agence.dz/api
+#   (Settings → Secrets and variables → Actions → Variables).
+# - Push sur main : l’APK est publié dans la release « apk-latest » :
+#   https://github.com/<owner>/<repo>/releases/latest/download/IMMO-Agency.apk
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+
+      - name: Adresse de l’API
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::warning::Variable API_URL absente : l’APK pointera vers une adresse d’exemple."
+          else
+            case "$API_URL" in https://*) ;; *) echo "::error::API_URL doit commencer par https://"; exit 1;; esac
+            sed -i "s#https://api.immo-agency.example/api#${API_URL%/}#" src/environments/environment.mobile.ts
+          fi
+          cat src/environments/environment.mobile.ts
+
+      - name: Build Angular (mobile)
+        run: npm run build:mobile
+
+      - name: Synchroniser le projet Android
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Compiler l’APK (debug)
+        working-directory: frontend/android
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Renommer l’APK
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/IMMO-Agency-${VERSION}-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/IMMO-Agency.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IMMO-Agency-apk
+          path: frontend/out/*.apk
+          if-no-files-found: error
+
+      - name: Publier la dernière version (main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release delete apk-latest --cleanup-tag --yes || true
+          gh release create apk-latest out/IMMO-Agency.apk \
+            --target "$GITHUB_SHA" \
+            --latest \
+            --title "IMMO Agency ${VERSION} — dernière version (build ${{ github.run_number }})" \
+            --notes "APK de test (debug) construit automatiquement depuis \`main\` (${GITHUB_SHA::7}).
+
+          **Installer sur Android :** ouvrez ce lien depuis le téléphone, téléchargez **IMMO-Agency.apk**, puis autorisez l’installation d’applications inconnues si Android le demande."
+
+      - name: Joindre l’APK à la release versionnée
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: frontend/out/*.apk
+          generate_release_notes: true

@@ -1,0 +1,123 @@
+# IMMO Agency — Spring Boot · Angular · PostgreSQL
+
+Application de gestion locative pour une agence immobilière :
+
+- **Espace résident** (web et APK Android) : signaler un problème avec photos, suivre l’intervention, échanger avec l’agence, noter l’intervention, recevoir les annonces de la résidence, consulter les biens à vendre ou à louer.
+- **Espace agence** (même application, sous `/agence`) : signalements en temps réel, planification des techniciens, immeubles / bâtiments / logements et codes d’accès, annonces, demandes d’achat ou de location, équipe.
+
+Interface en français et en arabe (affichage de droite à gauche).
+
+> Cette version remplace la version Firebase (dépôt `immo-agency`), conservée telle quelle.
+
+## Architecture
+
+```
+backend/    API REST Spring Boot 3.5 · Java 21 · Hibernate (JPA) · PostgreSQL · Flyway
+frontend/   Angular 22 (composants autonomes, signals) · Tailwind 4 · Capacitor (APK)
+docker-compose.yml   PostgreSQL + API + nginx (sert l’application et relaie /api)
+```
+
+### Backend : séparation des responsabilités
+
+Package `com.immoagency` :
+
+| Package | Rôle |
+|---|---|
+| `entity` | Modèle de la base de données : entités JPA/Hibernate (`User`, `Residence`, `Building`, `Unit`, `Membership`, `Report`, `ReportEvent`, `ReportMessage`, `ReportPhoto`, `Technician`, `Announcement`, `Notification`, `Listing`, `InterestRequest`, `PasswordResetToken`) et leurs énumérations. |
+| `repository` | Communication avec la base : interfaces Spring Data JPA, requêtes JPQL avec `JOIN FETCH` pour éviter le N+1. |
+| `dto` | Objets d’échange (`auth`, `resident`, `agency`) : les entités ne sont jamais exposées. Validation Bean Validation sur les requêtes. |
+| `mapper` | Conversion entité → DTO (MapStruct et mappers écrits à la main). Les champs sensibles (mot de passe, jetons) ne sortent jamais. |
+| `service` | Logique métier : interfaces dans `service`, implémentations dans `service.impl`. Transactions (`@Transactional`) sur toutes les écritures. |
+| `controller` | Points d’accès REST : ils ne contiennent aucune logique et appellent uniquement les services. |
+| `security` | Chiffrage et vérification des accès : JWT HS256 (`JwtService`, `JwtAuthenticationFilter`), hachage BCrypt(12) (`PasswordConfig`), hachage SHA-256 des jetons de réinitialisation (`TokenHasher`), règles d’accès par rôle et par logement (`AccessGuard`), protection contre la force brute (`LoginAttemptGuard`), génération des codes logement (`AccessCodeGenerator`), CORS et en-têtes (`SecurityConfig`). |
+| `exception` | Erreurs métier (`ApiException`) et réponses d’erreur homogènes (`ProblemDetail` + `code`). |
+
+Le schéma est créé par Flyway (`backend/src/main/resources/db/migration`) ; Hibernate le **valide** au démarrage (`ddl-auto: validate`).
+
+### Rôles
+
+- `RESIDENT` : voit uniquement ses logements, ses signalements et les annonces de ses résidences.
+- `PENDING_STAFF` : compte agence en attente de validation.
+- `AGENT` : gère les signalements, les techniciens, les immeubles, les annonces et les biens.
+- `ADMIN` : en plus, valide les comptes de l’équipe, supprime les résidences et charge les données de démonstration.
+
+Un résident s’inscrit avec le **code logement** (8 caractères) fourni par l’agence. Il peut ensuite rattacher d’autres logements depuis « Mes biens ».
+
+## Démarrer avec Docker
+
+```bash
+cp .env.example .env
+# Renseignez JWT_SECRET, par exemple : openssl rand -base64 32
+docker compose up -d --build
+```
+
+Ouvrez http://localhost:8081.
+
+1. Créez un compte agence (« Espace agence » → « Créer un compte »).
+2. Le tout premier compte peut devenir administrateur (« Première installation ? »).
+3. Dans **Équipe**, « Charger les données de démonstration » crée deux résidences, des techniciens et des biens. Codes logement de démonstration : `BAHIA12A`, `BAHIA14A`, `BAHIA21B`, `JARDIN4C`.
+4. Inscrivez un résident avec l’un de ces codes.
+
+## Développement
+
+Prérequis : Java 21, Maven 3.9, Node 22, Docker (pour PostgreSQL et les tests).
+
+```bash
+# Base de données
+docker run -d --name immo-pg -e POSTGRES_DB=immo -e POSTGRES_USER=immo -e POSTGRES_PASSWORD=immo -p 5432:5432 postgres:17-alpine
+
+# API (http://localhost:8080) ; les liens de réinitialisation sont affichés dans la console
+cd backend && mvn spring-boot:run -Dspring-boot.run.arguments=--app.mail.log-links=true
+
+# Application (http://localhost:4200, /api est relayé vers 8080)
+cd frontend && npm ci && npx ng serve
+```
+
+### Variables d’environnement de l’API
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/immo`, `immo`, `immo` | Connexion PostgreSQL |
+| `JWT_SECRET` | clé de développement | Clé de signature des jetons (256 bits, Base64). **Obligatoire en production.** |
+| `CORS_ORIGINS` | `http://localhost:4200,https://localhost,capacitor://localhost` | Origines autorisées (`https://localhost` = APK) |
+| `FRONTEND_URL` | `http://localhost:4200` | Adresse utilisée dans les e-mails de réinitialisation |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM` | — | Serveur SMTP (facultatif) |
+
+## Tests
+
+```bash
+# Backend : 27 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+cd backend && mvn verify
+
+# Parcours de bout en bout (12 scénarios Playwright) sur l’application lancée
+cd frontend && npx playwright test
+# contre la pile Docker :
+E2E_BASE_URL=http://localhost:8081 npx playwright test
+```
+
+Les tests backend couvrent la sécurité (jetons, rôles, force brute), l’isolation entre résidents, les parcours métier, les injections SQL / contenus malveillants et les transactions. Les tests de bout en bout couvrent l’inscription, le signalement avec photo, l’alerte en temps réel côté agence, la planification, la messagerie, l’avis du résident, la gestion des logements, les demandes sur les biens, l’arabe et le contrôle d’accès.
+
+Les e2e attendent une base vide (le premier compte devient administrateur).
+
+## APK Android
+
+Le workflow `.github/workflows/android.yml` construit l’APK à chaque push sur `main` et le publie :
+
+```
+https://github.com/oussdsgn/immo-agency-spring/releases/latest/download/IMMO-Agency.apk
+```
+
+Avant cela, définissez la variable de dépôt **`API_URL`** (Settings → Secrets and variables → Actions → Variables) avec l’adresse HTTPS publique de l’API, par exemple `https://api.mon-agence.dz/api`. L’API doit autoriser l’origine `https://localhost` dans `CORS_ORIGINS` (c’est le cas par défaut).
+
+En local (avec le SDK Android) :
+
+```bash
+cd frontend
+npm run build:mobile
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+## Intégration continue
+
+`.github/workflows/ci.yml` : tests backend, build Angular, puis démarrage de la pile Docker et parcours Playwright.

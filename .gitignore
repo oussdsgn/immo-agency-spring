@@ -17,3 +17,6 @@ frontend/android/local.properties
 .idea/
 .vscode/
 .DS_Store
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
