@@ -38,7 +38,7 @@ test('le premier compte agence devient administrateur et charge la démo depuis 
   await agency.goto('/agence/inscription');
   await agency.getByLabel('Nom complet').fill(ADMIN.name);
   await agency.getByLabel('E-mail professionnel').fill(ADMIN.email);
-  await agency.getByLabel('Mot de passe').fill(ADMIN.password);
+  await agency.getByLabel('Mot de passe', { exact: true }).fill(ADMIN.password);
   await agency.getByRole('button', { name: 'Envoyer la demande' }).click();
   await expect(agency).toHaveURL(/\/agence\/en-attente$/);
   await agency.getByText('Première installation ?').click();
@@ -59,7 +59,7 @@ test('un code logement inconnu est refusé à l’inscription', async () => {
   await resident.goto('/inscription');
   await resident.getByLabel('Nom complet').fill('Test Code');
   await resident.getByLabel('E-mail').fill(`code-${run}@example.dz`);
-  await resident.getByLabel('Mot de passe').fill('Resident-2026');
+  await resident.getByLabel('Mot de passe', { exact: true }).fill('Resident-2026');
   await resident.getByLabel(/Code logement/).fill('ZZZZ9999');
   await resident.getByRole('button', { name: 'Créer un compte' }).click();
   await expect(resident.getByText('Code logement inconnu')).toBeVisible();
@@ -71,7 +71,7 @@ test('un résident s’inscrit avec son code et signale une fuite avec photo', a
   await resident.getByLabel('Nom complet').fill(RESIDENT.name);
   await resident.getByLabel('E-mail').fill(RESIDENT.email);
   await resident.getByLabel(/Téléphone/).fill('0555 12 34 56');
-  await resident.getByLabel('Mot de passe').fill(RESIDENT.password);
+  await resident.getByLabel('Mot de passe', { exact: true }).fill(RESIDENT.password);
   await resident.getByLabel(/Code logement/).fill('bahia12a');
   await resident.getByRole('button', { name: 'Locataire' }).click();
   await resident.getByRole('button', { name: 'Créer un compte' }).click();
@@ -173,7 +173,7 @@ test('un agent demande un accès, l’administrateur le valide ; l’agent n’a
   await agent.goto('/agence/inscription');
   await agent.getByLabel('Nom complet').fill('Karim Agent');
   await agent.getByLabel('E-mail professionnel').fill(email);
-  await agent.getByLabel('Mot de passe').fill('Agent-pass-2026');
+  await agent.getByLabel('Mot de passe', { exact: true }).fill('Agent-pass-2026');
   await agent.getByRole('button', { name: 'Envoyer la demande' }).click();
   await expect(agent).toHaveURL(/\/agence\/en-attente$/);
 
@@ -220,15 +220,32 @@ test('contrôle d’accès : un résident est renvoyé hors de l’espace agence
   await expect(resident.getByRole('heading', { name: 'Bonjour Amine' })).toBeVisible();
 });
 
+test('l’œil affiche puis masque le mot de passe saisi', async () => {
+  for (const [page, url] of [[resident, '/connexion'], [agency, '/admin/connexion']] as const) {
+    const ctx = await page.context().browser()!.newContext();
+    const p = await ctx.newPage();
+    await p.goto(url);
+    const field = p.getByLabel('Mot de passe', { exact: true });
+    await field.fill('Secret-2026');
+    await expect(field).toHaveAttribute('type', 'password');
+    await p.getByRole('button', { name: 'Afficher le mot de passe' }).click();
+    await expect(field).toHaveAttribute('type', 'text');
+    await expect(field).toHaveValue('Secret-2026');
+    await p.getByRole('button', { name: 'Masquer le mot de passe' }).click();
+    await expect(field).toHaveAttribute('type', 'password');
+    await ctx.close();
+  }
+});
+
 test('déconnexion puis reconnexion du résident', async () => {
   await resident.goto('/profil');
   await resident.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(resident).toHaveURL(/\/connexion$/);
   await resident.getByLabel('E-mail').fill(RESIDENT.email);
-  await resident.getByLabel('Mot de passe').fill('mauvais-mot-de-passe');
+  await resident.getByLabel('Mot de passe', { exact: true }).fill('mauvais-mot-de-passe');
   await resident.getByRole('button', { name: 'Se connecter' }).click();
   await expect(resident.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
-  await resident.getByLabel('Mot de passe').fill(RESIDENT.password);
+  await resident.getByLabel('Mot de passe', { exact: true }).fill(RESIDENT.password);
   await resident.getByRole('button', { name: 'Se connecter' }).click();
   await expect(resident.getByRole('heading', { name: 'Bonjour Amine' })).toBeVisible();
 });

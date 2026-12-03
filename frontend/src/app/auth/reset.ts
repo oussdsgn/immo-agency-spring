@@ -1,3 +1,4 @@
+import { PasswordReveal } from '../shared/password-reveal';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ import { AuthLayout } from './layout';
 /** Lien reçu par e-mail : /reinitialiser?token=… */
 @Component({
   selector: 'app-reset',
-  imports: [FormsModule, RouterLink, TPipe, AuthLayout],
+  imports: [PasswordReveal, FormsModule, RouterLink, TPipe, AuthLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-layout [title]="'auth.resetTitle' | t" [subtitle]="'auth.resetBody' | t">
@@ -23,7 +24,7 @@ import { AuthLayout } from './layout';
         <form class="space-y-4" (ngSubmit)="submit()">
           <div>
             <label class="label" for="password">{{ 'auth.newPassword' | t }}</label>
-            <input id="password" class="input" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required [(ngModel)]="password" />
+            <app-password-reveal><input #pw id="password" class="input" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required [(ngModel)]="password" /></app-password-reveal>
             <p class="hint">{{ 'auth.passwordHint' | t }}</p>
           </div>
           @if (error()) { <p class="field-error" role="alert">{{ error()! | t }}</p> }

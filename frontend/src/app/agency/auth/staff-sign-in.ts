@@ -1,3 +1,4 @@
+import { PasswordReveal } from '../../shared/password-reveal';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { StaffLayout } from './staff-layout';
 
 @Component({
   selector: 'app-staff-sign-in',
-  imports: [FormsModule, RouterLink, StaffLayout],
+  imports: [PasswordReveal, FormsModule, RouterLink, StaffLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-staff-layout [title]="admin ? 'Administration' : 'Connexion'" [subtitle]="admin ? 'Accès réservé à l’administrateur.' : 'Accès réservé à l’équipe de l’agence.'" [area]="admin ? 'Administration' : 'Espace agence'">
@@ -16,7 +17,7 @@ import { StaffLayout } from './staff-layout';
         <div>
           <div class="flex items-baseline justify-between"><label class="label" for="pw">Mot de passe</label>
             <a routerLink="/mot-de-passe-oublie" class="text-xs font-semibold text-brand-ink hover:underline">Mot de passe oublié ?</a></div>
-          <input id="pw" name="pw" class="input" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+          <app-password-reveal><input #pw id="pw" name="pw" class="input" type="password" autocomplete="current-password" required [(ngModel)]="password" /></app-password-reveal>
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">Se connecter</button>

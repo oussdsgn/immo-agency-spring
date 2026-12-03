@@ -444,6 +444,8 @@ const ar: Dictionary = {
     signUpTitle: 'إنشاء حسابك',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
+    showPassword: 'إظهار كلمة المرور',
+    hidePassword: 'إخفاء كلمة المرور',
     passwordHint: '8 أحرف على الأقل.',
     signIn: 'تسجيل الدخول',
     noAccount: 'ليس لديك حساب بعد؟',

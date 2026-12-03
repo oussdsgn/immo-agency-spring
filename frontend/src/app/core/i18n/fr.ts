@@ -453,6 +453,8 @@ const fr = {
     signUpTitle: 'Créer votre compte',
     email: 'E-mail',
     password: 'Mot de passe',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     passwordHint: 'Au moins 8 caractères.',
     signIn: 'Se connecter',
     noAccount: 'Pas encore de compte ?',

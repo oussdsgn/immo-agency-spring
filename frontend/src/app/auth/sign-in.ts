@@ -1,3 +1,4 @@
+import { PasswordReveal } from '../shared/password-reveal';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { AuthLayout } from './layout';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [FormsModule, RouterLink, TPipe, AuthLayout],
+  imports: [PasswordReveal, FormsModule, RouterLink, TPipe, AuthLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-auth-layout [title]="'auth.signInTitle' | t" [subtitle]="'auth.body' | t">
@@ -22,7 +23,7 @@ import { AuthLayout } from './layout';
             <label class="label" for="password">{{ 'auth.password' | t }}</label>
             <a routerLink="/mot-de-passe-oublie" class="text-xs font-semibold text-brand-ink hover:underline">{{ 'auth.forgot' | t }}</a>
           </div>
-          <input id="password" class="input" type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" />
+          <app-password-reveal><input #pw id="password" class="input" type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" /></app-password-reveal>
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error()! | t }}</p> }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">{{ (busy() ? 'common.loading' : 'auth.signIn') | t }}</button>
