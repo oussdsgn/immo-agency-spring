@@ -109,7 +109,7 @@ L'application web — espace résident et **tableau de bord agence** (`/agence`)
 Contrairement à la version Firebase, elle a besoin de l'API Spring Boot en ligne. Trois étapes, une seule fois :
 
 1. **API + base de données sur Render** : sur https://render.com, « New » → « Blueprint », choisissez ce dépôt. Le fichier `render.yaml` crée la base PostgreSQL et l'API (clé `JWT_SECRET` générée automatiquement, CORS déjà réglé pour GitHub Pages et l'APK). Notez l'adresse obtenue, par exemple `https://immo-agency-api.onrender.com`.
-2. **Variable `API_URL`** : Settings → Secrets and variables → Actions → Variables → `API_URL` = `https://immo-agency-api.onrender.com/api`.
+2. **Adresse de l'API** : par défaut `https://immo-agency-api.onrender.com/api`. Pour une autre adresse : Settings → Secrets and variables → Actions → Variables → `API_URL`.
 3. **GitHub Pages** : Settings → Pages → Source : « GitHub Actions », puis Actions → « Web (GitHub Pages) » → « Run workflow » (et « Android APK » pour reconstruire l'APK avec la même adresse).
 
 Avec l'offre gratuite de Render, l'API se met en veille après 15 minutes sans visite : la première requête peut prendre environ une minute.
