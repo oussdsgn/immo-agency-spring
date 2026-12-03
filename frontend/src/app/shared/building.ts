@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { DomSanitizer } from '@angular/platform-browser';
 
 /**
@@ -105,7 +106,7 @@ export function buildingSvg(palette: string, style: string, floorsIn: number): s
   host: { class: 'block overflow-hidden bg-sunken' },
   template: `
     @if (!failed()) {
-      <img class="size-full object-cover" [src]="'photos/' + key() + '.webp'" alt="" loading="lazy" decoding="async" (error)="failed.set(true)" />
+      <img class="size-full object-cover" [src]="src()" alt="" loading="lazy" decoding="async" (error)="failed.set(true)" />
     } @else {
       <div class="h-full w-full" [innerHTML]="svg()"></div>
     }`,
@@ -115,10 +116,25 @@ export class Building {
   readonly palette = input('sand');
   readonly styleName = input('block');
   readonly floors = input(4);
-  /** Photo choisie (ex. « villa-2 ») ; sinon une photo du style, stable pour un même `seed`. */
+  /**
+   * Photo choisie (ex. « villa-2 ») ; sinon une photo du style, stable pour un même `seed`.
+   * « custom-<horodatage> » : photo importée par l’administrateur, servie par l’API ; `seed` est alors l’id de la résidence.
+   */
   readonly photo = input<string | null | undefined>(null);
   readonly seed = input('');
+  /** Aperçu local (data URL) d’une photo pas encore enregistrée. */
+  readonly preview = input<string | null>(null);
   protected readonly failed = signal(false);
-  protected readonly key = computed(() => photoFor(this.photo(), this.styleName(), this.seed()));
+  protected readonly src = computed(() => {
+    const preview = this.preview(), photo = this.photo();
+    if (preview) return preview;
+    if (photo?.startsWith('custom-') && this.seed()) return `${environment.apiUrl}/residence-photos/${this.seed()}?v=${photo.slice(7)}`;
+    return 'photos/' + photoFor(photo, this.styleName(), this.seed()) + '.webp';
+  });
+
+  constructor() {
+    // Une nouvelle photo a sa chance même si la précédente n’a pas pu être affichée.
+    effect(() => { this.src(); this.failed.set(false); });
+  }
   protected readonly svg = computed(() => this.sanitizer.bypassSecurityTrustHtml(buildingSvg(this.palette(), this.styleName(), this.floors())));
 }

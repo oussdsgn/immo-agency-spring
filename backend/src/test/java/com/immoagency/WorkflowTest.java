@@ -146,4 +146,37 @@ class WorkflowTest extends IntegrationTest {
         assertThat(read.get("name").asText()).isEqualTo("Les Pins");
         assertThat(read.get("amenities")).hasSize(2);
     }
+
+    @Test
+    @DisplayName("l’administrateur importe la photo d’une résidence, visible sans jeton, puis revient à une photo proposée")
+    void residencePhotoUpload() throws Exception {
+        Session admin = admin();
+        UUID id = jdbc.queryForObject("select id from residences where name like '%Bahia%'", UUID.class);
+        String body = """
+                {"name":"Résidence El Bahia","agencyId":"%s","photoData":"%s"}
+                """.formatted(agencyId("Agence Horizon"), PNG);
+        String photo = ok(put("/api/admin/residences/" + id), admin, body).get("photo").asText();
+        assertThat(photo).startsWith("custom-");
+
+        var image = call(get("/api/residence-photos/" + id), null, null).getResponse();
+        assertThat(image.getStatus()).isEqualTo(200);
+        assertThat(image.getContentType()).isEqualTo("image/png");
+        assertThat(image.getContentAsByteArray()).isNotEmpty();
+
+        // Le formulaire renvoie la valeur « custom-… » : la photo importée est conservée.
+        ok(put("/api/admin/residences/" + id), admin, """
+                {"name":"Résidence El Bahia","photo":"%s"}
+                """.formatted(photo));
+        assertThat(status(get("/api/residence-photos/" + id), null, null)).isEqualTo(200);
+
+        assertThat(code(put("/api/admin/residences/" + id), admin, """
+                {"name":"Résidence El Bahia","photoData":"data:image/png;base64,SGVsbG8="}
+                """)).isEqualTo("invalid_photo");
+
+        // Une photo proposée remplace la photo importée.
+        assertThat(ok(put("/api/admin/residences/" + id), admin, """
+                {"name":"Résidence El Bahia","photo":"block-2"}
+                """).get("photo").asText()).isEqualTo("block-2");
+        assertThat(status(get("/api/residence-photos/" + id), null, null)).isEqualTo(404);
+    }
 }

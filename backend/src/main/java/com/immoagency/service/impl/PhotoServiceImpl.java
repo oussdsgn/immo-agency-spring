@@ -27,7 +27,25 @@ public class PhotoServiceImpl implements PhotoService {
             return;
         }
         for (PhotoUpload upload : photos) {
-            Matcher m = DATA_URL.matcher(upload.dataUrl());
+            ValidatedPhoto photo = validate(upload.dataUrl());
+            ReportPhoto p = new ReportPhoto();
+            p.setReport(report);
+            p.setMessage(message);
+            p.setName(cleanName(upload.name()));
+            p.setContentType(photo.contentType());
+            p.setSizeBytes(photo.bytes().length);
+            p.setData(photo.bytes());
+            p.setAddedKind(kind);
+            p.setAddedBy(by);
+            p.setAt(Instant.now());
+            report.getPhotos().add(p);
+        }
+    }
+
+    @Override
+    public ValidatedPhoto validate(String dataUrl) {
+        {
+            Matcher m = DATA_URL.matcher(dataUrl == null ? "" : dataUrl);
             if (!m.matches()) {
                 throw ApiException.badRequest("invalid_photo", "Format de photo non accepté (JPEG, PNG ou WebP)");
             }
@@ -45,17 +63,7 @@ public class PhotoServiceImpl implements PhotoService {
             if (!matchesSignature(type, bytes)) {
                 throw ApiException.badRequest("invalid_photo", "Le contenu ne correspond pas à une image");
             }
-            ReportPhoto p = new ReportPhoto();
-            p.setReport(report);
-            p.setMessage(message);
-            p.setName(cleanName(upload.name()));
-            p.setContentType(type);
-            p.setSizeBytes(bytes.length);
-            p.setData(bytes);
-            p.setAddedKind(kind);
-            p.setAddedBy(by);
-            p.setAt(Instant.now());
-            report.getPhotos().add(p);
+            return new ValidatedPhoto(type, bytes);
         }
     }
 

@@ -14,6 +14,9 @@ public interface ResidenceService {
 
     ResidenceDetailDto update(UUID id, ResidenceRequest request);
 
+    /** Photo importée d’une résidence (lecture publique, sans contrôle d’agence : simple image de façade). */
+    java.util.Optional<com.immoagency.entity.ResidencePhoto> photo(UUID id);
+
     void delete(UUID id);
 
     ResidenceDetailDto addBuilding(UUID residenceId, BuildingRequest request);

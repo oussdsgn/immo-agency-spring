@@ -7,6 +7,7 @@ import com.immoagency.mapper.RealEstateMapper;
 import com.immoagency.repository.*;
 import com.immoagency.security.AccessCodeGenerator;
 import com.immoagency.security.AgencyScope;
+import com.immoagency.service.PhotoService;
 import com.immoagency.service.ResidenceService;
 import java.time.Instant;
 import java.util.HashSet;
@@ -30,10 +31,14 @@ public class ResidenceServiceImpl implements ResidenceService {
     private final RealEstateMapper mapper;
     private final AgencyRepository agencies;
     private final AgencyScope scope;
+    private final PhotoService photoService;
+    private final ResidencePhotoRepository residencePhotos;
 
     public ResidenceServiceImpl(ResidenceRepository residences, BuildingRepository buildings, UnitRepository units,
             MembershipRepository memberships, ReportRepository reports, AccessCodeGenerator codes, RealEstateMapper mapper,
-            AgencyRepository agencies, AgencyScope scope) {
+            AgencyRepository agencies, AgencyScope scope, PhotoService photoService, ResidencePhotoRepository residencePhotos) {
+        this.photoService = photoService;
+        this.residencePhotos = residencePhotos;
         this.agencies = agencies;
         this.scope = scope;
         this.residences = residences;
@@ -81,6 +86,7 @@ public class ResidenceServiceImpl implements ResidenceService {
         r.setCreatedAt(Instant.now());
         apply(r, req);
         residences.save(r);
+        applyPhoto(r, req);
         return get(r.getId());
     }
 
@@ -88,6 +94,7 @@ public class ResidenceServiceImpl implements ResidenceService {
     public ResidenceDetailDto update(UUID id, ResidenceRequest req) {
         Residence r = residences.findById(id).orElseThrow(() -> ApiException.notFound("Résidence"));
         apply(r, req);
+        applyPhoto(r, req);
         return get(id);
     }
 
@@ -113,8 +120,46 @@ public class ResidenceServiceImpl implements ResidenceService {
         r.setAmenities(q.amenities() == null ? new HashSet<>() : new HashSet<>(q.amenities()));
         r.setPalette(q.palette() == null ? "sand" : q.palette());
         r.setStyle(q.style() == null ? "block" : q.style());
-        r.setPhoto(q.photo() == null || q.photo().isBlank() ? null : q.photo());
         r.setFloors(q.floors() == null ? 5 : q.floors());
+    }
+
+    /**
+     * Photo de la résidence : une photo importée (photoData) est vérifiée et enregistrée, et
+     * residences.photo prend la valeur « custom-<horodatage> » qui versionne son adresse.
+     * La valeur « custom-… » renvoyée telle quelle par le formulaire garde la photo importée ;
+     * une photo proposée la remplace et supprime l’image importée.
+     */
+    private void applyPhoto(Residence r, ResidenceRequest q) {
+        if (q.photoData() != null && !q.photoData().isBlank()) {
+            PhotoService.ValidatedPhoto p = photoService.validate(q.photoData());
+            ResidencePhoto stored = residencePhotos.findById(r.getId()).orElseGet(ResidencePhoto::new);
+            Instant now = Instant.now();
+            stored.setResidenceId(r.getId());
+            stored.setContentType(p.contentType());
+            stored.setData(p.bytes());
+            stored.setUpdatedAt(now);
+            residencePhotos.save(stored);
+            r.setPhoto("custom-" + now.getEpochSecond());
+            return;
+        }
+        String photo = q.photo() == null || q.photo().isBlank() ? null : q.photo();
+        boolean keepsUpload = photo != null && photo.equals(r.getPhoto()) && photo.startsWith("custom-");
+        if (keepsUpload) {
+            return;
+        }
+        if (photo != null && photo.startsWith("custom-")) {
+            photo = null; // valeur « custom-… » inconnue : retour à la photo du style
+        }
+        if (r.getPhoto() != null && r.getPhoto().startsWith("custom-")) {
+            residencePhotos.deleteById(r.getId());
+        }
+        r.setPhoto(photo);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Optional<ResidencePhoto> photo(UUID id) {
+        return residencePhotos.findById(id);
     }
 
     private static String trim(String s, String fallback) {

@@ -109,6 +109,8 @@ export interface AgencyReportDetailDto {
 export interface ResidenceRequest {
   name: string; address?: string; city?: string; managerName?: string; phone?: string; email?: string;
   emergencyPhone?: string; guardPhone?: string; amenities?: string[]; palette?: string; style?: string; floors?: number; photo?: string | null; agencyId?: string | null;
+  /** Photo importée (data URL JPEG/PNG/WebP, 2 Mo max) ; remplace la photo proposée. */
+  photoData?: string | null;
 }
 export interface ResidenceSummaryDto {
   id: string; name: string; address: string; city: string; palette: string; style: string; floors: number; photo: string | null;

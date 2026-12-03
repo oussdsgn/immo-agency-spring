@@ -6,7 +6,7 @@ import { AuthService } from '../core/auth.service';
 import { problem } from '../core/http';
 import { Loader } from '../core/load';
 import { AgencyDto, BuildingDto, MemberDto, ResidenceDetailDto, ResidenceRequest, UnitDto } from '../core/models';
-import { downloadCsv } from '../core/photos';
+import { downloadCsv, preparePhoto } from '../core/photos';
 import { Building } from '../shared/building';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
@@ -27,14 +27,23 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
       @if (editing()) {
         <section class="card p-5">
           <h1 class="section-title mb-4">Modifier « {{ r.name }} »</h1>
-          <app-residence-form [value]="draft" [agencies]="agencies.data() ?? []" [busy]="busy()" [error]="error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
+          <app-residence-form [value]="draft" [residenceId]="r.id" [agencies]="agencies.data() ?? []" [busy]="busy()" [error]="error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
         </section>
       } @else {
         <div class="card overflow-hidden lg:flex">
-          <app-building class="h-40 lg:h-auto lg:w-80" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
+          <div class="relative h-40 shrink-0 lg:h-auto lg:w-80">
+            <app-building class="size-full" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
+            @if (manage) {
+              <label class="absolute end-3 bottom-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-bold text-canvas backdrop-blur hover:bg-ink focus-within:ring-2 focus-within:ring-brand">
+                <app-icon name="Camera" [size]="14" />{{ busy() ? 'Envoi…' : 'Changer la photo' }}
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="sr-only" aria-label="Changer la photo de la résidence"
+                  [disabled]="busy()" (change)="changePhoto(r, $event)" />
+              </label>
+            }
+          </div>
           <div class="flex-1 p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p>
+              <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.address && r.city ? ', ' : '' }}{{ r.city }}</p>
                 <p class="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink"><app-icon name="Landmark" [size]="14" />Gérée par {{ r.agencyName }}</p></div>
               @if (manage) {
                 <div class="flex gap-2">
@@ -170,9 +179,33 @@ export class ResidenceDetail implements OnInit {
     }
   }
 
-  startEdit(r: ResidenceDetailDto) {
-    this.draft = { name: r.name, address: r.address, city: r.city, managerName: r.managerName ?? '', phone: r.phone ?? '', email: r.email ?? '',
+  private toRequest(r: ResidenceDetailDto): ResidenceRequest {
+    return { name: r.name, address: r.address, city: r.city, managerName: r.managerName ?? '', phone: r.phone ?? '', email: r.email ?? '',
       emergencyPhone: r.emergencyPhone ?? '', guardPhone: r.guardPhone ?? '', amenities: [...r.amenities], palette: r.palette, style: r.style, photo: r.photo, floors: r.floors, agencyId: r.agencyId };
+  }
+
+  /** Photo ou rendu 3D importé directement depuis la fiche, enregistré aussitôt. */
+  async changePhoto(r: ResidenceDetailDto, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.busy.set(true);
+    try {
+      const { dataUrl } = await preparePhoto(file);
+      this.res.data.set(await this.api.updateResidence(r.id, cleanResidence({ ...this.toRequest(r), photoData: dataUrl })));
+      this.toasts.show('Photo mise à jour');
+    } catch (err) {
+      const msg = (err as Error).message;
+      this.toasts.error(msg === 'photoTooLarge' ? 'Photo trop lourde (15 Mo maximum).' : msg === 'photoInvalid' || problem(err).code === 'invalid_photo'
+        ? 'Format non reconnu : choisissez une photo JPEG, PNG ou WebP.' : 'Envoi impossible.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  startEdit(r: ResidenceDetailDto) {
+    this.draft = this.toRequest(r);
     this.error.set('');
     this.editing.set(true);
   }
@@ -184,7 +217,8 @@ export class ResidenceDetail implements OnInit {
       this.editing.set(false);
       this.toasts.show('Résidence enregistrée');
     } catch (e) {
-      this.error.set(validationMessage(problem(e).fields));
+      const p = problem(e);
+      this.error.set(p.code === 'invalid_photo' ? p.detail ?? 'Photo refusée.' : validationMessage(p.fields));
     } finally {
       this.busy.set(false);
     }

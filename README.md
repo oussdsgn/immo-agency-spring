@@ -90,6 +90,8 @@ Une annonce est envoyée à **une résidence** ou à **toutes les résidences de
 
 Les photos de résidences et de biens (`frontend/public/photos`) proviennent d'[Unsplash](https://unsplash.com) (licence Unsplash : usage commercial libre, sans attribution obligatoire). L'administrateur choisit la photo d'une résidence dans son formulaire ; sans choix, une photo du style de la résidence est utilisée.
 
+Il peut aussi **importer sa propre photo ou un rendu 3D du projet** (JPEG, PNG ou WebP, réduit à 1600 px avant l'envoi, 2 Mo maximum, type vérifié par l'API), depuis le formulaire ou avec le bouton « Changer la photo » de la fiche résidence. L'image est stockée en base (`residence_photos`, migration `V5`) et servie par `GET /api/residence-photos/{id}` à une adresse versionnée, donc visible dans les tableaux de bord et dans l'application des résidents. Choisir ensuite une photo proposée supprime l'image importée.
+
 ## Démarrer avec Docker
 
 ```bash
@@ -133,7 +135,7 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 40 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 41 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
 # Parcours de bout en bout (16 scénarios Playwright) sur l’application lancée

@@ -32,7 +32,7 @@ import { PageHeader } from './ui';
             <app-building class="h-32" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
             <div class="p-4">
               <p class="font-bold text-ink">{{ r.name }}</p>
-              <p class="text-sm text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p>
+              <p class="text-sm text-muted">{{ r.address }}{{ r.address && r.city ? ', ' : '' }}{{ r.city }}</p>
               @if (auth.isAdmin()) {
                 <p class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ r.agencyName }}</p>
               }
@@ -73,7 +73,7 @@ export class Residences implements OnInit {
       void this.router.navigate([this.base, r.id]);
     } catch (e) {
       const p = problem(e);
-      this.error.set(p.code === 'agency_required' ? 'Choisissez l’agence qui gère cette résidence.' : validationMessage(p.fields));
+      this.error.set(p.code === 'agency_required' ? 'Choisissez l’agence qui gère cette résidence.' : p.code === 'invalid_photo' ? p.detail ?? 'Photo refusée.' : validationMessage(p.fields));
     } finally {
       this.busy.set(false);
     }

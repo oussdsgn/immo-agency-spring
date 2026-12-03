@@ -158,6 +158,12 @@ test('gestion des immeubles dans l’administration ; l’espace agence est en l
   await agency.getByRole('button', { name: 'Créer' }).click();
   await expect(agency.getByRole('heading', { name: `Les Pins ${run}` })).toBeVisible();
   await expect(agency.getByText('Gérée par Agence Horizon')).toBeVisible();
+  // Photo ou rendu 3D du projet, importé depuis la fiche.
+  await agency.getByLabel('Changer la photo de la résidence').setInputFiles(PHOTO);
+  await expect(agency.getByText('Photo mise à jour')).toBeVisible();
+  const cover = agency.locator('app-building img').first();
+  await expect(cover).toHaveAttribute('src', /\/api\/residence-photos\/.+\?v=\d+$/);
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await agency.getByLabel('Nom du bâtiment').fill('C');
   await agency.getByRole('button', { name: 'Bâtiment' }).click();
   await agency.getByLabel('N°').fill('7');
