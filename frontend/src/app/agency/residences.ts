@@ -28,7 +28,7 @@ import { PageHeader } from './ui';
     @if (!list.data()) { <app-loading /> } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (r of list.data(); track r.id) {
-          <a [routerLink]="[base, r.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
+          <a [routerLink]="[base, r.id]" class="card overflow-hidden card-hover">
             <app-building class="h-32" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
             <div class="p-4">
               <p class="font-bold text-ink">{{ r.name }}</p>

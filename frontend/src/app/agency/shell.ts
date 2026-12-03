@@ -5,6 +5,7 @@ import { AuthService } from '../core/auth.service';
 import { I18n } from '../core/i18n/i18n.service';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
+import { Avatar } from '../shared/avatar';
 import { ALERT_LABEL, AgencyAlerts } from './alerts';
 import { fr } from './ui';
 
@@ -21,7 +22,7 @@ const NAV = [
 
 @Component({
   selector: 'app-agency-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, Logo, Avatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
@@ -33,8 +34,7 @@ const NAV = [
         </div>
         <nav aria-label="Navigation principale" class="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:mt-2 lg:flex-col lg:overflow-visible lg:pb-0">
           @for (n of nav(); track n.to) {
-            <a [routerLink]="n.to" routerLinkActive="bg-brand-soft! text-brand-ink!" [routerLinkActiveOptions]="{ exact: n.exact }"
-              class="flex min-h-10 shrink-0 items-center gap-3 rounded-control px-3 text-sm font-semibold whitespace-nowrap text-ink-soft transition-colors hover:bg-sunken lg:py-2 lg:leading-snug lg:whitespace-normal">
+            <a [routerLink]="n.to" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: n.exact }" class="nav-item lg:py-2 lg:leading-snug lg:whitespace-normal">
               <app-icon [name]="n.icon" />{{ n.label }}
             </a>
           }
@@ -45,21 +45,26 @@ const NAV = [
               <app-icon name="ShieldCheck" />Administration</a>
           </div>
         }
-        <div class="mt-auto hidden border-t border-line p-4 lg:block">
-          <p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
-          <p class="text-xs text-muted">{{ auth.isAdmin() ? 'Administrateur · toutes les agences' : 'Agent' }}</p>
-          @if (auth.user()?.agencyName; as ag) {
-            <p class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ ag }}</p>
-          }
-          <button type="button" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink" (click)="signOut()">
-            <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
+        <div class="mt-auto hidden p-3 lg:block">
+          <div class="rounded-card border border-line bg-canvas/60 p-3">
+            <div class="flex items-center gap-3">
+              <app-avatar [name]="auth.user()?.fullName ?? '?'" [size]="38" />
+              <div class="min-w-0"><p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
+                <p class="truncate text-xs text-muted">{{ auth.isAdmin() ? 'Administrateur · toutes les agences' : 'Agent' }}</p></div>
+            </div>
+            @if (auth.user()?.agencyName; as ag) {
+              <p class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ ag }}</p>
+            }
+            <button type="button" class="mt-2 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm font-semibold text-ink-soft hover:bg-sunken hover:text-ink" (click)="signOut()">
+              <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
+          </div>
         </div>
       </aside>
       <div class="min-w-0 flex-1">
         <div class="sticky top-0 z-10 hidden items-center justify-end border-b border-line/70 bg-canvas/90 px-8 py-3 backdrop-blur lg:flex">
           <ng-container *ngTemplateOutlet="actions" />
         </div>
-        <main class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
+        <main class="mx-auto w-full max-w-7xl animate-fade-up px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
       </div>
     </div>
 

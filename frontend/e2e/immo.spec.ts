@@ -48,7 +48,7 @@ test('le premier compte agence devient administrateur et charge la démo depuis 
   await agency.getByRole('button', { name: 'Devenir administrateur' }).click();
   // L’administrateur arrive dans son propre tableau de bord, séparé de l’espace agence.
   await expect(agency).toHaveURL(/\/admin$/);
-  await expect(agency.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
+  await expect(agency.getByRole('heading', { name: /^(Bonjour|Bon après-midi|Bonsoir)/, level: 1 })).toBeVisible();
   await agency.getByRole('button', { name: 'Charger les données de démonstration' }).click();
   await expect(agency.getByText('Données de démonstration chargées')).toBeVisible();
   await expect(agency.getByRole('link', { name: /Résidences/ })).toContainText('7');
@@ -78,7 +78,7 @@ test('un résident s’inscrit avec son code et signale une fuite avec photo', a
   await resident.getByLabel(/Code logement/).fill('bahia12a');
   await resident.getByRole('button', { name: 'Locataire' }).click();
   await resident.getByRole('button', { name: 'Créer un compte' }).click();
-  await expect(resident.getByRole('heading', { name: 'Bonjour Amine' })).toBeVisible();
+  await expect(resident.getByRole('heading', { name: /(Bonjour|Bon après-midi|Bonsoir) Amine/, level: 1 })).toBeVisible();
   await expect(resident.getByText('Résidence El Bahia').first()).toBeVisible();
 
   await resident.getByRole('link', { name: /Signaler un problème/ }).first().click();
@@ -313,7 +313,7 @@ test('arabe : l’interface passe de droite à gauche', async () => {
   await resident.goto('/');
   await resident.getByRole('button', { name: /Passer en/ }).click();
   await expect(resident.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(resident.getByRole('heading', { name: /مرحب/ })).toBeVisible();
+  await expect(resident.getByRole('heading', { name: /(صباح|مساء) الخير/, level: 1 })).toBeVisible();
   await resident.getByRole('button', { name: /Passer en|التبديل/ }).click();
   await expect(resident.locator('html')).toHaveAttribute('dir', 'ltr');
 });
@@ -321,7 +321,7 @@ test('arabe : l’interface passe de droite à gauche', async () => {
 test('contrôle d’accès : un résident est renvoyé hors de l’espace agence', async () => {
   await resident.goto('/agence/signalements');
   await expect(resident).toHaveURL(/\/$|\/(?!agence)/);
-  await expect(resident.getByRole('heading', { name: 'Bonjour Amine' })).toBeVisible();
+  await expect(resident.getByRole('heading', { name: /(Bonjour|Bon après-midi|Bonsoir) Amine/, level: 1 })).toBeVisible();
 });
 
 test('l’œil affiche puis masque le mot de passe saisi', async () => {
@@ -351,5 +351,5 @@ test('déconnexion puis reconnexion du résident', async () => {
   await expect(resident.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
   await resident.getByLabel('Mot de passe', { exact: true }).fill(RESIDENT.password);
   await resident.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(resident.getByRole('heading', { name: 'Bonjour Amine' })).toBeVisible();
+  await expect(resident.getByRole('heading', { name: /(Bonjour|Bon après-midi|Bonsoir) Amine/, level: 1 })).toBeVisible();
 });

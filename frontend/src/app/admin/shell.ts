@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
+import { Avatar } from '../shared/avatar';
 
 const NAV = [
   { to: '/admin', label: 'Vue d’ensemble', icon: 'LayoutDashboard', exact: true },
@@ -15,7 +16,7 @@ const NAV = [
 /** Espace administration : séparé de l’espace agence (/agence), réservé au rôle ADMIN. */
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, Avatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
@@ -28,22 +29,26 @@ const NAV = [
         </div>
         <nav aria-label="Navigation administration" class="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:mt-2 lg:flex-col lg:overflow-visible lg:pb-0">
           @for (n of nav; track n.to) {
-            <a [routerLink]="n.to" routerLinkActive="bg-ink! text-canvas!" [routerLinkActiveOptions]="{ exact: n.exact }"
-              class="flex min-h-10 shrink-0 items-center gap-3 rounded-control px-3 text-sm font-semibold whitespace-nowrap text-ink-soft transition-colors hover:bg-sunken">
+            <a [routerLink]="n.to" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: n.exact }" class="nav-item">
               <app-icon [name]="n.icon" />{{ n.label }}
             </a>
           }
           <a routerLink="/agence" class="flex min-h-10 shrink-0 items-center gap-3 rounded-control border border-dashed border-line-strong px-3 text-sm font-semibold whitespace-nowrap text-ink-soft hover:bg-sunken lg:mt-4">
             <app-icon name="ArrowRight" />Espace agence</a>
         </nav>
-        <div class="mt-auto hidden border-t border-line p-4 lg:block">
-          <p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
-          <p class="text-xs text-muted">Administrateur</p>
-          <button type="button" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink" (click)="auth.logout()">
-            <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
+        <div class="mt-auto hidden p-3 lg:block">
+          <div class="rounded-card border border-line bg-canvas/60 p-3">
+            <div class="flex items-center gap-3">
+              <app-avatar [name]="auth.user()?.fullName ?? '?'" [size]="38" />
+              <div class="min-w-0"><p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
+                <p class="text-xs text-muted">Administrateur</p></div>
+            </div>
+            <button type="button" class="mt-2 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm font-semibold text-ink-soft hover:bg-sunken hover:text-ink" (click)="auth.logout()">
+              <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
+          </div>
         </div>
       </aside>
-      <main class="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
+      <main class="mx-auto w-full max-w-6xl min-w-0 flex-1 animate-fade-up px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
     </div>`,
 })
 export class AdminShell {

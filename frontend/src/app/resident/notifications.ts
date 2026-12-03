@@ -30,7 +30,7 @@ const ICON: Record<string, string> = {
         <app-loading />
       } @else {
         @for (n of list.data(); track n.id) {
-          <button type="button" class="card flex items-start gap-3 p-4 text-start hover:shadow-raised" [class.border-brand]="!n.read" (click)="open(n)">
+          <button type="button" class="card flex items-start gap-3 p-4 text-start card-hover" [class.border-brand]="!n.read" (click)="open(n)">
             <span class="grid size-10 shrink-0 place-items-center rounded-full" [class]="n.read ? 'bg-sunken text-muted' : 'bg-brand-soft text-brand-ink'"><app-icon [name]="icon(n)" /></span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm" [class]="n.read ? 'text-ink-soft' : 'font-semibold text-ink'">{{ text(n) }}</span>

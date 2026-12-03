@@ -53,10 +53,10 @@ type Filter = (typeof FILTERS)[number]['id'];
         </label>
       </div>
 
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (a of shown(); track a.id) {
           @let c = contract(a);
-          <a [routerLink]="['/admin/agences', a.id]" class="card group flex flex-col overflow-hidden transition-shadow hover:shadow-raised"
+          <a [routerLink]="['/admin/agences', a.id]" class="card group flex flex-col overflow-hidden card-hover"
             [class.border-danger-ink/40]="!a.active" [attr.aria-label]="a.name">
             <div class="relative">
               <app-agency-cover [agency]="a" class="h-24" [class.grayscale]="!a.active" />

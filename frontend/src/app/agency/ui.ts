@@ -22,11 +22,13 @@ export class PageHeader {
   imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a [routerLink]="to()" [queryParams]="query()" class="card block p-4 transition-shadow hover:shadow-raised">
-      <span class="grid size-9 place-items-center rounded-full" [class]="tones[tone()]"><app-icon [name]="icon()" [size]="18" /></span>
-      <span class="mt-3 block text-2xl font-extrabold text-ink tabular-nums">{{ value() }}</span>
-      <span class="block text-sm font-semibold text-ink-soft">{{ label() }}</span>
-      @if (hint()) { <span class="block text-xs text-muted">{{ hint() }}</span> }
+    <a [routerLink]="to()" [queryParams]="query()" class="card card-hover group relative block h-full overflow-hidden p-4">
+      <span class="absolute -end-6 -top-6 size-20 rounded-full opacity-60 transition-transform duration-300 group-hover:scale-125" [class]="soft[tone()]" aria-hidden="true"></span>
+      <span class="relative grid size-10 place-items-center rounded-control" [class]="tones[tone()]"><app-icon [name]="icon()" [size]="20" /></span>
+      <span class="relative mt-4 block text-3xl leading-none font-extrabold tracking-tight text-ink tabular-nums">{{ value() }}</span>
+      <span class="relative mt-1.5 flex items-center gap-1 text-sm font-semibold text-ink-soft">{{ label() }}
+        <app-icon name="ArrowRight" [size]="14" class="flip-rtl -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" /></span>
+      @if (hint()) { <span class="relative block text-xs text-muted">{{ hint() }}</span> }
     </a>`,
 })
 export class Kpi {
@@ -40,6 +42,9 @@ export class Kpi {
   protected readonly tones = {
     brand: 'bg-brand-soft text-brand-ink', danger: 'bg-danger-soft text-danger-ink', progress: 'bg-progress-soft text-progress-ink',
     info: 'bg-info-soft text-info-ink', success: 'bg-success-soft text-success-ink', neutral: 'bg-sunken text-ink-soft',
+  };
+  protected readonly soft = {
+    brand: 'bg-brand-soft', danger: 'bg-danger-soft', progress: 'bg-progress-soft', info: 'bg-info-soft', success: 'bg-success-soft', neutral: 'bg-sunken',
   };
 }
 

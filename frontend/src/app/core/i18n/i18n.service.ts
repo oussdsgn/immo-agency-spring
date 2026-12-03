@@ -88,6 +88,8 @@ export class I18n {
   }
 
   date = (iso: string) => this.fmt().date.format(new Date(iso));
+  /** Jour courant en toutes lettres (« mercredi 3 décembre »), dans la langue active. */
+  today = () => new Intl.DateTimeFormat(this.locale() === 'ar' ? 'ar-DZ' : 'fr-DZ', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   shortDate = (iso: string) => this.fmt().short.format(new Date(iso));
   dateTime = (iso: string) => this.fmt().dateTime.format(new Date(iso));
   number = (n: number) => this.fmt().number.format(n);

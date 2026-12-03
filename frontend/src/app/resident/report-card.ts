@@ -11,7 +11,7 @@ import { StatusBadge } from '../shared/status';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let r = report();
-    <a [routerLink]="['/signalements', r.id]" class="card flex items-start gap-3 p-4 transition-shadow hover:shadow-raised">
+    <a [routerLink]="['/signalements', r.id]" class="card card-hover flex items-start gap-3 p-4">
       <span class="grid size-10 shrink-0 place-items-center rounded-full"
         [class]="r.status === 'AWAITING_RESIDENT' ? 'bg-attention-soft text-attention-ink' : 'bg-sunken text-ink-soft'">
         <app-icon [name]="r.status === 'AWAITING_RESIDENT' ? 'MessageCircleQuestion' : 'Wrench'" />

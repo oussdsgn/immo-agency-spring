@@ -32,7 +32,7 @@ const TIPS = [
     <h2 class="section-title mt-6">{{ 'emergency.national' | t }}</h2>
     <div class="mt-3 grid gap-2 sm:grid-cols-2">
       @for (n of numbers; track n.id) {
-        <a [href]="'tel:' + n.number" class="card flex items-center gap-3 p-4 hover:shadow-raised" [attr.aria-label]="('emergency.numbers.' + n.id | t) + ' — ' + ('emergency.call' | t: { number: n.number })">
+        <a [href]="'tel:' + n.number" class="card flex items-center gap-3 p-4 card-hover" [attr.aria-label]="('emergency.numbers.' + n.id | t) + ' — ' + ('emergency.call' | t: { number: n.number })">
           <span class="grid size-11 shrink-0 place-items-center rounded-full bg-danger-soft text-danger-ink"><app-icon [name]="n.icon" /></span>
           <span class="min-w-0 flex-1"><span class="block font-bold text-ink">{{ 'emergency.numbers.' + n.id | t }}</span>
             <span class="block text-xs text-muted">{{ 'emergency.numberHints.' + n.id | t }}</span></span>

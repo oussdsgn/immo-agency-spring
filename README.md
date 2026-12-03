@@ -226,5 +226,11 @@ Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `fronte
 | `tile`, `tile-label`, `tile-value` | Indicateurs chiffrés |
 | `chip`, `chip-row` | Filtres (défilement horizontal sur mobile) |
 | `action-bar`, `action-bar-inner`, `action-bar-spacer` | Barre d’actions collée en bas sur mobile (assistants, formulaires longs) |
+| `hero`, `btn-light`, `btn-glass` | Bandeau d’accueil (salutation selon l’heure, résumé du jour, actions rapides) |
+| `card-hover` | Carte cliquable qui se soulève au survol |
+| `stagger` | Les enfants apparaissent l’un après l’autre |
+| `nav-item` (+ `active`) | Entrée de menu latéral avec barre d’accent |
+
+Composants Angular partagés : `app-avatar` (initiales colorées de façon stable), `app-skyline` (illustration décorative), `app-empty` (état vide illustré), `app-kpi` (indicateur cliquable).
 
 Les confirmations passent par le service `Confirm` (`shared/confirm.ts`, dialogue natif accessible) — jamais `window.confirm()`.

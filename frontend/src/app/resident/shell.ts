@@ -30,8 +30,7 @@ const PRIMARY = [
         <p class="mt-2 px-2 text-xs text-muted">{{ 'common.tagline' | t }}</p>
         <nav [attr.aria-label]="'nav.main' | t" class="mt-8 flex flex-col gap-1">
           @for (item of primary; track item.to) {
-            <a [routerLink]="item.to" routerLinkActive="bg-brand-soft text-brand-ink" [routerLinkActiveOptions]="{ exact: item.exact }"
-              class="flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-sunken">
+            <a [routerLink]="item.to" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }" class="nav-item min-h-11">
               <app-icon [name]="item.icon" />{{ item.label | t }}
             </a>
           }
@@ -78,7 +77,7 @@ const PRIMARY = [
               <li>
                 <a [routerLink]="item.to" routerLinkActive="text-brand! [&_.pill]:bg-brand-soft" [routerLinkActiveOptions]="{ exact: item.exact }"
                   class="flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-2xs font-semibold tracking-tight text-muted">
-                  <span class="pill grid h-7 w-12 place-items-center rounded-full"><app-icon [name]="item.icon" [size]="20" /></span>
+                  <span class="pill grid h-7 w-12 place-items-center rounded-full transition-colors duration-200"><app-icon [name]="item.icon" [size]="20" /></span>
                   <span class="max-w-full truncate">{{ item.label | t }}</span>
                 </a>
               </li>
