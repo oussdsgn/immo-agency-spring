@@ -71,8 +71,8 @@ class SecurityTest extends IntegrationTest {
                 "{\"fullName\":\"Pat\",\"email\":\"pat@example.com\",\"password\":\"Test-password-123\"}"));
         assertThat(ok(post("/api/auth/bootstrap-admin"), pending, null).get("promoted").asBoolean()).isFalse();
         Session agent = agent(admin, "agent@example.com");
-        assertThat(status(patch("/api/agency/team/" + pending.id() + "/role"), agent, "{\"role\":\"ADMIN\"}")).isEqualTo(403);
-        assertThat(status(patch("/api/agency/team/" + admin.id() + "/role"), admin, "{\"role\":\"AGENT\"}")).isEqualTo(400);
+        assertThat(status(patch("/api/admin/accounts/" + pending.id() + "/role"), agent, "{\"role\":\"ADMIN\"}")).isEqualTo(403);
+        assertThat(status(patch("/api/admin/accounts/" + admin.id() + "/role"), admin, "{\"role\":\"AGENT\"}")).isEqualTo(400);
     }
 
     @Test
@@ -80,7 +80,7 @@ class SecurityTest extends IntegrationTest {
     void residentsCannotBecomeStaff() throws Exception {
         Session admin = admin();
         Session resident = resident("karima@example.com", null);
-        assertThat(status(patch("/api/agency/team/" + resident.id() + "/role"), admin, "{\"role\":\"AGENT\"}")).isEqualTo(404);
+        assertThat(status(patch("/api/admin/accounts/" + resident.id() + "/role"), admin, "{\"role\":\"AGENT\"}")).isEqualTo(404);
     }
 
     @Test
@@ -89,7 +89,7 @@ class SecurityTest extends IntegrationTest {
         Session admin = admin();
         Session agent = agent(admin, "agent@example.com");
         assertThat(status(get("/api/agency/reports"), agent, null)).isEqualTo(200);
-        ok(patch("/api/agency/team/" + agent.id() + "/role"), admin, "{\"role\":\"PENDING_STAFF\"}");
+        ok(patch("/api/admin/accounts/" + agent.id() + "/role"), admin, "{\"role\":\"PENDING_STAFF\"}");
         assertThat(status(get("/api/agency/reports"), agent, null)).isEqualTo(403);
     }
 

@@ -8,15 +8,15 @@ import { Logo } from '../shared/logo';
 import { ALERT_LABEL, AgencyAlerts } from './alerts';
 import { fr } from './ui';
 
+/** Travail quotidien de l’agence ; la gestion des comptes et de la structure est dans /admin. */
 const NAV = [
-  { to: '/agence', label: 'Vue d’ensemble', icon: 'LayoutDashboard', exact: true, admin: false },
-  { to: '/agence/signalements', label: 'Signalements', icon: 'ClipboardList', exact: false, admin: false },
-  { to: '/agence/interventions', label: 'Interventions', icon: 'CalendarClock', exact: false, admin: false },
-  { to: '/agence/immeubles', label: 'Immeubles', icon: 'Building2', exact: false, admin: false },
-  { to: '/agence/techniciens', label: 'Techniciens', icon: 'HardHat', exact: false, admin: false },
-  { to: '/agence/annonces', label: 'Annonces', icon: 'Megaphone', exact: false, admin: false },
-  { to: '/agence/demandes', label: 'Demandes d’achat / location', icon: 'Inbox', exact: false, admin: false },
-  { to: '/agence/equipe', label: 'Équipe', icon: 'Users', exact: false, admin: true },
+  { to: '/agence', label: 'Vue d’ensemble', icon: 'LayoutDashboard', exact: true },
+  { to: '/agence/signalements', label: 'Signalements', icon: 'ClipboardList', exact: false },
+  { to: '/agence/interventions', label: 'Interventions', icon: 'CalendarClock', exact: false },
+  { to: '/agence/immeubles', label: 'Immeubles', icon: 'Building2', exact: false },
+  { to: '/agence/techniciens', label: 'Techniciens', icon: 'HardHat', exact: false },
+  { to: '/agence/annonces', label: 'Annonces', icon: 'Megaphone', exact: false },
+  { to: '/agence/demandes', label: 'Demandes d’achat / location', icon: 'Inbox', exact: false },
 ];
 
 @Component({
@@ -39,6 +39,12 @@ const NAV = [
             </a>
           }
         </nav>
+        @if (auth.isAdmin()) {
+          <div class="px-3 pb-2 lg:mt-4">
+            <a routerLink="/admin" class="flex min-h-10 items-center gap-3 rounded-control border border-dashed border-line-strong px-3 text-sm font-semibold text-ink-soft hover:bg-sunken">
+              <app-icon name="ShieldCheck" />Administration</a>
+          </div>
+        }
         <div class="mt-auto hidden border-t border-line p-4 lg:block">
           <p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
           <p class="text-xs text-muted">{{ auth.isAdmin() ? 'Administrateur' : 'Agent' }}</p>
@@ -115,7 +121,7 @@ export class AgencyShell implements OnInit {
   protected readonly alerts = inject(AgencyAlerts);
   private readonly i18n = inject(I18n);
   protected readonly open = signal(false);
-  protected readonly nav = computed(() => NAV.filter((n) => !n.admin || this.auth.isAdmin()));
+  protected readonly nav = computed(() => NAV);
   protected readonly rel = fr.relative;
 
   ngOnInit() {

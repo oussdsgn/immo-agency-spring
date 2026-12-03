@@ -1,6 +1,6 @@
 package com.immoagency.mapper;
 
-import com.immoagency.dto.agency.StaffDto;
+import com.immoagency.dto.admin.AccountDto;
 import com.immoagency.dto.auth.UserDto;
 import com.immoagency.dto.resident.PreferencesDto;
 import com.immoagency.entity.User;
@@ -12,7 +12,7 @@ public interface UserMapper {
 
     UserDto toDto(User user);
 
-    StaffDto toStaffDto(User user);
+    AccountDto toAccountDto(User user, long units, long reports);
 
     @Mapping(target = "reportUpdates", source = "prefReportUpdates")
     @Mapping(target = "infoRequests", source = "prefInfoRequests")

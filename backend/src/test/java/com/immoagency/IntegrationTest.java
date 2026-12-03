@@ -91,14 +91,14 @@ public abstract class IntegrationTest {
         Session s = session(ok(post("/api/auth/register-staff"), null,
                 "{\"fullName\":\"Nadia Admin\",\"email\":\"admin@example.com\",\"password\":\"Test-password-123\"}"));
         ok(post("/api/auth/bootstrap-admin"), s, null);
-        ok(post("/api/agency/demo-data"), s, null);
+        ok(post("/api/admin/demo-data"), s, null);
         return s;
     }
 
     protected Session agent(Session admin, String email) throws Exception {
         Session s = session(ok(post("/api/auth/register-staff"), null,
                 "{\"fullName\":\"Ali Agent\",\"email\":\"" + email + "\",\"password\":\"Test-password-123\"}"));
-        ok(patch("/api/agency/team/" + s.id() + "/role"), admin, "{\"role\":\"AGENT\"}");
+        ok(patch("/api/admin/accounts/" + s.id() + "/role"), admin, "{\"role\":\"AGENT\"}");
         return s;
     }
 

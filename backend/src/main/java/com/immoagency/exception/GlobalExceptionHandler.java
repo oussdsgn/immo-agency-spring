@@ -59,6 +59,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail unexpected(Exception e) {
+        // Erreurs HTTP de Spring (route inconnue, méthode non autorisée…) : on garde leur statut.
+        if (e instanceof org.springframework.web.ErrorResponse er && er.getStatusCode().is4xxClientError()) {
+            HttpStatus status = HttpStatus.valueOf(er.getStatusCode().value());
+            return problem(status, status == HttpStatus.NOT_FOUND ? "not_found" : "http_error", status.getReasonPhrase());
+        }
         log.error("Erreur inattendue", e);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "unknown", "Une erreur est survenue");
     }

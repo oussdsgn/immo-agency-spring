@@ -45,7 +45,7 @@ class IsolationTest extends IntegrationTest {
                 "{\"fullName\":\"X\",\"email\":\"x@example.com\",\"password\":\"Test-password-123\",\"unitCode\":\"ZZZZZZZZ\"}")).isEqualTo("invalid_code");
         assertThat(jdbc.queryForObject("select count(*) from users where email = 'x@example.com'", Integer.class)).isZero();
         UUID unit = jdbc.queryForObject("select id from units where access_code = 'BAHIA21B'", UUID.class);
-        String code = ok(post("/api/agency/units/" + unit + "/regenerate-code"), admin, null).get("accessCode").asText();
+        String code = ok(post("/api/admin/units/" + unit + "/regenerate-code"), admin, null).get("accessCode").asText();
         Session jade = resident("jade@example.com", null);
         assertThat(code(post("/api/me/properties/claim"), jade, "{\"code\":\"BAHIA21B\",\"occupancy\":\"TENANT\"}")).isEqualTo("invalid_code");
         assertThat(status(post("/api/me/properties/claim"), jade, "{\"code\":\"" + code + "\",\"occupancy\":\"TENANT\"}")).isEqualTo(200);

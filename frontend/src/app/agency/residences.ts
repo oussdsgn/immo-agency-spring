@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { problem } from '../core/http';
 import { Loader } from '../core/load';
@@ -15,8 +15,8 @@ import { PageHeader } from './ui';
   imports: [RouterLink, Building, Icon, Loading, PageHeader, ResidenceForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Immeubles" subtitle="Résidences, bâtiments, logements et codes d’accès">
-      @if (!creating()) { <button type="button" class="btn-primary" (click)="startCreate()"><app-icon name="Plus" [size]="16" />Nouvelle résidence</button> }
+    <app-page-header title="Immeubles" [subtitle]="manage ? 'Créez et modifiez les résidences, bâtiments, logements et codes d’accès' : 'Résidences, logements et codes d’accès à remettre aux résidents'">
+      @if (manage && !creating()) { <button type="button" class="btn-primary" (click)="startCreate()"><app-icon name="Plus" [size]="16" />Nouvelle résidence</button> }
     </app-page-header>
     @if (creating()) {
       <section class="card mb-6 p-5">
@@ -27,7 +27,7 @@ import { PageHeader } from './ui';
     @if (!list.data()) { <app-loading /> } @else {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (r of list.data(); track r.id) {
-          <a [routerLink]="['/agence/immeubles', r.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
+          <a [routerLink]="[base, r.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
             <app-building class="h-32" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" />
             <div class="p-4">
               <p class="font-bold text-ink">{{ r.name }}</p>
@@ -37,13 +37,16 @@ import { PageHeader } from './ui';
                 <span [class.text-brand-ink]="r.openReports">{{ r.openReports }} signalement(s) ouvert(s)</span></p>
             </div>
           </a>
-        } @empty { <p class="card p-6 text-center text-sm text-muted sm:col-span-2 xl:col-span-3">Aucune résidence. Créez la première.</p> }
+        } @empty { <p class="card p-6 text-center text-sm text-muted sm:col-span-2 xl:col-span-3">Aucune résidence.{{ manage ? ' Créez la première.' : ' L’administrateur les crée dans l’espace administration.' }}</p> }
       </div>
     }`,
 })
 export class Residences implements OnInit {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  /** true dans l’espace administration (création et modification) ; lecture seule dans l’espace agence. */
+  protected readonly manage = inject(ActivatedRoute).snapshot.data['manage'] === true;
+  protected readonly base = this.manage ? '/admin/immeubles' : '/agence/immeubles';
   protected readonly list = new Loader(() => this.api.residences());
   protected readonly creating = signal(false);
   protected readonly busy = signal(false);
@@ -60,7 +63,7 @@ export class Residences implements OnInit {
     this.error.set('');
     try {
       const r = await this.api.createResidence(cleanResidence(v));
-      void this.router.navigate(['/agence/immeubles', r.id]);
+      void this.router.navigate([this.base, r.id]);
     } catch (e) {
       this.error.set(validationMessage(problem(e).fields));
     } finally {

@@ -3,7 +3,8 @@
 Application de gestion locative pour une agence immobilière :
 
 - **Espace résident** (web et APK Android) : signaler un problème avec photos, suivre l’intervention, échanger avec l’agence, noter l’intervention, recevoir les annonces de la résidence, consulter les biens à vendre ou à louer.
-- **Espace agence** (même application, sous `/agence`) : signalements en temps réel, planification des techniciens, immeubles / bâtiments / logements et codes d’accès, annonces, demandes d’achat ou de location, équipe.
+- **Espace agence** (même application, sous `/agence`) : le travail quotidien — signalements en temps réel, planification des techniciens, consultation des immeubles et des codes d’accès, annonces, demandes d’achat ou de location.
+- **Administration** (sous `/admin`, rôle `ADMIN` uniquement) : chiffres clés, tous les comptes (validation des demandes d’accès, rôles, suppression), création et modification des résidences, bâtiments, logements et codes, données de démonstration. L’administrateur peut aussi ouvrir l’espace agence.
 
 Interface en français et en arabe (affichage de droite à gauche).
 
@@ -38,8 +39,8 @@ Le schéma est créé par Flyway (`backend/src/main/resources/db/migration`) ; H
 
 - `RESIDENT` : voit uniquement ses logements, ses signalements et les annonces de ses résidences.
 - `PENDING_STAFF` : compte agence en attente de validation.
-- `AGENT` : gère les signalements, les techniciens, les immeubles, les annonces et les biens.
-- `ADMIN` : en plus, valide les comptes de l’équipe, supprime les résidences et charge les données de démonstration.
+- `AGENT` : espace agence (`/agence`) — signalements, interventions, techniciens, annonces, demandes ; consulte les immeubles et les codes d’accès sans pouvoir les modifier.
+- `ADMIN` : administration (`/admin`, API `/api/admin/**`) — comptes et rôles, structure des immeubles, chiffres clés — et accès à l’espace agence.
 
 Un résident s’inscrit avec le **code logement** (8 caractères) fourni par l’agence. Il peut ensuite rattacher d’autres logements depuis « Mes biens ».
 
@@ -49,7 +50,7 @@ Un compte par rôle est déclaré dans `backend/src/main/resources/application.y
 
 | Rôle | E-mail | Mot de passe | Où se connecter |
 |---|---|---|---|
-| Administrateur (`ADMIN`) | `admin@immo-agency.test` | `Admin-Test-2026` | `/agence` |
+| Administrateur (`ADMIN`) | `admin@immo-agency.test` | `Admin-Test-2026` | `/admin` |
 | Agent (`AGENT`) | `agent@immo-agency.test` | `Agent-Test-2026` | `/agence` |
 | Compte agence en attente (`PENDING_STAFF`) | `attente@immo-agency.test` | `Attente-Test-2026` | `/agence` |
 | Résident (`RESIDENT`, locataire du logement `BAHIA12A`) | `resident@immo-agency.test` | `Resident-Test-2026` | `/` ou l'APK |
@@ -101,10 +102,10 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 29 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 32 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
-# Parcours de bout en bout (12 scénarios Playwright) sur l’application lancée
+# Parcours de bout en bout (13 scénarios Playwright) sur l’application lancée
 cd frontend && npx playwright test
 # contre la pile Docker :
 E2E_BASE_URL=http://localhost:8081 npx playwright test

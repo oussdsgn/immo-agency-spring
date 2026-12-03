@@ -9,4 +9,6 @@ public interface TechnicianRepository extends JpaRepository<Technician, UUID> {
     List<Technician> findAllByOrderByNameAsc();
 
     List<Technician> findByActiveTrueOrderByNameAsc();
+
+    long countByActiveTrue();
 }

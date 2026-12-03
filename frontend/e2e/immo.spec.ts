@@ -34,7 +34,7 @@ test('un visiteur arrive sur la présentation, puis la connexion', async () => {
   await expect(resident).toHaveURL(/\/connexion$/);
 });
 
-test('le premier compte agence devient administrateur et charge la démo', async () => {
+test('le premier compte agence devient administrateur et charge la démo depuis l’administration', async () => {
   await agency.goto('/agence/inscription');
   await agency.getByLabel('Nom complet').fill(ADMIN.name);
   await agency.getByLabel('E-mail professionnel').fill(ADMIN.email);
@@ -43,10 +43,16 @@ test('le premier compte agence devient administrateur et charge la démo', async
   await expect(agency).toHaveURL(/\/agence\/en-attente$/);
   await agency.getByText('Première installation ?').click();
   await agency.getByRole('button', { name: 'Devenir administrateur' }).click();
-  await expect(agency).toHaveURL(/\/agence$/);
-  await agency.getByRole('link', { name: 'Équipe' }).click();
+  // L’administrateur arrive dans son propre tableau de bord, séparé de l’espace agence.
+  await expect(agency).toHaveURL(/\/admin$/);
+  await expect(agency.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
   await agency.getByRole('button', { name: 'Charger les données de démonstration' }).click();
   await expect(agency.getByText('Données de démonstration chargées')).toBeVisible();
+  await expect(agency.getByRole('link', { name: /Résidences/ })).toContainText('2');
+  // Il peut ouvrir l’espace agence pour le travail quotidien.
+  await agency.getByRole('link', { name: 'Espace agence' }).click();
+  await expect(agency).toHaveURL(/\/agence$/);
+  await expect(agency.getByRole('link', { name: 'Équipe' })).toHaveCount(0);
 });
 
 test('un code logement inconnu est refusé à l’inscription', async () => {
@@ -132,8 +138,14 @@ test('l’agence résout, le résident note l’intervention', async () => {
   await expect(agency.getByText(/Avis du résident\s:\s4\s\/\s5/)).toBeVisible();
 });
 
-test('gestion des immeubles : nouveau logement et rattachement par code', async () => {
+test('gestion des immeubles dans l’administration ; l’espace agence est en lecture seule', async () => {
   await agency.getByRole('link', { name: 'Immeubles' }).click();
+  await expect(agency).toHaveURL(/\/agence\/immeubles$/);
+  await expect(agency.getByText('Résidence El Bahia')).toBeVisible();
+  await expect(agency.getByRole('button', { name: 'Nouvelle résidence' })).toHaveCount(0);
+
+  await agency.getByRole('link', { name: 'Administration' }).click();
+  await agency.getByRole('navigation', { name: 'Navigation administration' }).getByRole('link', { name: 'Immeubles' }).click();
   await agency.getByRole('button', { name: 'Nouvelle résidence' }).click();
   await agency.getByLabel('Nom', { exact: true }).fill(`Les Pins ${run}`);
   await agency.getByRole('button', { name: 'Créer' }).click();
@@ -152,6 +164,32 @@ test('gestion des immeubles : nouveau logement et rattachement par code', async 
   await expect(resident.getByText(`Les Pins ${run}`)).toBeVisible();
   await agency.reload();
   await expect(agency.getByText(`${RESIDENT.name} (propriétaire)`)).toBeVisible();
+  await agency.getByRole('link', { name: 'Espace agence' }).click();
+});
+
+test('un agent demande un accès, l’administrateur le valide ; l’agent n’a pas accès à l’administration', async ({ browser }) => {
+  const agent = await open(browser, false);
+  const email = `agent-${run}@agence.dz`;
+  await agent.goto('/agence/inscription');
+  await agent.getByLabel('Nom complet').fill('Karim Agent');
+  await agent.getByLabel('E-mail professionnel').fill(email);
+  await agent.getByLabel('Mot de passe').fill('Agent-pass-2026');
+  await agent.getByRole('button', { name: 'Envoyer la demande' }).click();
+  await expect(agent).toHaveURL(/\/agence\/en-attente$/);
+
+  await agency.goto('/admin');
+  await agency.getByRole('link', { name: /demande\(s\) d’accès à valider/ }).click();
+  await expect(agency).toHaveURL(/\/admin\/comptes\?filtre=attente$/);
+  await agency.getByRole('button', { name: 'Valider comme agent' }).click();
+  await expect(agency.getByText('Karim Agent : Agent')).toBeVisible();
+
+  await agent.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(agent).toHaveURL(/\/agence$/);
+  await expect(agent.getByRole('link', { name: 'Administration' })).toHaveCount(0);
+  await agent.goto('/admin/comptes');
+  await expect(agent).toHaveURL(/\/agence$/);
+  await agent.context().close();
+  await agency.goto('/agence');
 });
 
 test('demande d’information sur un bien, reçue par l’agence', async () => {

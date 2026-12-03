@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { problem } from '../../core/http';
 import { StaffLayout } from './staff-layout';
@@ -10,7 +10,7 @@ import { StaffLayout } from './staff-layout';
   imports: [FormsModule, RouterLink, StaffLayout],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-staff-layout title="Connexion" subtitle="Accès réservé à l’équipe de l’agence.">
+    <app-staff-layout [title]="admin ? 'Administration' : 'Connexion'" [subtitle]="admin ? 'Accès réservé à l’administrateur.' : 'Accès réservé à l’équipe de l’agence.'" [area]="admin ? 'Administration' : 'Espace agence'">
       <form class="space-y-4" (ngSubmit)="submit()">
         <div><label class="label" for="email">E-mail</label><input id="email" name="email" class="input" type="email" autocomplete="email" required [(ngModel)]="email" /></div>
         <div>
@@ -21,12 +21,18 @@ import { StaffLayout } from './staff-layout';
         @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">Se connecter</button>
       </form>
-      <p class="mt-6 text-center text-sm text-muted">Nouveau dans l’équipe ? <a routerLink="/agence/inscription" class="font-bold text-brand-ink hover:underline">Demander un accès</a></p>
+      @if (admin) {
+        <p class="mt-6 text-center text-sm text-muted">Membre de l’équipe ? <a routerLink="/agence/connexion" class="font-bold text-brand-ink hover:underline">Espace agence</a></p>
+      } @else {
+        <p class="mt-6 text-center text-sm text-muted">Nouveau dans l’équipe ? <a routerLink="/agence/inscription" class="font-bold text-brand-ink hover:underline">Demander un accès</a></p>
+      }
     </app-staff-layout>`,
 })
 export class StaffSignIn {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  /** Même formulaire pour /agence/connexion et /admin/connexion. */
+  protected readonly admin = inject(ActivatedRoute).snapshot.data['area'] === 'admin';
   email = '';
   password = '';
   protected readonly busy = signal(false);
@@ -40,6 +46,11 @@ export class StaffSignIn {
       if (user.role === 'RESIDENT') {
         this.auth.clear();
         this.error.set('Ce compte est un compte résident : utilisez l’application résident.');
+        return;
+      }
+      if (this.admin && user.role !== 'ADMIN') {
+        this.auth.clear();
+        this.error.set('Ce compte n’a pas accès à l’administration : utilisez l’espace agence.');
         return;
       }
       void this.router.navigateByUrl(this.auth.home(user));

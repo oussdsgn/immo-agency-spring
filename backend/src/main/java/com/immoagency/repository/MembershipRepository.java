@@ -27,4 +27,10 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     @Query("select count(m) > 0 from Membership m where m.user.id = :userId and m.unit.building.residence.id = :residenceId")
     boolean isInResidence(@Param("userId") UUID userId, @Param("residenceId") UUID residenceId);
+
+    @Query("select m.user.id, count(m) from Membership m group by m.user.id")
+    List<Object[]> countUnitsPerUser();
+
+    @Query("select count(distinct m.unit.id) from Membership m")
+    long countOccupiedUnits();
 }

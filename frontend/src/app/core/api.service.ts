@@ -69,15 +69,15 @@ export class Api {
   // ---- Agence : résidences ----
   residences() { return this.get<M.ResidenceSummaryDto[]>('/agency/residences'); }
   residence(id: string) { return this.get<M.ResidenceDetailDto>(`/agency/residences/${id}`); }
-  createResidence(body: M.ResidenceRequest) { return this.post<M.ResidenceDetailDto>('/agency/residences', body); }
-  updateResidence(id: string, body: M.ResidenceRequest) { return this.put<M.ResidenceDetailDto>(`/agency/residences/${id}`, body); }
-  deleteResidence(id: string) { return this.del(`/agency/residences/${id}`); }
-  addBuilding(residenceId: string, name: string) { return this.post<M.ResidenceDetailDto>(`/agency/residences/${residenceId}/buildings`, { name }); }
-  deleteBuilding(id: string) { return this.del(`/agency/buildings/${id}`); }
-  addUnit(buildingId: string, body: M.UnitRequest) { return this.post<M.UnitDto>(`/agency/buildings/${buildingId}/units`, body); }
-  deleteUnit(id: string) { return this.del(`/agency/units/${id}`); }
-  regenerateCode(unitId: string) { return this.post<M.UnitDto>(`/agency/units/${unitId}/regenerate-code`); }
-  removeMember(unitId: string, userId: string) { return this.del(`/agency/units/${unitId}/members/${userId}`); }
+  createResidence(body: M.ResidenceRequest) { return this.post<M.ResidenceDetailDto>('/admin/residences', body); }
+  updateResidence(id: string, body: M.ResidenceRequest) { return this.put<M.ResidenceDetailDto>(`/admin/residences/${id}`, body); }
+  deleteResidence(id: string) { return this.del(`/admin/residences/${id}`); }
+  addBuilding(residenceId: string, name: string) { return this.post<M.ResidenceDetailDto>(`/admin/residences/${residenceId}/buildings`, { name }); }
+  deleteBuilding(id: string) { return this.del(`/admin/buildings/${id}`); }
+  addUnit(buildingId: string, body: M.UnitRequest) { return this.post<M.UnitDto>(`/admin/buildings/${buildingId}/units`, body); }
+  deleteUnit(id: string) { return this.del(`/admin/units/${id}`); }
+  regenerateCode(unitId: string) { return this.post<M.UnitDto>(`/admin/units/${unitId}/regenerate-code`); }
+  removeMember(unitId: string, userId: string) { return this.del(`/admin/units/${unitId}/members/${userId}`); }
 
   // ---- Agence : administration ----
   technicians(all = false) { return this.get<M.TechnicianDto[]>('/agency/technicians', { all }); }
@@ -88,7 +88,11 @@ export class Api {
   deleteAnnouncement(id: string) { return this.del(`/agency/announcements/${id}`); }
   leads() { return this.get<M.LeadDto[]>('/agency/leads'); }
   setLeadHandled(id: string, handled: boolean) { return this.patch<M.LeadDto>(`/agency/leads/${id}/handled`, { handled }); }
-  team() { return this.get<M.StaffDto[]>('/agency/team'); }
-  setRole(id: string, role: M.Role) { return this.patch<M.StaffDto>(`/agency/team/${id}/role`, { role }); }
-  loadDemoData() { return this.post<void>('/agency/demo-data'); }
+
+  // Administration (rôle ADMIN)
+  adminStats() { return this.get<M.AdminStatsDto>('/admin/stats'); }
+  accounts() { return this.get<M.AccountDto[]>('/admin/accounts'); }
+  setRole(id: string, role: M.Role) { return this.patch<M.AccountDto>(`/admin/accounts/${id}/role`, { role }); }
+  deleteAccount(id: string) { return this.del(`/admin/accounts/${id}`); }
+  loadDemoData() { return this.post<void>('/admin/demo-data'); }
 }

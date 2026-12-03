@@ -35,7 +35,7 @@ export class Pending {
     this.busy.set(true);
     try {
       await this.auth.refresh();
-      if (this.auth.isStaff()) void this.router.navigateByUrl('/agence');
+      if (this.auth.isStaff()) void this.router.navigateByUrl(this.auth.home());
       else this.message.set('Toujours en attente de validation.');
     } finally {
       this.busy.set(false);
@@ -45,7 +45,7 @@ export class Pending {
   async bootstrap() {
     this.busy.set(true);
     try {
-      if (await this.auth.bootstrapAdmin()) void this.router.navigateByUrl('/agence');
+      if (await this.auth.bootstrapAdmin()) void this.router.navigateByUrl('/admin');
       else this.message.set('Un administrateur existe déjà : demandez-lui de valider votre compte.');
     } catch {
       this.message.set('Une erreur est survenue.');

@@ -20,10 +20,13 @@ export const staffGuard: CanActivateFn = async () => {
   return auth.isStaff() ? true : router.parseUrl(auth.home(user));
 };
 
+/** Espace administration : ADMIN uniquement (l’API revérifie le rôle sur /api/admin). */
 export const adminGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
-  await auth.restore();
-  return auth.isAdmin() ? true : inject(Router).parseUrl('/agence');
+  const router = inject(Router);
+  const user = await auth.restore();
+  if (!user) return router.parseUrl('/admin/connexion');
+  return auth.isAdmin() ? true : router.parseUrl(auth.home(user));
 };
 
 export const pendingGuard: CanActivateFn = async () => {

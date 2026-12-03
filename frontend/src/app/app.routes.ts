@@ -4,7 +4,8 @@ import { adminGuard, guestGuard, pendingGuard, residentGuard, staffGuard } from 
 /**
  * Une seule application, deux espaces :
  *  - « / »        : espace résident (rôle RESIDENT) — aussi empaqueté en APK avec Capacitor ;
- *  - « /agence »  : espace agence (rôles AGENT et ADMIN).
+ *  - « /agence »  : espace agence, le travail quotidien (rôles AGENT et ADMIN) ;
+ *  - « /admin »   : administration — comptes, rôles, structure des immeubles, chiffres clés (ADMIN).
  * Les gardes ne servent qu’à l’ergonomie : l’API Spring revérifie le rôle à chaque requête.
  */
 export const routes: Routes = [
@@ -31,7 +32,19 @@ export const routes: Routes = [
       { path: 'techniciens', loadComponent: () => import('./agency/technicians').then((m) => m.Technicians) },
       { path: 'annonces', loadComponent: () => import('./agency/announcements').then((m) => m.Announcements) },
       { path: 'demandes', loadComponent: () => import('./agency/leads').then((m) => m.Leads) },
-      { path: 'equipe', canActivate: [adminGuard], loadComponent: () => import('./agency/team').then((m) => m.Team) },
+    ],
+  },
+
+  { path: 'admin/connexion', canActivate: [guestGuard], data: { area: 'admin' }, loadComponent: () => import('./agency/auth/staff-sign-in').then((m) => m.StaffSignIn) },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/shell').then((m) => m.AdminShell),
+    children: [
+      { path: '', loadComponent: () => import('./admin/overview').then((m) => m.AdminOverview) },
+      { path: 'comptes', loadComponent: () => import('./admin/accounts').then((m) => m.Accounts) },
+      { path: 'immeubles', data: { manage: true }, loadComponent: () => import('./agency/residences').then((m) => m.Residences) },
+      { path: 'immeubles/:id', data: { manage: true }, loadComponent: () => import('./agency/residence-detail').then((m) => m.ResidenceDetail) },
     ],
   },
 

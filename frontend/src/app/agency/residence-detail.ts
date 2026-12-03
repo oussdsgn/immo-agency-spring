@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { problem } from '../core/http';
@@ -20,7 +20,7 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
   imports: [FormsModule, RouterLink, Building, Icon, Loading, ResidenceForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a routerLink="/agence/immeubles" class="btn-ghost -ms-3 mb-3"><app-icon name="ArrowLeft" />Immeubles</a>
+    <a [routerLink]="base" class="btn-ghost -ms-3 mb-3"><app-icon name="ArrowLeft" />Immeubles</a>
     @if (res.error()) {
       <p class="card p-4 text-sm text-danger-ink" role="alert">Résidence introuvable.</p>
     } @else if (res.data(); as r) {
@@ -35,10 +35,14 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
           <div class="flex-1 p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p></div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-secondary" (click)="startEdit(r)"><app-icon name="Pencil" [size]="16" />Modifier</button>
-                @if (auth.isAdmin()) { <button type="button" class="btn-danger" (click)="remove(r)"><app-icon name="Trash2" [size]="16" />Supprimer</button> }
-              </div>
+              @if (manage) {
+                <div class="flex gap-2">
+                  <button type="button" class="btn-secondary" (click)="startEdit(r)"><app-icon name="Pencil" [size]="16" />Modifier</button>
+                  <button type="button" class="btn-danger" (click)="remove(r)"><app-icon name="Trash2" [size]="16" />Supprimer</button>
+                </div>
+              } @else if (auth.isAdmin()) {
+                <a [routerLink]="['/admin/immeubles', r.id]" class="btn-secondary"><app-icon name="Pencil" [size]="16" />Modifier dans l’administration</a>
+              }
             </div>
             <dl class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
               @if (r.managerName) { <div><dt class="text-xs text-muted">Gestionnaire</dt><dd class="font-semibold text-ink">{{ r.managerName }}</dd></div> }
@@ -58,10 +62,12 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
         <h2 class="section-title">Bâtiments et logements</h2>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn-secondary" (click)="exportCodes(r)"><app-icon name="Download" [size]="16" />Codes d’accès (CSV)</button>
-          <form class="flex gap-2" (ngSubmit)="addBuilding(r)">
-            <input class="input w-40" name="b" maxlength="60" placeholder="Nom (ex. A)" [(ngModel)]="buildingName" aria-label="Nom du bâtiment" />
-            <button type="submit" class="btn-primary" [disabled]="!buildingName.trim() || busy()"><app-icon name="Plus" [size]="16" />Bâtiment</button>
-          </form>
+          @if (manage) {
+            <form class="flex gap-2" (ngSubmit)="addBuilding(r)">
+              <input class="input w-40" name="b" maxlength="60" placeholder="Nom (ex. A)" [(ngModel)]="buildingName" aria-label="Nom du bâtiment" />
+              <button type="submit" class="btn-primary" [disabled]="!buildingName.trim() || busy()"><app-icon name="Plus" [size]="16" />Bâtiment</button>
+            </form>
+          }
         </div>
       </div>
       <p class="mt-1 text-sm text-muted">Remettez à chaque résident le code de son logement : il le saisit à l’inscription ou dans « Mes biens ».</p>
@@ -71,7 +77,7 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
           <section class="card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-line bg-sunken/50 px-4 py-3">
               <h3 class="font-bold text-ink">Bâtiment {{ b.name }} <span class="font-normal text-muted">· {{ b.units.length }} logement(s)</span></h3>
-              <button type="button" class="btn-ghost text-danger-ink" (click)="removeBuilding(b)" [attr.aria-label]="'Supprimer le bâtiment ' + b.name"><app-icon name="Trash2" [size]="16" /></button>
+              @if (manage) { <button type="button" class="btn-ghost text-danger-ink" (click)="removeBuilding(b)" [attr.aria-label]="'Supprimer le bâtiment ' + b.name"><app-icon name="Trash2" [size]="16" /></button> }
             </div>
             <div class="overflow-x-auto">
               <table class="w-full min-w-[40rem] text-sm">
@@ -88,22 +94,23 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
                       <td class="px-2"><span class="inline-flex items-center gap-1">
                         <code class="rounded bg-sunken px-2 py-0.5 font-mono font-bold tracking-wider text-ink">{{ u.accessCode }}</code>
                         <button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken" (click)="copy(u.accessCode)" aria-label="Copier le code"><app-icon name="Copy" [size]="14" /></button>
-                        <button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken" (click)="regenerate(u)" aria-label="Générer un nouveau code"><app-icon name="RefreshCw" [size]="14" /></button>
+                        @if (manage) { <button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken" (click)="regenerate(u)" aria-label="Générer un nouveau code"><app-icon name="RefreshCw" [size]="14" /></button> }
                       </span></td>
                       <td class="px-2">
                         @for (m of u.occupants; track m.userId) {
                           <span class="me-1 mb-1 inline-flex items-center gap-1 rounded-full bg-sunken py-0.5 ps-2.5 pe-1 text-xs">
                             {{ m.fullName }} ({{ m.occupancy === 'OWNER' ? 'propriétaire' : 'locataire' }})
-                            <button type="button" class="grid size-5 place-items-center rounded-full hover:bg-line" (click)="removeMember(u, m)" [attr.aria-label]="'Retirer ' + m.fullName"><app-icon name="X" [size]="12" /></button>
+                            @if (manage) { <button type="button" class="grid size-5 place-items-center rounded-full hover:bg-line" (click)="removeMember(u, m)" [attr.aria-label]="'Retirer ' + m.fullName"><app-icon name="X" [size]="12" /></button> }
                           </span>
                         } @empty { <span class="text-xs text-muted">Aucun</span> }
                       </td>
-                      <td class="px-2 text-end"><button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger-ink" (click)="removeUnit(u)" [attr.aria-label]="'Supprimer le logement ' + u.number"><app-icon name="Trash2" [size]="14" /></button></td>
+                      <td class="px-2 text-end">@if (manage) {<button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger-ink" (click)="removeUnit(u)" [attr.aria-label]="'Supprimer le logement ' + u.number"><app-icon name="Trash2" [size]="14" /></button>}</td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
+            @if (manage) {
             <form class="flex flex-wrap items-end gap-2 border-t border-line p-3" (ngSubmit)="addUnit(b)">
               @let d = unitDraft(b.id);
               <label><span class="label text-xs">N°</span><input class="input w-24" name="n" maxlength="20" [(ngModel)]="d.number" /></label>
@@ -112,8 +119,9 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
               <label><span class="label text-xs">Pièces</span><input class="input w-20" name="r" type="number" min="1" max="50" [(ngModel)]="d.rooms" /></label>
               <button type="submit" class="btn-secondary" [disabled]="!d.number.trim() || busy()"><app-icon name="Plus" [size]="16" />Logement</button>
             </form>
+            }
           </section>
-        } @empty { <p class="card p-6 text-center text-sm text-muted">Aucun bâtiment. Ajoutez-en un pour créer des logements.</p> }
+        } @empty { <p class="card p-6 text-center text-sm text-muted">Aucun bâtiment.{{ manage ? ' Ajoutez-en un pour créer des logements.' : '' }}</p> }
       </div>
     } @else {
       <app-loading [count]="3" />
@@ -124,6 +132,9 @@ export class ResidenceDetail implements OnInit {
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
+  /** true dans l’espace administration ; lecture seule (codes, occupants, export) dans l’espace agence. */
+  protected readonly manage = inject(ActivatedRoute).snapshot.data['manage'] === true;
+  protected readonly base = this.manage ? '/admin/immeubles' : '/agence/immeubles';
   readonly id = input.required<string>();
   protected readonly res = new Loader(() => this.api.residence(this.id()));
   protected readonly editing = signal(false);
@@ -182,7 +193,7 @@ export class ResidenceDetail implements OnInit {
     try {
       await this.api.deleteResidence(r.id);
       this.toasts.show('Résidence supprimée');
-      void this.router.navigateByUrl('/agence/immeubles');
+      void this.router.navigateByUrl(this.base);
     } catch (e) {
       this.toasts.error(problem(e).detail ?? 'Suppression impossible.');
     }

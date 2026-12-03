@@ -116,7 +116,11 @@ export interface ResidenceDetailDto {
 export interface UnitRequest { number: string; floor?: number | null; areaSqm?: number | null; rooms?: number | null }
 export interface TechnicianDto { id: string; name: string; trade: ReportCategory; phone: string | null; company: string | null; active: boolean }
 export interface TechnicianRequest { name: string; trade: ReportCategory; phone?: string; company?: string }
-export interface StaffDto { id: string; fullName: string; email: string; role: Role; createdAt: string }
+export interface AccountDto { id: string; fullName: string; email: string; phone: string | null; role: Role; createdAt: string; units: number; reports: number }
+export interface AdminStatsDto {
+  accounts: Record<Role, number>; residences: number; buildings: number; units: number; occupiedUnits: number;
+  reports: Record<ReportStatus, number>; activeTechnicians: number; publishedListings: number; openLeads: number;
+}
 export interface AnnouncementRequest { residenceId: string; titleFr: string; titleAr: string; bodyFr: string; bodyAr: string; important: boolean }
 export interface LeadDto {
   id: string; listingId: string; listingTitle: string; listingCity: string; name: string; phone: string; email: string | null;

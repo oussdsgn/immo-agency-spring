@@ -106,14 +106,14 @@ class WorkflowTest extends IntegrationTest {
         Session amine = resident("amine@example.com", "BAHIA12A");
         UUID unit = firstUnit(amine);
         newReport(amine, unit, null, null);
-        assertThat(code(delete("/api/agency/units/" + unit), admin, null)).isEqualTo("in_use");
+        assertThat(code(delete("/api/admin/units/" + unit), admin, null)).isEqualTo("in_use");
     }
 
     @Test
     @DisplayName("une résidence créée se relit avec ses équipements")
     void createdResidenceCanBeReadBack() throws Exception {
         Session admin = admin();
-        JsonNode created = ok(post("/api/agency/residences"), admin, """
+        JsonNode created = ok(post("/api/admin/residences"), admin, """
                 {"name":"Les Pins","amenities":["parking","elevator"]}
                 """);
         JsonNode read = ok(get("/api/agency/residences/" + created.get("id").asText()), admin, null);

@@ -82,15 +82,16 @@ export class AuthService {
   }
 
   logout() {
-    const staff = this.isStaff();
+    const role = this.user()?.role;
     this.clear();
-    void this.router.navigateByUrl(staff ? '/agence/connexion' : '/connexion');
+    void this.router.navigateByUrl(role === 'ADMIN' ? '/admin/connexion' : role === 'AGENT' ? '/agence/connexion' : '/connexion');
   }
 
   /** Page d’accueil selon le rôle. */
   home(user = this.user()): string {
     if (!user) return '/connexion';
-    if (user.role === 'AGENT' || user.role === 'ADMIN') return '/agence';
+    if (user.role === 'ADMIN') return '/admin';
+    if (user.role === 'AGENT') return '/agence';
     if (user.role === 'PENDING_STAFF') return '/agence/en-attente';
     return '/';
   }
