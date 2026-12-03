@@ -144,12 +144,29 @@ export interface LeadDto {
   id: string; listingId: string; listingTitle: string; listingCity: string; name: string; phone: string; email: string | null;
   message: string | null; preferredContact: ContactPreference; handled: boolean; at: string; agencyName: string | null;
 }
-export interface AgencyDto {
-  id: string; name: string; city: string; phone: string | null; email: string | null; createdAt: string;
-  active: boolean; suspendedAt: string | null; suspensionReason: string | null;
-  residences: number; units: number; residents: number; agents: number; openReports: number;
+/** Fiche client d’une agence (nos clients) : coordonnées, identité légale, interlocuteur, contrat, images. */
+export interface AgencyProfile {
+  name: string; city: string; phone: string | null; email: string | null; address: string | null; website: string | null;
+  legalName: string | null; legalForm: string | null; rcNumber: string | null; nif: string | null; nis: string | null; taxArticle: string | null;
+  legalRepName: string | null; legalRepTitle: string | null;
+  contactName: string | null; contactPhone: string | null; contactEmail: string | null;
+  contractNumber: string | null; contractPlan: string | null; contractStart: string | null; contractEnd: string | null; contractAutoRenew: boolean;
+  monthlyFee: number | null; billingEmail: string | null; notes: string | null;
 }
-export interface AgencyRequest { name: string; city?: string; phone?: string | null; email?: string | null }
+export interface AgencyDto extends AgencyProfile {
+  id: string; createdAt: string;
+  /** Version de l’image (horodatage) ; null sans image. */
+  logoVersion: number | null; coverVersion: number | null;
+  active: boolean; suspendedAt: string | null; suspensionReason: string | null;
+  residences: number; units: number; residents: number; agents: number; openReports: number; documents: number;
+}
+export type AgencyRequest = Partial<AgencyProfile> & {
+  name: string; logoData?: string | null; coverData?: string | null; removeLogo?: boolean; removeCover?: boolean;
+};
+export type AgencyDocumentCategory = 'CONTRACT' | 'AMENDMENT' | 'LEGAL' | 'INVOICE' | 'OTHER';
+export interface AgencyDocumentDto {
+  id: string; name: string; category: AgencyDocumentCategory; contentType: string; sizeBytes: number; uploadedAt: string; uploadedBy: string | null;
+}
 export interface AgencyOptionDto { id: string; name: string; city: string }
 export interface ImportReportDto {
   /** false : aperçu ou erreurs — rien n’a été enregistré. */

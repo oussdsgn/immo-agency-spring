@@ -182,19 +182,37 @@ test('gestion des immeubles dans l’administration ; l’espace agence est en l
   await agency.getByRole('link', { name: 'Espace agence' }).click();
 });
 
-test('l’administrateur gère les agences, chacune avec ses immeubles', async () => {
+test('l’administrateur gère la fiche client d’une agence : identité, légal, contrat, documents', async () => {
   await agency.goto('/admin/agences');
   for (const name of ['Agence Horizon', 'Immobilière de l’Ouest', 'Est Gestion']) {
-    await expect(agency.getByRole('article', { name })).toBeVisible();
+    await expect(agency.getByRole('link', { name, exact: true })).toBeVisible();
   }
-  await agency.getByRole('button', { name: 'Nouvelle agence' }).click();
-  await agency.getByLabel('Nom').fill(`Agence Test ${run}`);
+  await agency.getByRole('link', { name: 'Nouvelle agence' }).click();
+  await agency.getByLabel('Nom commercial').fill(`Agence Test ${run}`);
   await agency.getByLabel('Ville').fill('Blida');
+  await agency.getByLabel('Importer le logo').setInputFiles(PHOTO);
+  await agency.getByLabel('Raison sociale').fill('SARL Agence Test');
+  await agency.getByLabel('NIF').fill('000909012345678');
+  await agency.getByLabel('N° de contrat').fill('IMMO-TEST-1');
+  await agency.getByLabel('Début du contrat').fill('2026-01-01');
+  await agency.getByLabel('Fin du contrat').fill('2028-12-31');
+  await agency.getByLabel('Mensualité (DA)').fill('30000');
   await agency.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(agency.getByText('Agence créée')).toBeVisible();
+  await expect(agency).toHaveURL(/\/admin\/agences\/[0-9a-f-]{36}$/);
+  await expect(agency.getByRole('heading', { name: `Agence Test ${run}` })).toBeVisible();
+  await expect(agency.getByText('000909012345678')).toBeVisible();
+  await expect(agency.getByText('IMMO-TEST-1')).toBeVisible();
+  await expect(agency.getByRole('img', { name: `Logo Agence Test ${run}` })).toBeVisible();
+
+  await agency.getByLabel('Ajouter un document').setInputFiles({ name: 'contrat-signe.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% test\n') });
+  await expect(agency.getByText('Document ajouté')).toBeVisible();
+  await expect(agency.getByRole('list', { name: 'Documents' }).getByText('contrat-signe.pdf')).toBeVisible();
+
   agency.once('dialog', (d) => d.accept());
-  await agency.getByRole('button', { name: `Supprimer Agence Test ${run}` }).click();
+  await agency.getByRole('button', { name: 'Supprimer l’agence' }).click();
   await expect(agency.getByText('Agence supprimée')).toBeVisible();
+  await expect(agency).toHaveURL(/\/admin\/agences$/);
   await agency.goto('/agence');
 });
 
@@ -227,16 +245,15 @@ test('un agent demande un accès, l’administrateur le valide ; l’agent n’a
 
   // Suspension de l’agence avec un motif : l’agent est bloqué, puis réactivation.
   await agency.goto('/admin/agences');
-  const ouest = agency.getByRole('article', { name: 'Immobilière de l’Ouest' });
-  await ouest.getByRole('button', { name: 'Suspendre Immobilière de l’Ouest' }).click();
-  await ouest.getByLabel(/Motif de la suspension/).fill('Contrat en cours de renouvellement');
-  await ouest.getByRole('button', { name: 'Confirmer la suspension' }).click();
-  await expect(ouest.getByText('Suspendue', { exact: true })).toBeVisible();
-  await expect(ouest.getByText(/Contrat en cours de renouvellement/)).toBeVisible();
+  await agency.getByRole('link', { name: 'Immobilière de l’Ouest', exact: true }).click();
+  await agency.getByRole('button', { name: 'Suspendre' }).click();
+  await agency.getByLabel(/Motif de la suspension/).fill('Contrat en cours de renouvellement');
+  await agency.getByRole('button', { name: 'Confirmer la suspension' }).click();
+  await expect(agency.getByText(/Contrat en cours de renouvellement/)).toBeVisible();
   await agent.goto('/agence/immeubles');
   await expect(agent).toHaveURL(/\/agence\/suspendue$/);
-  await ouest.getByRole('button', { name: 'Réactiver Immobilière de l’Ouest' }).click();
-  await expect(ouest.getByText('Active', { exact: true })).toBeVisible();
+  await agency.getByRole('button', { name: 'Réactiver' }).click();
+  await expect(agency.getByText('Immobilière de l’Ouest réactivée')).toBeVisible();
   await agent.getByRole('button', { name: 'Vérifier à nouveau' }).click();
   await expect(agent).toHaveURL(/\/agence$/);
   await agent.context().close();

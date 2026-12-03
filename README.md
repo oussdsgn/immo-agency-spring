@@ -63,6 +63,19 @@ L’import affiche d’abord un aperçu (rien n’est enregistré), puis l’adm
 vides ne modifient rien ; réimporter un export ne crée donc aucun doublon. Les codes d’accès des nouveaux logements sont générés.
 Chaque résident importé reçoit un compte sans mot de passe rattaché à son logement : il l’active en s’inscrivant avec le même e-mail et le code de son logement.
 
+### Fiche client des agences
+
+Les agences sont nos clients. La page **Agences** présente le portefeuille (agences actives, revenu mensuel, contrats à renouveler ou échus,
+filtres et recherche) ; chaque agence a sa fiche :
+- identité visuelle : logo et photo de couverture (monogramme coloré à défaut) ;
+- coordonnées, informations légales (raison sociale, forme juridique, RC, NIF, NIS, article d’imposition, représentant légal) et interlocuteur ;
+- contrat : numéro, formule, période, reconduction tacite, mensualité, e-mail de facturation, notes internes ; l’échéance est suivie
+  (bandeaux sur la vue d’ensemble pour les contrats échus ou à moins de 60 jours) ;
+- dossier de documents (contrat signé, avenants, documents légaux, factures — PDF, image, Word ou Excel, 5 Mo), téléchargeables par l’administrateur seulement ;
+- activité, suspension / réactivation et suppression.
+
+Ces informations sont aussi dans la feuille « Agences » de l’import / export Excel.
+
 ### Suspension d’une agence
 
 Sur la page **Agences**, l’administrateur peut suspendre une agence avec un motif obligatoire (visible par l’administration seulement), puis la réactiver.
@@ -149,7 +162,7 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 45 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 48 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
 # Parcours de bout en bout (17 scénarios Playwright) sur l’application lancée

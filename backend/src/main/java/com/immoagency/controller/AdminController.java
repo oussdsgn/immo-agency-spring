@@ -55,6 +55,42 @@ public class AdminController {
         return agencies.list();
     }
 
+    @GetMapping("/agencies/{id}")
+    public AgencyDto agency(@PathVariable UUID id) {
+        return agencies.get(id);
+    }
+
+    @GetMapping("/agencies/{id}/documents")
+    public List<com.immoagency.dto.admin.AgencyDocumentDto> documents(@PathVariable UUID id) {
+        return agencies.documents(id);
+    }
+
+    @PostMapping(path = "/agencies/{id}/documents", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public com.immoagency.dto.admin.AgencyDocumentDto addDocument(@PathVariable UUID id, @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @RequestParam(defaultValue = "OTHER") String category) throws java.io.IOException {
+        return agencies.addDocument(id, file.getOriginalFilename(), category, file.getBytes());
+    }
+
+    /** Téléchargement réservé à l’administrateur (jeton requis) : jamais affiché en ligne. */
+    @GetMapping("/agencies/{id}/documents/{documentId}")
+    public org.springframework.http.ResponseEntity<byte[]> document(@PathVariable UUID id, @PathVariable UUID documentId) {
+        com.immoagency.entity.AgencyDocument d = agencies.document(id, documentId);
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType(d.getContentType()))
+                .header("Content-Disposition", org.springframework.http.ContentDisposition.attachment()
+                        .filename(d.getName(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "no-store")
+                .body(d.getData());
+    }
+
+    @DeleteMapping("/agencies/{id}/documents/{documentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDocument(@PathVariable UUID id, @PathVariable UUID documentId) {
+        agencies.deleteDocument(id, documentId);
+    }
+
     @PostMapping("/agencies")
     @ResponseStatus(HttpStatus.CREATED)
     public AgencyDto createAgency(@Valid @RequestBody AgencyRequest request) {

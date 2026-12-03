@@ -1,5 +1,6 @@
 package com.immoagency.service.impl;
 
+import com.immoagency.dto.admin.AgencyRequest;
 import com.immoagency.dto.admin.ImportReportDto;
 import com.immoagency.dto.admin.ImportReportDto.ImportError;
 import com.immoagency.dto.admin.ImportReportDto.SheetSummary;
@@ -63,6 +64,7 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
         AMENITY_LABELS.put("security", "Sécurité 24h/24");
     }
 
+    private final jakarta.validation.Validator validator;
     private final AgencyRepository agencies;
     private final ResidenceRepository residences;
     private final BuildingRepository buildings;
@@ -72,7 +74,8 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
     private final AccessCodeGenerator codes;
 
     public SpreadsheetServiceImpl(AgencyRepository agencies, ResidenceRepository residences, BuildingRepository buildings, UnitRepository units,
-            MembershipRepository memberships, UserRepository users, AccessCodeGenerator codes) {
+            MembershipRepository memberships, UserRepository users, AccessCodeGenerator codes, jakarta.validation.Validator validator) {
+        this.validator = validator;
         this.agencies = agencies;
         this.residences = residences;
         this.buildings = buildings;
@@ -93,9 +96,19 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
 
             List<List<Object>> rows = new ArrayList<>();
             for (Agency a : agencies.findAllByOrderByNameAsc()) {
-                rows.add(List.of(a.getName(), a.getCity(), nz(a.getPhone()), nz(a.getEmail()), a.isActive() ? "Active" : "Suspendue"));
+                List<Object> row = new ArrayList<>();
+                row.add(a.getName());
+                row.add(a.getCity());
+                for (Object v : new Object[] {a.getPhone(), a.getEmail(), a.getAddress(), a.getWebsite(), a.getLegalName(), a.getLegalForm(),
+                        a.getRcNumber(), a.getNif(), a.getNis(), a.getTaxArticle(), a.getLegalRepName(), a.getLegalRepTitle(), a.getContactName(),
+                        a.getContactPhone(), a.getContactEmail(), a.getContractNumber(), a.getContractPlan(), date(a.getContractStart()),
+                        date(a.getContractEnd()), a.isContractAutoRenew() ? "Oui" : "Non", a.getMonthlyFee(), a.getBillingEmail(), a.getNotes()}) {
+                    row.add(nz(v));
+                }
+                row.add(a.isActive() ? "Active" : "Suspendue");
+                rows.add(row);
             }
-            sheet(wb, header, AGENCIES, List.of("Nom", "Ville", "Téléphone", "E-mail", "Statut"), rows);
+            sheet(wb, header, AGENCIES, AGENCY_HEADERS, rows);
 
             rows = new ArrayList<>();
             List<Residence> allResidences = residences.findAllByOrderByNameAsc();
@@ -151,7 +164,8 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
                 "IMMO Agency — import / export",
                 "",
                 "Ce classeur contient toutes les données ; il sert aussi de modèle d’import (Administration → Import / export).",
-                "Agences : Nom obligatoire.",
+                "Agences : Nom obligatoire. Fiche client complète : identité légale (raison sociale, RC, NIF, NIS…), interlocuteur et contrat "
+                        + "(dates au format jj/mm/aaaa, Reconduction tacite : Oui ou Non, Mensualité en dinars).",
                 "Résidences : Agence et Nom obligatoires. Type : Immeuble, Tour, En terrasses ou Villa. Équipements séparés par des virgules "
                         + "(Ascenseur, Parking, Gardiennage, Jardin, Piscine, Sécurité 24h/24).",
                 "Logements : Résidence, Bâtiment et Logement obligatoires. Un bâtiment inconnu est créé. Le code d’accès est attribué automatiquement.",
@@ -211,6 +225,31 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
         if (!rows.isEmpty()) {
             s.setAutoFilter(new CellRangeAddress(0, rows.size(), 0, headers.size() - 1));
         }
+    }
+
+    /** En-têtes de la feuille « Agences » (la dernière, « Statut », n’est pas importée). */
+    static final List<String> AGENCY_HEADERS = List.of("Nom", "Ville", "Téléphone", "E-mail", "Adresse", "Site web", "Raison sociale",
+            "Forme juridique", "RC", "NIF", "NIS", "Article d’imposition", "Représentant légal", "Qualité du représentant", "Interlocuteur",
+            "Téléphone interlocuteur", "E-mail interlocuteur", "N° de contrat", "Formule", "Début du contrat", "Fin du contrat",
+            "Reconduction tacite", "Mensualité (DA)", "E-mail de facturation", "Notes", "Statut");
+
+    private static final java.time.format.DateTimeFormatter FR_DATE = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private static String date(java.time.LocalDate d) {
+        return d == null ? "" : FR_DATE.format(d);
+    }
+
+    /** Date au format jj/mm/aaaa ou aaaa-mm-jj ; null si illisible. */
+    private static java.time.LocalDate parseDate(String s) {
+        for (java.time.format.DateTimeFormatter f : List.of(FR_DATE, java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy"),
+                java.time.format.DateTimeFormatter.ISO_LOCAL_DATE)) {
+            try {
+                return java.time.LocalDate.parse(s.trim(), f);
+            } catch (java.time.format.DateTimeParseException e) {
+                // format suivant
+            }
+        }
+        return null;
     }
 
     private static Object nz(Object o) {
@@ -330,8 +369,8 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
                 default -> null;
             };
         }
-        if (cell.getCellType() == CellType.NUMERIC && !DateUtil.isCellDateFormatted(cell)) {
-            return number(cell.getNumericCellValue());
+        if (cell.getCellType() == CellType.NUMERIC) {
+            return DateUtil.isCellDateFormatted(cell) ? cell.getLocalDateTimeCellValue().toLocalDate().toString() : number(cell.getNumericCellValue());
         }
         return fmt.formatCellValue(cell);
     }
@@ -369,18 +408,71 @@ public class SpreadsheetServiceImpl implements SpreadsheetService {
                 n.setCreatedAt(Instant.now());
                 return n;
             });
-            String phone = l.get("telephone"), email = l.get("email"), city = l.get("ville");
-            if (!validPhone(phone) || !validEmail(email) || (city != null && city.length() > 80)) {
-                run.error(AGENCIES, l.row(), invalid(phone, email));
+            // Fiche actuelle, complétée par les cellules remplies.
+            AgencyRequest cur = AgencyServiceImpl.toRequest(a);
+            String start = l.get("debutducontrat"), end = l.get("finducontrat"), renew = l.get("reconductiontacite"), fee = l.get("mensualiteda");
+            java.time.LocalDate startDate = start == null ? cur.contractStart() : parseDate(start);
+            java.time.LocalDate endDate = end == null ? cur.contractEnd() : parseDate(end);
+            if (startDate == null && start != null || endDate == null && end != null) {
+                run.error(AGENCIES, l.row(), "Date de contrat invalide (format jj/mm/aaaa) : " + (startDate == null && start != null ? start : end));
                 continue;
             }
-            if (city != null) a.setCity(city);
-            if (phone != null) a.setPhone(phone);
-            if (email != null) a.setEmail(email.toLowerCase(Locale.ROOT));
+            Boolean autoRenew = cur.contractAutoRenew();
+            if (renew != null) {
+                String k = key(renew);
+                if (!Set.of("oui", "non", "yes", "no", "true", "false", "1", "0", "o", "n").contains(k)) {
+                    run.error(AGENCIES, l.row(), "Reconduction tacite : « Oui » ou « Non »");
+                    continue;
+                }
+                autoRenew = Set.of("oui", "yes", "true", "1", "o").contains(k);
+            }
+            BigDecimal monthly = cur.monthlyFee();
+            if (fee != null) {
+                try {
+                    monthly = new BigDecimal(fee.replace(',', '.').replaceAll("[\\s\u00A0\u202F]|DA|da", ""));
+                } catch (NumberFormatException e) {
+                    run.error(AGENCIES, l.row(), "Mensualité invalide : " + fee);
+                    continue;
+                }
+            }
+            AgencyRequest r = new AgencyRequest(name, or(l, "ville", cur.city()), or(l, "telephone", cur.phone()), or(l, "email", cur.email()),
+                    or(l, "adresse", cur.address()), or(l, "siteweb", cur.website()), or(l, "raisonsociale", cur.legalName()),
+                    or(l, "formejuridique", cur.legalForm()), or(l, "rc", cur.rcNumber()), or(l, "nif", cur.nif()), or(l, "nis", cur.nis()),
+                    or(l, "articledimposition", cur.taxArticle()), or(l, "representantlegal", cur.legalRepName()),
+                    or(l, "qualitedurepresentant", cur.legalRepTitle()), or(l, "interlocuteur", cur.contactName()),
+                    or(l, "telephoneinterlocuteur", cur.contactPhone()), or(l, "emailinterlocuteur", cur.contactEmail()),
+                    or(l, "ndecontrat", cur.contractNumber()), or(l, "formule", cur.contractPlan()), startDate, endDate, autoRenew, monthly,
+                    or(l, "emaildefacturation", cur.billingEmail()), or(l, "notes", cur.notes()), null, null, null, null);
+            Set<jakarta.validation.ConstraintViolation<AgencyRequest>> violations = validator.validate(r);
+            if (!violations.isEmpty()) {
+                jakarta.validation.ConstraintViolation<AgencyRequest> v = violations.iterator().next();
+                run.error(AGENCIES, l.row(), FIELD_LABELS.getOrDefault(v.getPropertyPath().toString(), v.getPropertyPath().toString()) + " : "
+                        + v.getMessage() + (v.getInvalidValue() == null ? "" : " (« " + v.getInvalidValue() + " »)"));
+                continue;
+            }
+            String problem = AgencyServiceImpl.applyProfile(a, r);
+            if (problem != null) {
+                run.error(AGENCIES, l.row(), problem);
+                continue;
+            }
             agencies.save(a);
             if (existing.isPresent()) run.updated(AGENCIES); else run.created(AGENCIES);
         }
         agencies.flush();
+    }
+
+    private static final Map<String, String> FIELD_LABELS = Map.ofEntries(Map.entry("city", "Ville"), Map.entry("phone", "Téléphone"),
+            Map.entry("email", "E-mail"), Map.entry("address", "Adresse"), Map.entry("website", "Site web"), Map.entry("legalName", "Raison sociale"),
+            Map.entry("legalForm", "Forme juridique"), Map.entry("rcNumber", "RC"), Map.entry("nif", "NIF"), Map.entry("nis", "NIS"),
+            Map.entry("taxArticle", "Article d’imposition"), Map.entry("legalRepName", "Représentant légal"),
+            Map.entry("legalRepTitle", "Qualité du représentant"), Map.entry("contactName", "Interlocuteur"),
+            Map.entry("contactPhone", "Téléphone interlocuteur"), Map.entry("contactEmail", "E-mail interlocuteur"),
+            Map.entry("contractNumber", "N° de contrat"), Map.entry("contractPlan", "Formule"), Map.entry("monthlyFee", "Mensualité"),
+            Map.entry("billingEmail", "E-mail de facturation"), Map.entry("notes", "Notes"));
+
+    private static String or(Line l, String column, String current) {
+        String v = l.get(column);
+        return v != null ? v : current;
     }
 
     private void importResidences(List<Line> lines, Run run) {

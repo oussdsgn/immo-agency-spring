@@ -46,3 +46,26 @@ export function downloadCsv(filename: string, header: string[], rows: (string | 
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Prépare un logo : 512 px max, PNG (transparence conservée) ; repli en JPEG sur fond blanc si
+ * le PNG dépasse la limite de l’API.
+ */
+export async function prepareLogo(file: File): Promise<string> {
+  if (!ACCEPTED.includes(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) throw new Error('photoInvalid');
+  if (file.size > 15 * 1024 * 1024) throw new Error('photoTooLarge');
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('photoInvalid'); });
+  const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const png = canvas.toDataURL('image/png');
+  if (png.length <= 2_600_000) return png;
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.9);
+}

@@ -95,13 +95,18 @@ public class DemoDataServiceImpl implements DemoDataService {
     }
 
     private Agency agency(String name, String city, String phone, String email) {
-        return agencies.findByNameIgnoreCase(name).orElseGet(() -> {
+        // Agence existante : sa fiche client fictive est complétée si elle est encore vide.
+        return agencies.findByNameIgnoreCase(name).map(existing -> {
+            DemoAgencyProfiles.fill(existing);
+            return agencies.save(existing);
+        }).orElseGet(() -> {
             Agency a = new Agency();
             a.setName(name);
             a.setCity(city);
             a.setPhone(phone);
             a.setEmail(email);
             a.setCreatedAt(Instant.now());
+            DemoAgencyProfiles.fill(a);
             return agencies.save(a);
         });
     }

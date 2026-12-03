@@ -100,6 +100,18 @@ export class Api {
   createAgency(body: M.AgencyRequest) { return this.post<M.AgencyDto>('/admin/agencies', body); }
   updateAgency(id: string, body: M.AgencyRequest) { return this.put<M.AgencyDto>(`/admin/agencies/${id}`, body); }
   deleteAgency(id: string) { return this.del(`/admin/agencies/${id}`); }
+  agency(id: string) { return this.get<M.AgencyDto>(`/admin/agencies/${id}`); }
+  agencyDocuments(id: string) { return this.get<M.AgencyDocumentDto[]>(`/admin/agencies/${id}/documents`); }
+  uploadAgencyDocument(id: string, file: File, category: M.AgencyDocumentCategory) {
+    const form = new FormData();
+    form.append('file', file);
+    return firstValueFrom(this.http.post<M.AgencyDocumentDto>(`${this.base}/admin/agencies/${id}/documents`, form, { params: { category } }));
+  }
+  /** Contenu d’un document (jeton requis : jamais un lien public). */
+  agencyDocumentFile(id: string, documentId: string) {
+    return firstValueFrom(this.http.get(`${this.base}/admin/agencies/${id}/documents/${documentId}`, { responseType: 'blob' }));
+  }
+  deleteAgencyDocument(id: string, documentId: string) { return this.del(`/admin/agencies/${id}/documents/${documentId}`); }
   setAgencyStatus(id: string, active: boolean, reason?: string) {
     return this.patch<M.AgencyDto>(`/admin/agencies/${id}/status`, { active, reason: reason ?? null });
   }

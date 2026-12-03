@@ -5,6 +5,7 @@ import { Loader } from '../core/load';
 import { Loading } from '../shared/states';
 import { Toasts } from '../shared/toast';
 import { Kpi, PageHeader } from '../agency/ui';
+import { contractState } from './agency-ui';
 
 /** Chiffres clés de l’administration. */
 @Component({
@@ -19,7 +20,13 @@ import { Kpi, PageHeader } from '../agency/ui';
           class="card mb-6 flex items-center justify-between gap-3 border-progress-ink/30 bg-progress-soft p-4 text-sm font-semibold text-progress-ink">
           {{ s.accounts.PENDING_STAFF }} demande(s) d’accès à valider<span aria-hidden="true">→</span></a>
       }
-      <h2 class="section-title mb-3">Comptes</h2>
+      @for (c of contractAlerts(); track c.id) {
+        <a [routerLink]="['/admin/agences', c.id]"
+          class="card mb-3 flex items-center justify-between gap-3 p-4 text-sm font-semibold"
+          [class]="c.tone === 'danger' ? 'border-danger-ink/30 bg-danger-soft text-danger-ink' : 'border-progress-ink/30 bg-progress-soft text-progress-ink'">
+          Contrat {{ c.name }} : {{ c.label }}<span aria-hidden="true">→</span></a>
+      }
+      <h2 class="section-title mt-3 mb-3">Comptes</h2>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <app-kpi icon="ShieldCheck" label="Administrateurs" [value]="s.accounts.ADMIN" to="/admin/comptes" [query]="{ filtre: 'equipe' }" tone="neutral" />
         <app-kpi icon="Users" label="Agents" [value]="s.accounts.AGENT" to="/admin/comptes" [query]="{ filtre: 'equipe' }" tone="brand" />
@@ -53,6 +60,12 @@ export class AdminOverview implements OnInit {
   private readonly toasts = inject(Toasts);
   protected readonly stats = new Loader(() => this.api.adminStats());
   protected readonly busy = signal(false);
+  private readonly agencies = new Loader(() => this.api.agencies());
+  /** Contrats échus (sans reconduction) ou arrivant à échéance dans les 60 jours. */
+  protected readonly contractAlerts = computed(() => (this.agencies.data() ?? [])
+    .map((a) => ({ id: a.id, name: a.name, ...contractState(a) }))
+    .filter((c) => c.tone === 'danger' || (c.tone === 'progress' && c.daysLeft !== null && c.daysLeft >= 0))
+    .sort((x, y) => (x.daysLeft ?? 0) - (y.daysLeft ?? 0)));
   protected readonly open = computed(() => {
     const r = this.stats.data()?.reports;
     return r ? r.SUBMITTED + r.UNDER_REVIEW + r.IN_PROGRESS + r.AWAITING_RESIDENT : 0;
@@ -63,7 +76,7 @@ export class AdminOverview implements OnInit {
     return s && s.units ? Math.round((100 * s.occupiedUnits) / s.units) + ' %' : '';
   });
 
-  ngOnInit() { void this.stats.load(); }
+  ngOnInit() { void this.stats.load(); void this.agencies.load(); }
 
   async demo() {
     this.busy.set(true);
