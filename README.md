@@ -77,7 +77,7 @@ cd frontend && npm ci && npx ng serve
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/immo`, `immo`, `immo` | Connexion PostgreSQL |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/immo`, `immo`, `immo` | Connexion PostgreSQL (ou `DB_HOST`, `DB_PORT`, `DB_NAME` à la place de `DB_URL`) |
 | `JWT_SECRET` | clé de développement | Clé de signature des jetons (256 bits, Base64). **Obligatoire en production.** |
 | `CORS_ORIGINS` | `http://localhost:4200,https://localhost,capacitor://localhost` | Origines autorisées (`https://localhost` = APK) |
 | `FRONTEND_URL` | `http://localhost:4200` | Adresse utilisée dans les e-mails de réinitialisation |
@@ -98,6 +98,21 @@ E2E_BASE_URL=http://localhost:8081 npx playwright test
 Les tests backend couvrent la sécurité (jetons, rôles, force brute), l’isolation entre résidents, les parcours métier, les injections SQL / contenus malveillants et les transactions. Les tests de bout en bout couvrent l’inscription, le signalement avec photo, l’alerte en temps réel côté agence, la planification, la messagerie, l’avis du résident, la gestion des logements, les demandes sur les biens, l’arabe et le contrôle d’accès.
 
 Les e2e attendent une base vide (le premier compte devient administrateur).
+
+## Mise en ligne (tableau de bord agence + application web)
+
+L'application web — espace résident et **tableau de bord agence** (`/agence`) — est publiée sur GitHub Pages :
+
+- Résidents : https://oussdsgn.github.io/immo-agency-spring/
+- Tableau de bord agence : https://oussdsgn.github.io/immo-agency-spring/agence
+
+Contrairement à la version Firebase, elle a besoin de l'API Spring Boot en ligne. Trois étapes, une seule fois :
+
+1. **API + base de données sur Render** : sur https://render.com, « New » → « Blueprint », choisissez ce dépôt. Le fichier `render.yaml` crée la base PostgreSQL et l'API (clé `JWT_SECRET` générée automatiquement, CORS déjà réglé pour GitHub Pages et l'APK). Notez l'adresse obtenue, par exemple `https://immo-agency-api.onrender.com`.
+2. **Variable `API_URL`** : Settings → Secrets and variables → Actions → Variables → `API_URL` = `https://immo-agency-api.onrender.com/api`.
+3. **GitHub Pages** : Settings → Pages → Source : « GitHub Actions », puis Actions → « Web (GitHub Pages) » → « Run workflow » (et « Android APK » pour reconstruire l'APK avec la même adresse).
+
+Avec l'offre gratuite de Render, l'API se met en veille après 15 minutes sans visite : la première requête peut prendre environ une minute.
 
 ## APK Android
 
@@ -121,3 +136,4 @@ cd android && ./gradlew assembleDebug
 ## Intégration continue
 
 `.github/workflows/ci.yml` : tests backend, build Angular, puis démarrage de la pile Docker et parcours Playwright.
+`.github/workflows/pages.yml` : publication de l'application web sur GitHub Pages.

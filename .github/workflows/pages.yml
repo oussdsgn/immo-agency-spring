@@ -1,0 +1,64 @@
+# Application web (espace résident + tableau de bord agence) sur GitHub Pages :
+#   https://oussdsgn.github.io/immo-agency-spring/          (résidents)
+#   https://oussdsgn.github.io/immo-agency-spring/agence    (tableau de bord agence)
+# Elle appelle l'API définie par la variable de dépôt API_URL (comme l'APK).
+# Prérequis : Settings → Pages → Source : « GitHub Actions ».
+name: Web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Adresse de l'API
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::warning::Variable API_URL absente : le site ne pourra pas joindre l'API."
+          else
+            case "$API_URL" in https://*) ;; *) echo "::error::API_URL doit commencer par https://"; exit 1;; esac
+            sed -i "s#apiUrl: '/api'#apiUrl: '${API_URL%/}'#" src/environments/environment.ts
+          fi
+          cat src/environments/environment.ts
+      - name: Build
+        run: |
+          npx ng build --configuration production --base-href /${{ github.event.repository.name }}/
+          cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,41 @@
+# Déploiement de l'API sur Render (https://render.com) : « New » → « Blueprint »,
+# puis choisissez ce dépôt. Crée la base PostgreSQL et l'API Spring Boot.
+databases:
+  - name: immo-db
+    databaseName: immo
+    user: immo
+    plan: free
+
+services:
+  - type: web
+    name: immo-agency-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DB_HOST
+        fromDatabase: { name: immo-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: immo-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: immo-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: immo-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: immo-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://oussdsgn.github.io,https://localhost,capacitor://localhost
+      - key: FRONTEND_URL
+        value: https://oussdsgn.github.io/immo-agency-spring
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_USER
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
