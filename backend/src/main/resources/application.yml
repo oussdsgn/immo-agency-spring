@@ -69,10 +69,18 @@ app:
         full-name: Agent Test
         email: agent@immo-agency.test
         password: ${TEST_AGENT_PASSWORD:Agent-Test-2026}
+        agency: Agence Horizon
+      # Agent d'une autre agence : il ne voit que les résidences d'Oran.
+      - role: AGENT
+        full-name: Agent Ouest Test
+        email: agent.ouest@immo-agency.test
+        password: ${TEST_AGENT_OUEST_PASSWORD:Agent-Ouest-2026}
+        agency: Immobilière de l’Ouest
       - role: PENDING_STAFF
         full-name: Attente Test
         email: attente@immo-agency.test
         password: ${TEST_PENDING_PASSWORD:Attente-Test-2026}
+        agency: Agence Horizon
       - role: RESIDENT
         full-name: Resident Test
         email: resident@immo-agency.test

@@ -12,6 +12,7 @@ import com.immoagency.mapper.UserMapper;
 import com.immoagency.repository.MembershipRepository;
 import com.immoagency.repository.PasswordResetTokenRepository;
 import com.immoagency.repository.UnitRepository;
+import com.immoagency.repository.AgencyRepository;
 import com.immoagency.repository.UserRepository;
 import com.immoagency.security.*;
 import com.immoagency.service.AuthService;
@@ -44,10 +45,19 @@ public class AuthServiceImpl implements AuthService {
     private final String frontendUrl;
     /** Haché factice : une connexion avec un e-mail inconnu prend autant de temps qu’avec un vrai compte. */
     private final String dummyHash;
+    private final AgencyRepository agencies;
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<com.immoagency.dto.auth.AgencyOptionDto> agencyOptions() {
+        return agencies.findAllByOrderByNameAsc().stream()
+                .map(a -> new com.immoagency.dto.auth.AgencyOptionDto(a.getId(), a.getName(), a.getCity())).toList();
+    }
 
     public AuthServiceImpl(UserRepository users, UnitRepository units, MembershipRepository memberships, PasswordResetTokenRepository resetTokens,
             PasswordEncoder passwords, JwtService jwt, LoginAttemptGuard attempts, TokenHasher tokens, MailService mail, UserMapper mapper,
-            @Value("${app.frontend-url}") String frontendUrl) {
+            AgencyRepository agencies, @Value("${app.frontend-url}") String frontendUrl) {
+        this.agencies = agencies;
         this.users = users;
         this.units = units;
         this.memberships = memberships;
@@ -109,6 +119,10 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse registerStaff(RegisterStaffRequest r) {
         User user = newUser(r.fullName(), normalize(r.email()), r.password(), null, Role.PENDING_STAFF);
+        if (r.agencyId() != null) {
+            // Agence choisie dans la demande ; l’administrateur la confirme en validant le compte.
+            user.setAgency(agencies.findById(r.agencyId()).orElseThrow(() -> ApiException.notFound("Agence")));
+        }
         return new AuthResponse(jwt.issue(user.getId()), mapper.toDto(user));
     }
 

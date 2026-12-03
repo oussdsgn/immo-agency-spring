@@ -92,7 +92,16 @@ export class Api {
   // Administration (rôle ADMIN)
   adminStats() { return this.get<M.AdminStatsDto>('/admin/stats'); }
   accounts() { return this.get<M.AccountDto[]>('/admin/accounts'); }
-  setRole(id: string, role: M.Role) { return this.patch<M.AccountDto>(`/admin/accounts/${id}/role`, { role }); }
+  setRole(id: string, role: M.Role, agencyId?: string | null) {
+    return this.patch<M.AccountDto>(`/admin/accounts/${id}/role`, { role, agencyId: agencyId ?? null });
+  }
+  assignAgency(id: string, agencyId: string) { return this.patch<M.AccountDto>(`/admin/accounts/${id}/agency`, { agencyId }); }
+  agencies() { return this.get<M.AgencyDto[]>('/admin/agencies'); }
+  createAgency(body: M.AgencyRequest) { return this.post<M.AgencyDto>('/admin/agencies', body); }
+  updateAgency(id: string, body: M.AgencyRequest) { return this.put<M.AgencyDto>(`/admin/agencies/${id}`, body); }
+  deleteAgency(id: string) { return this.del(`/admin/agencies/${id}`); }
+  /** Liste publique, pour l’inscription du personnel. */
+  agencyOptions() { return this.get<M.AgencyOptionDto[]>('/auth/agencies'); }
   deleteAccount(id: string) { return this.del(`/admin/accounts/${id}`); }
   loadDemoData() { return this.post<void>('/admin/demo-data'); }
 }

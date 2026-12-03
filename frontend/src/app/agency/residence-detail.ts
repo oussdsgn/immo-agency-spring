@@ -5,7 +5,7 @@ import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { problem } from '../core/http';
 import { Loader } from '../core/load';
-import { BuildingDto, MemberDto, ResidenceDetailDto, ResidenceRequest, UnitDto } from '../core/models';
+import { AgencyDto, BuildingDto, MemberDto, ResidenceDetailDto, ResidenceRequest, UnitDto } from '../core/models';
 import { downloadCsv } from '../core/photos';
 import { Building } from '../shared/building';
 import { Icon } from '../shared/icon';
@@ -27,14 +27,15 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
       @if (editing()) {
         <section class="card p-5">
           <h1 class="section-title mb-4">Modifier « {{ r.name }} »</h1>
-          <app-residence-form [value]="draft" [busy]="busy()" [error]="error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
+          <app-residence-form [value]="draft" [agencies]="agencies.data() ?? []" [busy]="busy()" [error]="error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
         </section>
       } @else {
         <div class="card overflow-hidden lg:flex">
           <app-building class="h-40 lg:h-auto lg:w-80" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
           <div class="flex-1 p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p></div>
+              <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p>
+                <p class="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink"><app-icon name="Landmark" [size]="14" />Gérée par {{ r.agencyName }}</p></div>
               @if (manage) {
                 <div class="flex gap-2">
                   <button type="button" class="btn-secondary" (click)="startEdit(r)"><app-icon name="Pencil" [size]="16" />Modifier</button>
@@ -137,6 +138,7 @@ export class ResidenceDetail implements OnInit {
   protected readonly base = this.manage ? '/admin/immeubles' : '/agence/immeubles';
   readonly id = input.required<string>();
   protected readonly res = new Loader(() => this.api.residence(this.id()));
+  protected readonly agencies = new Loader<AgencyDto[]>(() => this.api.agencies());
   protected readonly editing = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -145,7 +147,7 @@ export class ResidenceDetail implements OnInit {
   protected buildingName = '';
   private readonly drafts = new Map<string, UnitDraft>();
 
-  ngOnInit() { void this.res.load(); }
+  ngOnInit() { void this.res.load(); if (this.manage) void this.agencies.load(); }
 
   protected unitDraft(id: string): UnitDraft {
     if (!this.drafts.has(id)) this.drafts.set(id, { number: '', floor: null, areaSqm: null, rooms: null });
@@ -170,7 +172,7 @@ export class ResidenceDetail implements OnInit {
 
   startEdit(r: ResidenceDetailDto) {
     this.draft = { name: r.name, address: r.address, city: r.city, managerName: r.managerName ?? '', phone: r.phone ?? '', email: r.email ?? '',
-      emergencyPhone: r.emergencyPhone ?? '', guardPhone: r.guardPhone ?? '', amenities: [...r.amenities], palette: r.palette, style: r.style, photo: r.photo, floors: r.floors };
+      emergencyPhone: r.emergencyPhone ?? '', guardPhone: r.guardPhone ?? '', amenities: [...r.amenities], palette: r.palette, style: r.style, photo: r.photo, floors: r.floors, agencyId: r.agencyId };
     this.error.set('');
     this.editing.set(true);
   }

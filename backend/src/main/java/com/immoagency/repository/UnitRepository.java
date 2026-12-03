@@ -20,4 +20,7 @@ public interface UnitRepository extends JpaRepository<Unit, UUID> {
 
     @Query("select count(u) from Unit u where u.building.residence.id = :residenceId")
     long countByResidence(@Param("residenceId") UUID residenceId);
+
+    @Query("select u.building.residence.agency.id, count(u) from Unit u group by u.building.residence.agency.id")
+    List<Object[]> countPerAgency();
 }

@@ -5,7 +5,7 @@ import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { problem } from '../core/http';
 import { Loader } from '../core/load';
-import { AccountDto, Role } from '../core/models';
+import { AccountDto, AgencyDto, Role } from '../core/models';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
 import { Toasts } from '../shared/toast';
@@ -42,12 +42,23 @@ type Filter = (typeof FILTERS)[number]['id'];
               <span class="block font-semibold text-ink">{{ a.fullName }}{{ a.id === auth.user()?.id ? ' (vous)' : '' }}</span>
               <span class="block text-xs text-muted">{{ a.email }}{{ a.phone ? ' · ' + a.phone : '' }} · depuis le {{ date(a.createdAt) }}
                 @if (a.role === 'RESIDENT') { · {{ a.units }} logement(s) · {{ a.reports }} signalement(s) }</span>
+              @if (a.agencyName) {
+                <span class="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ a.agencyName }}</span>
+              }
             </span>
             <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="tone(a.role)">{{ role[a.role] }}</span>
             @if (a.id !== auth.user()?.id) {
               @if (a.role !== 'RESIDENT') {
+                @if (a.role === 'AGENT' || a.role === 'PENDING_STAFF') {
+                  <select class="input min-h-9 w-auto max-w-52 py-1.5 text-sm" [value]="a.agencyId ?? ''" (change)="assign(a, $any($event.target).value)"
+                    [attr.aria-label]="'Agence de ' + a.fullName">
+                    @if (!a.agencyId) { <option value="" disabled>Choisir une agence…</option> }
+                    @for (g of agencies.data() ?? []; track g.id) { <option [value]="g.id" [selected]="g.id === a.agencyId">{{ g.name }}</option> }
+                  </select>
+                }
                 @if (a.role === 'PENDING_STAFF') {
-                  <button type="button" class="btn-primary min-h-9 py-1.5 text-sm" (click)="setRole(a, 'AGENT')">Valider comme agent</button>
+                  <button type="button" class="btn-primary min-h-9 py-1.5 text-sm" [disabled]="!a.agencyId" (click)="setRole(a, 'AGENT')"
+                    [attr.title]="a.agencyId ? null : 'Choisissez d’abord son agence'">Valider comme agent</button>
                 }
                 <select class="input min-h-9 w-auto py-1.5 text-sm" [value]="a.role" (change)="setRole(a, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + a.fullName">
                   <option value="PENDING_STAFF">En attente</option><option value="AGENT">Agent</option><option value="ADMIN">Administrateur</option>
@@ -66,6 +77,7 @@ export class Accounts implements OnInit {
   private readonly toasts = inject(Toasts);
   protected readonly auth = inject(AuthService);
   protected readonly list = new Loader(() => this.api.accounts());
+  protected readonly agencies = new Loader<AgencyDto[]>(() => this.api.agencies());
   protected readonly filters = FILTERS;
   protected readonly role = ROLE;
   protected readonly date = fr.date;
@@ -76,7 +88,7 @@ export class Accounts implements OnInit {
     return (this.list.data() ?? []).filter((a) => this.matches(a, this.filter()) && (!q || (a.fullName + ' ' + a.email).toLowerCase().includes(q)));
   });
 
-  ngOnInit() { void this.list.load(); }
+  ngOnInit() { void this.list.load(); void this.agencies.load(); }
 
   private initialFilter(): Filter {
     const f = inject(ActivatedRoute).snapshot.queryParamMap.get('filtre');
@@ -95,9 +107,25 @@ export class Accounts implements OnInit {
   }
 
   async setRole(a: AccountDto, role: Role) {
+    if (role === 'AGENT' && !a.agencyId) {
+      this.toasts.error('Choisissez d’abord l’agence de cet agent.');
+      await this.list.load(true);
+      return;
+    }
     try {
-      await this.api.setRole(a.id, role);
+      await this.api.setRole(a.id, role, role === 'AGENT' ? a.agencyId : null);
       this.toasts.show(`${a.fullName} : ${ROLE[role]}`);
+    } catch (e) {
+      this.toasts.error(problem(e).detail ?? 'Modification impossible.');
+    }
+    await this.list.load(true);
+  }
+
+  async assign(a: AccountDto, agencyId: string) {
+    if (!agencyId) return;
+    try {
+      await this.api.assignAgency(a.id, agencyId);
+      this.toasts.show(`${a.fullName} : ${this.agencies.data()?.find((g) => g.id === agencyId)?.name ?? 'agence'}`);
     } catch (e) {
       this.toasts.error(problem(e).detail ?? 'Modification impossible.');
     }

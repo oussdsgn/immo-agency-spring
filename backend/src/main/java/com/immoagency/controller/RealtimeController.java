@@ -21,6 +21,6 @@ public class RealtimeController {
     @GetMapping(path = "/api/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {
         AuthenticatedUser me = CurrentUser.get();
-        return realtime.subscribe(me.id(), me.isStaff());
+        return realtime.subscribe(me);
     }
 }

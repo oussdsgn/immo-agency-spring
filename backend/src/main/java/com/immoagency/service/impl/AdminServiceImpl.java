@@ -30,10 +30,12 @@ public class AdminServiceImpl implements AdminService {
     private final ListingRepository listings;
     private final InterestRequestRepository leads;
     private final UserMapper mapper;
+    private final AgencyRepository agencies;
 
     public AdminServiceImpl(UserRepository users, MembershipRepository memberships, ReportRepository reports, ResidenceRepository residences,
                             BuildingRepository buildings, UnitRepository units, TechnicianRepository technicians, ListingRepository listings,
-                            InterestRequestRepository leads, UserMapper mapper) {
+                            InterestRequestRepository leads, UserMapper mapper, AgencyRepository agencies) {
+        this.agencies = agencies;
         this.users = users;
         this.memberships = memberships;
         this.reports = reports;
@@ -55,7 +57,7 @@ public class AdminServiceImpl implements AdminService {
         Map<ReportStatus, Long> byStatus = new EnumMap<>(ReportStatus.class);
         for (ReportStatus s : ReportStatus.values()) byStatus.put(s, 0L);
         reports.countPerStatus().forEach(row -> byStatus.put((ReportStatus) row[0], (Long) row[1]));
-        return new AdminStatsDto(accounts, residences.count(), buildings.count(), units.count(), memberships.countOccupiedUnits(),
+        return new AdminStatsDto(accounts, agencies.count(), residences.count(), buildings.count(), units.count(), memberships.countOccupiedUnits(),
                 byStatus, technicians.countByActiveTrue(), listings.countByPublishedTrue(), leads.countByHandledFalse());
     }
 
@@ -64,14 +66,19 @@ public class AdminServiceImpl implements AdminService {
     public List<AccountDto> accounts() {
         Map<UUID, Long> unitCounts = toMap(memberships.countUnitsPerUser());
         Map<UUID, Long> reportCounts = toMap(reports.countPerResident());
+        // Un résident dépend de l’agence de la (ou des) résidence(s) où il a un logement.
+        Map<UUID, TreeSet<String>> residentAgencies = new HashMap<>();
+        memberships.agencyNamePerUser().forEach(row -> residentAgencies.computeIfAbsent((UUID) row[0], k -> new TreeSet<>()).add((String) row[1]));
         return users.findAllByOrderByCreatedAtDesc().stream()
-                .map(u -> mapper.toAccountDto(u, unitCounts.getOrDefault(u.getId(), 0L), reportCounts.getOrDefault(u.getId(), 0L)))
+                .map(u -> mapper.toAccountDto(u, unitCounts.getOrDefault(u.getId(), 0L), reportCounts.getOrDefault(u.getId(), 0L),
+                        u.getAgency() != null ? u.getAgency().getName()
+                                : residentAgencies.containsKey(u.getId()) ? String.join(", ", residentAgencies.get(u.getId())) : null))
                 .toList();
     }
 
     @Override
     @Transactional
-    public AccountDto changeRole(UUID userId, Role role) {
+    public AccountDto changeRole(UUID userId, Role role, UUID agencyId) {
         if (userId.equals(CurrentUser.get().id())) {
             throw ApiException.badRequest("not_allowed", "Vous ne pouvez pas modifier votre propre rôle");
         }
@@ -80,8 +87,26 @@ public class AdminServiceImpl implements AdminService {
         }
         User u = users.findById(userId).filter(x -> STAFF_ROLES.contains(x.getRole()))
                 .orElseThrow(() -> ApiException.notFound("Membre de l’équipe"));
+        if (agencyId != null) {
+            u.setAgency(agencies.findById(agencyId).orElseThrow(() -> ApiException.notFound("Agence")));
+        }
+        if (role == Role.AGENT && u.getAgency() == null) {
+            throw ApiException.badRequest("agency_required", "Choisissez l’agence de cet agent");
+        }
         u.setRole(role);
-        return mapper.toAccountDto(u, 0, 0);
+        return mapper.toAccountDto(u, 0, 0, u.getAgency() == null ? null : u.getAgency().getName());
+    }
+
+    @Override
+    @Transactional
+    public AccountDto assignAgency(UUID userId, UUID agencyId) {
+        User u = users.findById(userId).filter(x -> x.getRole() == Role.AGENT || x.getRole() == Role.PENDING_STAFF)
+                .orElseThrow(() -> ApiException.notFound("Compte agence"));
+        if (agencyId == null && u.getRole() == Role.AGENT) {
+            throw ApiException.badRequest("agency_required", "Un agent doit être rattaché à une agence");
+        }
+        u.setAgency(agencyId == null ? null : agencies.findById(agencyId).orElseThrow(() -> ApiException.notFound("Agence")));
+        return mapper.toAccountDto(u, 0, 0, u.getAgency() == null ? null : u.getAgency().getName());
     }
 
     @Override

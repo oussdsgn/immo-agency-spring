@@ -11,4 +11,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Technicien. */
-public record TechnicianDto(UUID id, String name, String trade, String phone, String company, boolean active) {}
+public record TechnicianDto(UUID id, String name, String trade, String phone, String company, boolean active, UUID agencyId, String agencyName) {}

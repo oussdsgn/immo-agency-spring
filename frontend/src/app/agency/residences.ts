@@ -3,7 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { problem } from '../core/http';
 import { Loader } from '../core/load';
-import { ResidenceRequest } from '../core/models';
+import { AgencyDto, ResidenceRequest } from '../core/models';
+import { AuthService } from '../core/auth.service';
 import { Building } from '../shared/building';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
@@ -21,7 +22,7 @@ import { PageHeader } from './ui';
     @if (creating()) {
       <section class="card mb-6 p-5">
         <h2 class="section-title mb-4">Nouvelle résidence</h2>
-        <app-residence-form [value]="draft" [busy]="busy()" [error]="error()" submitLabel="Créer" (saved)="create($event)" (cancelled)="creating.set(false)" />
+        <app-residence-form [value]="draft" [agencies]="agencies.data() ?? []" [busy]="busy()" [error]="error()" submitLabel="Créer" (saved)="create($event)" (cancelled)="creating.set(false)" />
       </section>
     }
     @if (!list.data()) { <app-loading /> } @else {
@@ -32,6 +33,9 @@ import { PageHeader } from './ui';
             <div class="p-4">
               <p class="font-bold text-ink">{{ r.name }}</p>
               <p class="text-sm text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p>
+              @if (auth.isAdmin()) {
+                <p class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ r.agencyName }}</p>
+              }
               <p class="mt-2 flex flex-wrap gap-x-3 text-xs font-semibold text-ink-soft">
                 <span>{{ r.buildingCount }} bâtiment(s)</span><span>{{ r.unitCount }} logement(s)</span>
                 <span [class.text-brand-ink]="r.openReports">{{ r.openReports }} signalement(s) ouvert(s)</span></p>
@@ -47,14 +51,17 @@ export class Residences implements OnInit {
   /** true dans l’espace administration (création et modification) ; lecture seule dans l’espace agence. */
   protected readonly manage = inject(ActivatedRoute).snapshot.data['manage'] === true;
   protected readonly base = this.manage ? '/admin/immeubles' : '/agence/immeubles';
+  protected readonly auth = inject(AuthService);
   protected readonly list = new Loader(() => this.api.residences());
+  protected readonly agencies = new Loader<AgencyDto[]>(() => this.api.agencies());
   protected readonly creating = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected draft: ResidenceRequest = { name: '' };
-  ngOnInit() { void this.list.load(); }
+  ngOnInit() { void this.list.load(); if (this.manage) void this.agencies.load(); }
   startCreate() {
-    this.draft = { name: '', address: '', city: 'Alger', amenities: [], palette: 'sand', style: 'block', photo: 'block-1', floors: 5 };
+    this.draft = { name: '', address: '', city: 'Alger', amenities: [], palette: 'sand', style: 'block', photo: 'block-1', floors: 5,
+      agencyId: this.agencies.data()?.length === 1 ? this.agencies.data()![0].id : null };
     this.error.set('');
     this.creating.set(true);
   }
@@ -65,7 +72,8 @@ export class Residences implements OnInit {
       const r = await this.api.createResidence(cleanResidence(v));
       void this.router.navigate([this.base, r.id]);
     } catch (e) {
-      this.error.set(validationMessage(problem(e).fields));
+      const p = problem(e);
+      this.error.set(p.code === 'agency_required' ? 'Choisissez l’agence qui gère cette résidence.' : validationMessage(p.fields));
     } finally {
       this.busy.set(false);
     }

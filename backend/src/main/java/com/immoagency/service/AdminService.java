@@ -14,7 +14,10 @@ public interface AdminService {
     List<AccountDto> accounts();
 
     /** Rôles de l’équipe uniquement (en attente, agent, administrateur) ; jamais son propre rôle. */
-    AccountDto changeRole(UUID userId, Role role);
+    AccountDto changeRole(UUID userId, Role role, UUID agencyId);
+
+    /** Rattache un agent (ou une demande d’accès) à une agence. */
+    AccountDto assignAgency(UUID userId, UUID agencyId);
 
     /** Supprime un compte et, pour un résident, ses signalements ; jamais son propre compte. */
     void deleteAccount(UUID userId);

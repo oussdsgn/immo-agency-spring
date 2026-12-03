@@ -6,6 +6,7 @@ import { Logo } from '../shared/logo';
 
 const NAV = [
   { to: '/admin', label: 'Vue d’ensemble', icon: 'LayoutDashboard', exact: true },
+  { to: '/admin/agences', label: 'Agences', icon: 'Landmark', exact: false },
   { to: '/admin/comptes', label: 'Comptes', icon: 'Users', exact: false },
   { to: '/admin/immeubles', label: 'Immeubles', icon: 'Building2', exact: false },
 ];

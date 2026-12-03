@@ -17,6 +17,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Agence d’un compte agence (agent ou demande d’accès) ; nulle pour un résident ou l’administrateur. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agency_id")
+    private Agency agency;
+
     @Column(name = "email", nullable = false, unique = true, length = 254)
     private String email;
 
@@ -134,5 +139,13 @@ public class User {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Agency getAgency() {
+        return agency;
+    }
+
+    public void setAgency(Agency agency) {
+        this.agency = agency;
     }
 }

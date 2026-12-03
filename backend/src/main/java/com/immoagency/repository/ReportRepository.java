@@ -13,7 +13,7 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     @Query(value = "select nextval('report_number_seq')", nativeQuery = true)
     long nextNumber();
 
-    @Query("select r from Report r join fetch r.unit u join fetch u.building b join fetch b.residence join fetch r.resident left join fetch r.assignee where u.id in :unitIds order by r.updatedAt desc")
+    @Query("select r from Report r join fetch r.unit u join fetch u.building b join fetch b.residence res join fetch res.agency join fetch r.resident left join fetch r.assignee where u.id in :unitIds order by r.updatedAt desc")
     List<Report> findForUnits(@Param("unitIds") List<UUID> unitIds);
 
     @Query("select r from Report r join fetch r.unit u join fetch u.building b join fetch b.residence join fetch r.resident left join fetch r.assignee order by r.updatedAt desc")
@@ -33,4 +33,7 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     @Modifying
     @Query("delete from Report r where r.resident.id = :residentId")
     int deleteByResident(@Param("residentId") UUID residentId);
+
+    @Query("select r.unit.building.residence.agency.id, count(r) from Report r where r.status in :statuses group by r.unit.building.residence.agency.id")
+    List<Object[]> countPerAgency(@Param("statuses") java.util.Collection<com.immoagency.entity.enums.ReportStatus> statuses);
 }

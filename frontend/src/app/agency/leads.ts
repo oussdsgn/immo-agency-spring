@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Api } from '../core/api.service';
+import { AuthService } from '../core/auth.service';
 import { Loader } from '../core/load';
 import { LeadDto } from '../core/models';
 import { downloadCsv } from '../core/photos';
@@ -24,7 +25,7 @@ import { PageHeader, fr } from './ui';
         @for (l of shown(); track l.id) {
           <article class="card p-4" [class.opacity-70]="l.handled">
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0"><p class="font-bold text-ink">{{ l.name }}</p><p class="text-xs text-muted">{{ l.listingTitle }} · {{ l.listingCity }} · {{ rel(l.at) }}</p></div>
+              <div class="min-w-0"><p class="font-bold text-ink">{{ l.name }}</p><p class="text-xs text-muted">{{ l.listingTitle }} · {{ l.listingCity }}{{ admin && l.agencyName ? ' · ' + l.agencyName : '' }} · {{ rel(l.at) }}</p></div>
               <span class="shrink-0 rounded-full bg-sunken px-2.5 py-0.5 text-xs font-semibold text-ink-soft">{{ l.preferredContact === 'PHONE' ? 'Par téléphone' : 'Par e-mail' }}</span>
             </div>
             @if (l.message) { <p class="mt-2 text-sm whitespace-pre-line text-ink-soft">{{ l.message }}</p> }
@@ -40,6 +41,7 @@ import { PageHeader, fr } from './ui';
 })
 export class Leads implements OnInit {
   private readonly api = inject(Api);
+  protected readonly admin = inject(AuthService).isAdmin();
   protected readonly list = new Loader(() => this.api.leads());
   protected readonly showHandled = signal(false);
   protected readonly shown = computed(() => (this.list.data() ?? []).filter((l) => this.showHandled() || !l.handled));

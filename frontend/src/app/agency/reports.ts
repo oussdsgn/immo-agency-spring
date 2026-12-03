@@ -101,10 +101,10 @@ export class AgencyReports implements OnInit {
   }
 
   exportCsv() {
-    const header = ['Référence', 'Reçu le', 'Résidence', 'Bâtiment', 'Logement', 'Catégorie', 'Titre', 'Urgence', 'Statut', 'Technicien',
+    const header = ['Référence', 'Reçu le', 'Agence', 'Résidence', 'Bâtiment', 'Logement', 'Catégorie', 'Titre', 'Urgence', 'Statut', 'Technicien',
       'Rendez-vous', 'Résident', 'Téléphone', 'E-mail', 'Résolu le', 'Délai de résolution (heures)', 'Note du résident'];
     const rows = this.shown().map((r) => [
-      r.reference, csvDate(r.createdAt), r.residenceName, r.buildingName, r.unitNumber, FR.category[r.category], r.title, FR.urgency[r.urgency],
+      r.reference, csvDate(r.createdAt), r.agencyName, r.residenceName, r.buildingName, r.unitNumber, FR.category[r.category], r.title, FR.urgency[r.urgency],
       FR.status[r.status], r.assigneeName, csvDate(r.scheduledAt), r.residentName, r.residentPhone, r.residentEmail, csvDate(r.resolvedAt),
       r.resolvedAt ? Math.round((new Date(r.resolvedAt).getTime() - new Date(r.createdAt).getTime()) / 36e5) : '', r.feedbackRating,
     ]);

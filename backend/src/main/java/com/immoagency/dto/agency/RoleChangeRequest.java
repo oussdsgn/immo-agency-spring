@@ -11,4 +11,5 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Changement de rôle (administrateur). */
-public record RoleChangeRequest(@NotNull Role role) {}
+/** Nouveau rôle d’un compte agence ; agencyId rattache aussi le compte à une agence (obligatoire pour un agent sans agence). */
+public record RoleChangeRequest(@NotNull Role role, java.util.UUID agencyId) {}

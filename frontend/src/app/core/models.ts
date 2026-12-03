@@ -35,13 +35,17 @@ export const OPEN_STATUSES: ReportStatus[] = ['SUBMITTED', 'UNDER_REVIEW', 'IN_P
 export const isOpen = (s: ReportStatus) => OPEN_STATUSES.includes(s);
 
 // ---------- Authentification ----------
-export interface UserDto { id: string; email: string; fullName: string; phone: string | null; role: Role; createdAt: string }
+export interface UserDto {
+  id: string; email: string; fullName: string; phone: string | null; role: Role; createdAt: string;
+  /** Agence de l’agent (null pour l’administrateur et les résidents). */
+  agencyId: string | null; agencyName: string | null;
+}
 export interface AuthResponse { token: string; user: UserDto }
 export interface LoginRequest { email: string; password: string }
 export interface RegisterResidentRequest {
   fullName: string; email: string; password: string; phone?: string | null; unitCode?: string | null; occupancy?: Occupancy | null;
 }
-export interface RegisterStaffRequest { fullName: string; email: string; password: string }
+export interface RegisterStaffRequest { fullName: string; email: string; password: string; agencyId?: string | null }
 
 // ---------- Espace résident ----------
 export interface PreferencesDto { reportUpdates: boolean; infoRequests: boolean; announcements: boolean; listings: boolean }
@@ -50,6 +54,8 @@ export interface PropertyDto {
   id: string; residenceId: string; residenceName: string; buildingName: string; floor: number | null; unit: string;
   address: string; city: string; areaSqm: number | null; rooms: number | null; occupancy: Occupancy;
   palette: string; style: string; floors: number; photo: string | null; contact: ResidenceContactDto; amenities: string[];
+  /** Agence qui gère la résidence. */
+  agencyName: string | null; agencyPhone: string | null;
 }
 export interface PhotoUpload { name: string; dataUrl: string }
 export interface CreateReportRequest {
@@ -75,14 +81,14 @@ export interface NotificationDto {
   status: ReportStatus | null; announcementId: string | null;
 }
 export interface AnnouncementDto {
-  /** residenceId et residenceName nuls : annonce envoyée à toutes les résidences. */
-  id: string; residenceId: string | null; residenceName: string | null; titleFr: string; titleAr: string; bodyFr: string; bodyAr: string; important: boolean; publishedAt: string;
+  /** residenceId nul : toutes les résidences de l’agence ; agencyId nul aussi : toutes les agences. */
+  id: string; residenceId: string | null; residenceName: string | null; agencyId: string | null; agencyName: string | null; titleFr: string; titleAr: string; bodyFr: string; bodyAr: string; important: boolean; publishedAt: string;
   recipients: number;
 }
 export interface ListingDto {
   id: string; titleFr: string; titleAr: string; descriptionFr: string; descriptionAr: string; kind: ListingKind; transaction: ListingTransaction;
   city: string; district: string | null; areaSqm: number | null; rooms: number | null; bedrooms: number | null; price: number | null;
-  features: string[]; palette: string; style: string; floors: number; photo: string | null;
+  features: string[]; palette: string; style: string; floors: number; photo: string | null; agencyName: string | null;
 }
 export interface InterestRequest {
   listingId: string; name: string; phone: string; email?: string | null; message?: string | null; preferredContact: ContactPreference;
@@ -94,7 +100,7 @@ export interface AgencyReportSummaryDto {
   createdAt: string; updatedAt: string; scheduledAt: string | null; feedbackRating: number | null; feedbackAt: string | null; resolvedAt: string | null;
   assigneeId: string | null; assigneeName: string | null; unitId: string; unitNumber: string; unitFloor: number | null; buildingName: string;
   residenceId: string; residenceName: string; residentName: string; residentPhone: string | null; residentEmail: string;
-  residentActivity: ResidentActivity | null; residentActivityAt: string | null;
+  residentActivity: ResidentActivity | null; residentActivityAt: string | null; agencyId: string; agencyName: string;
 }
 export interface AgencyReportDetailDto {
   summary: AgencyReportSummaryDto; description: string; location: LocationInProperty; feedbackComment: string | null;
@@ -102,32 +108,42 @@ export interface AgencyReportDetailDto {
 }
 export interface ResidenceRequest {
   name: string; address?: string; city?: string; managerName?: string; phone?: string; email?: string;
-  emergencyPhone?: string; guardPhone?: string; amenities?: string[]; palette?: string; style?: string; floors?: number; photo?: string | null;
+  emergencyPhone?: string; guardPhone?: string; amenities?: string[]; palette?: string; style?: string; floors?: number; photo?: string | null; agencyId?: string | null;
 }
 export interface ResidenceSummaryDto {
   id: string; name: string; address: string; city: string; palette: string; style: string; floors: number; photo: string | null;
-  buildingCount: number; unitCount: number; openReports: number; residentCount: number;
+  agencyId: string; agencyName: string; buildingCount: number; unitCount: number; openReports: number; residentCount: number;
 }
 export interface MemberDto { userId: string; fullName: string; email: string; phone: string | null; occupancy: Occupancy }
 export interface UnitDto { id: string; floor: number | null; number: string; areaSqm: number | null; rooms: number | null; accessCode: string; occupants: MemberDto[] }
 export interface BuildingDto { id: string; name: string; units: UnitDto[] }
 export interface ResidenceDetailDto {
   id: string; name: string; address: string; city: string; managerName: string | null; phone: string | null; email: string | null;
-  emergencyPhone: string | null; guardPhone: string | null; amenities: string[]; palette: string; style: string; floors: number; photo: string | null; buildings: BuildingDto[];
+  emergencyPhone: string | null; guardPhone: string | null; amenities: string[]; palette: string; style: string; floors: number; photo: string | null;
+  agencyId: string; agencyName: string; buildings: BuildingDto[];
 }
 export interface UnitRequest { number: string; floor?: number | null; areaSqm?: number | null; rooms?: number | null }
-export interface TechnicianDto { id: string; name: string; trade: ReportCategory; phone: string | null; company: string | null; active: boolean }
-export interface TechnicianRequest { name: string; trade: ReportCategory; phone?: string; company?: string }
-export interface AccountDto { id: string; fullName: string; email: string; phone: string | null; role: Role; createdAt: string; units: number; reports: number }
+export interface TechnicianDto { id: string; name: string; trade: ReportCategory; phone: string | null; company: string | null; active: boolean; agencyId: string; agencyName: string }
+export interface TechnicianRequest { name: string; trade: ReportCategory; phone?: string; company?: string; agencyId?: string | null }
+export interface AccountDto { id: string; fullName: string; email: string; phone: string | null; role: Role; createdAt: string; units: number; reports: number;
+  /** Agence de l’agent, ou agence(s) des résidences du résident. */
+  agencyId: string | null; agencyName: string | null;
+}
 export interface AdminStatsDto {
-  accounts: Record<Role, number>; residences: number; buildings: number; units: number; occupiedUnits: number;
+  accounts: Record<Role, number>; agencies: number; residences: number; buildings: number; units: number; occupiedUnits: number;
   reports: Record<ReportStatus, number>; activeTechnicians: number; publishedListings: number; openLeads: number;
 }
-export interface AnnouncementRequest { residenceId: string | null; titleFr: string; titleAr: string; bodyFr: string; bodyAr: string; important: boolean }
+export interface AnnouncementRequest { residenceId: string | null; agencyId?: string | null; titleFr: string; titleAr: string; bodyFr: string; bodyAr: string; important: boolean }
 export interface LeadDto {
   id: string; listingId: string; listingTitle: string; listingCity: string; name: string; phone: string; email: string | null;
-  message: string | null; preferredContact: ContactPreference; handled: boolean; at: string;
+  message: string | null; preferredContact: ContactPreference; handled: boolean; at: string; agencyName: string | null;
 }
+export interface AgencyDto {
+  id: string; name: string; city: string; phone: string | null; email: string | null; createdAt: string;
+  residences: number; units: number; residents: number; agents: number; openReports: number;
+}
+export interface AgencyRequest { name: string; city?: string; phone?: string | null; email?: string | null }
+export interface AgencyOptionDto { id: string; name: string; city: string }
 
 /** Corps d’erreur ProblemDetail renvoyé par GlobalExceptionHandler. */
 export interface ApiProblem { status: number; code?: string; detail?: string; fields?: Record<string, string> }

@@ -17,6 +17,11 @@ public class Residence {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Agence qui gère la résidence. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "agency_id")
+    private Agency agency;
+
     @Column(name = "name", nullable = false, length = 120)
     private String name;
 
@@ -179,5 +184,13 @@ public class Residence {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    public Agency getAgency() {
+        return agency;
+    }
+
+    public void setAgency(Agency agency) {
+        this.agency = agency;
     }
 }

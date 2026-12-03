@@ -18,5 +18,5 @@ public record TestAccountsProperties(boolean enabled, boolean loadDemoData, List
     }
 
     /** unitCode et occupancy ne servent qu’au rôle RESIDENT (logement rattaché au compte). */
-    public record Account(Role role, String fullName, String email, String password, String unitCode, Occupancy occupancy) {}
+    public record Account(Role role, String fullName, String email, String password, String unitCode, Occupancy occupancy, String agency) {}
 }

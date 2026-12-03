@@ -8,6 +8,9 @@ public interface AuthService {
 
     AuthResponse registerStaff(RegisterStaffRequest request);
 
+    /** Agences proposées dans une demande d’accès agent (public). */
+    java.util.List<com.immoagency.dto.auth.AgencyOptionDto> agencyOptions();
+
     AuthResponse login(LoginRequest request);
 
     UserDto me();

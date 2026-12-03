@@ -21,12 +21,16 @@ public interface CommunicationMapper {
 
     @Mapping(target = "residenceId", source = "residence.id")
     @Mapping(target = "residenceName", source = "residence.name")
+    @Mapping(target = "agencyId", source = "agency.id")
+    @Mapping(target = "agencyName", source = "agency.name")
     AnnouncementDto toDto(Announcement announcement);
 
+    @Mapping(target = "agencyName", source = "agency.name")
     ListingDto toDto(Listing listing);
 
     @Mapping(target = "listingId", source = "listing.id")
     @Mapping(target = "listingTitle", source = "listing.titleFr")
     @Mapping(target = "listingCity", source = "listing.city")
+    @Mapping(target = "agencyName", source = "listing.agency.name")
     LeadDto toDto(InterestRequest request);
 }

@@ -26,7 +26,11 @@ class TestAccountsTest extends IntegrationTest {
         testAccounts.seed(); // second démarrage : rien n’est dupliqué
 
         assertThat(login("admin@immo-agency.test", "Admin-Test-2026").at("/user/role").asText()).isEqualTo("ADMIN");
-        assertThat(login("agent@immo-agency.test", "Agent-Test-2026").at("/user/role").asText()).isEqualTo("AGENT");
+        JsonNode agent = login("agent@immo-agency.test", "Agent-Test-2026");
+        assertThat(agent.at("/user/role").asText()).isEqualTo("AGENT");
+        assertThat(agent.at("/user/agencyName").asText()).isEqualTo("Agence Horizon");
+        JsonNode ouest = login("agent.ouest@immo-agency.test", "Agent-Ouest-2026");
+        assertThat(ouest.at("/user/agencyName").asText()).isEqualTo("Immobilière de l’Ouest");
         assertThat(login("attente@immo-agency.test", "Attente-Test-2026").at("/user/role").asText()).isEqualTo("PENDING_STAFF");
         JsonNode resident = login("resident@immo-agency.test", "Resident-Test-2026");
         assertThat(resident.at("/user/role").asText()).isEqualTo("RESIDENT");
@@ -34,7 +38,7 @@ class TestAccountsTest extends IntegrationTest {
         Session r = session(resident);
         JsonNode properties = ok(get("/api/me/properties"), r, null);
         assertThat(properties).hasSize(1);
-        assertThat(jdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(5);
     }
 
     @Test

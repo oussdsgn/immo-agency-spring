@@ -48,7 +48,7 @@ public abstract class IntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbc.execute("truncate users, residences, technicians, listings, password_reset_tokens restart identity cascade");
+        jdbc.execute("truncate users, residences, technicians, listings, password_reset_tokens, agencies restart identity cascade");
         jdbc.execute("alter sequence report_number_seq restart with 1");
     }
 
@@ -95,11 +95,20 @@ public abstract class IntegrationTest {
         return s;
     }
 
+    /** Agent de l’Agence Horizon (résidence El Bahia de la démo). */
     protected Session agent(Session admin, String email) throws Exception {
+        return agent(admin, email, "Agence Horizon");
+    }
+
+    protected Session agent(Session admin, String email, String agencyName) throws Exception {
         Session s = session(ok(post("/api/auth/register-staff"), null,
                 "{\"fullName\":\"Ali Agent\",\"email\":\"" + email + "\",\"password\":\"Test-password-123\"}"));
-        ok(patch("/api/admin/accounts/" + s.id() + "/role"), admin, "{\"role\":\"AGENT\"}");
+        ok(patch("/api/admin/accounts/" + s.id() + "/role"), admin, "{\"role\":\"AGENT\",\"agencyId\":\"" + agencyId(agencyName) + "\"}");
         return s;
+    }
+
+    protected UUID agencyId(String name) {
+        return jdbc.queryForObject("select id from agencies where name = ?", UUID.class, name);
     }
 
     protected Session resident(String email, String code) throws Exception {

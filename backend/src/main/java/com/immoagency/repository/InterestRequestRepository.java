@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface InterestRequestRepository extends JpaRepository<InterestRequest, UUID> {
-    @Query("select i from InterestRequest i join fetch i.listing order by i.at desc")
+    @Query("select i from InterestRequest i join fetch i.listing l join fetch l.agency order by i.at desc")
     List<InterestRequest> findAllWithListing();
 
     long countByHandledFalse();

@@ -140,8 +140,8 @@ class WorkflowTest extends IntegrationTest {
     void createdResidenceCanBeReadBack() throws Exception {
         Session admin = admin();
         JsonNode created = ok(post("/api/admin/residences"), admin, """
-                {"name":"Les Pins","amenities":["parking","elevator"]}
-                """);
+                {"name":"Les Pins","amenities":["parking","elevator"],"agencyId":"%s"}
+                """.formatted(agencyId("Agence Horizon")));
         JsonNode read = ok(get("/api/agency/residences/" + created.get("id").asText()), admin, null);
         assertThat(read.get("name").asText()).isEqualTo("Les Pins");
         assertThat(read.get("amenities")).hasSize(2);

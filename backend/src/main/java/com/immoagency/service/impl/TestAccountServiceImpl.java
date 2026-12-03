@@ -38,7 +38,8 @@ public class TestAccountServiceImpl implements TestAccountService, ApplicationRu
     private final PasswordEncoder passwords;
 
     public TestAccountServiceImpl(TestAccountsProperties props, UserRepository users, UnitRepository units,
-                                  MembershipRepository memberships, DemoDataService demoData, PasswordEncoder passwords) {
+                                  MembershipRepository memberships, DemoDataService demoData, PasswordEncoder passwords, com.immoagency.repository.AgencyRepository agencies) {
+        this.agencies = agencies;
         this.props = props;
         this.users = users;
         this.units = units;
@@ -53,6 +54,8 @@ public class TestAccountServiceImpl implements TestAccountService, ApplicationRu
             seed();
         }
     }
+
+    private final com.immoagency.repository.AgencyRepository agencies;
 
     @Override
     @Transactional
@@ -71,6 +74,9 @@ public class TestAccountServiceImpl implements TestAccountService, ApplicationRu
             u.setFullName(a.fullName() == null || a.fullName().isBlank() ? a.role().name() : a.fullName().trim());
             u.setPasswordHash(passwords.encode(a.password()));
             u.setRole(a.role());
+            if (a.agency() != null && !a.agency().isBlank()) {
+                u.setAgency(agencyNamed(a.agency().trim()));
+            }
             if (created) {
                 u.setPrefReportUpdates(true);
                 u.setPrefInfoRequests(true);
@@ -84,6 +90,16 @@ public class TestAccountServiceImpl implements TestAccountService, ApplicationRu
             }
             log.info("Compte de test {} : {} ({})", created ? "créé" : "mis à jour", email, a.role());
         }
+    }
+
+    /** Agence du compte de test, créée si elle n’existe pas encore (données de démonstration désactivées). */
+    private com.immoagency.entity.Agency agencyNamed(String name) {
+        return agencies.findByNameIgnoreCase(name).orElseGet(() -> {
+            com.immoagency.entity.Agency g = new com.immoagency.entity.Agency();
+            g.setName(name);
+            g.setCreatedAt(Instant.now());
+            return agencies.save(g);
+        });
     }
 
     private void linkUnit(User user, Account a) {

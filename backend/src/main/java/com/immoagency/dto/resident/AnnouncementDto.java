@@ -9,5 +9,5 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Annonce bilingue ; residenceId nul = toutes les résidences. */
-public record AnnouncementDto(UUID id, UUID residenceId, String residenceName, String titleFr, String titleAr, String bodyFr, String bodyAr, boolean important, Instant publishedAt, int recipients) {}
+/** Annonce bilingue ; residenceId nul = toutes les résidences de l’agence (agencyName), ou de toutes les agences si agencyName est nul. */
+public record AnnouncementDto(UUID id, UUID residenceId, String residenceName, UUID agencyId, String agencyName, String titleFr, String titleAr, String bodyFr, String bodyAr, boolean important, Instant publishedAt, int recipients) {}

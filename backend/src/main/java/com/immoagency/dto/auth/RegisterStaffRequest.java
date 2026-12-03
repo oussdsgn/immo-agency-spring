@@ -10,4 +10,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Demande d’accès à l’espace agence (validée ensuite par un administrateur). */
-public record RegisterStaffRequest(@NotBlank @Size(max = 120) String fullName, @NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(min = 8, max = 128) String password) {}
+public record RegisterStaffRequest(@NotBlank @Size(max = 120) String fullName, @NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(min = 8, max = 128) String password, java.util.UUID agencyId) {}

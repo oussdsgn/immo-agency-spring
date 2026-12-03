@@ -181,8 +181,10 @@ export class AgencyReportDetail implements OnInit {
   protected readonly history = computed(() => [...(this.report.data()?.events ?? [])].reverse());
   /** Techniciens du même métier que la catégorie en premier. */
   protected readonly sortedTechs = computed(() => {
-    const cat = this.report.data()?.summary.category;
-    return [...this.techs()].sort((a, b) => Number(b.trade === cat) - Number(a.trade === cat) || a.name.localeCompare(b.name));
+    const s = this.report.data()?.summary;
+    const cat = s?.category;
+    // Seuls les techniciens de l’agence qui gère la résidence peuvent être missionnés.
+    return this.techs().filter((t) => !s || t.agencyId === s.agencyId).sort((a, b) => Number(b.trade === cat) - Number(a.trade === cat) || a.name.localeCompare(b.name));
   });
 
   constructor() { effect(() => { if (this.alerts.tick()) void this.report.load(true); }); }

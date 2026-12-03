@@ -42,6 +42,7 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/shell').then((m) => m.AdminShell),
     children: [
       { path: '', loadComponent: () => import('./admin/overview').then((m) => m.AdminOverview) },
+      { path: 'agences', loadComponent: () => import('./admin/agencies').then((m) => m.Agencies) },
       { path: 'comptes', loadComponent: () => import('./admin/accounts').then((m) => m.Accounts) },
       { path: 'immeubles', data: { manage: true }, loadComponent: () => import('./agency/residences').then((m) => m.Residences) },
       { path: 'immeubles/:id', data: { manage: true }, loadComponent: () => import('./agency/residence-detail').then((m) => m.ResidenceDetail) },

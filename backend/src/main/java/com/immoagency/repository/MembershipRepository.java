@@ -13,7 +13,7 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     Optional<Membership> findByUserIdAndUnitId(UUID userId, UUID unitId);
 
-    @Query("select m from Membership m join fetch m.unit u join fetch u.building b join fetch b.residence where m.user.id = :userId order by m.createdAt")
+    @Query("select m from Membership m join fetch m.unit u join fetch u.building b join fetch b.residence r join fetch r.agency where m.user.id = :userId order by m.createdAt")
     List<Membership> findForUser(@Param("userId") UUID userId);
 
     @Query("select m from Membership m join fetch m.user where m.unit.id = :unitId")
@@ -31,6 +31,16 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     @Query("select m.user.id, count(m) from Membership m group by m.user.id")
     List<Object[]> countUnitsPerUser();
 
+    @Query("select distinct m.user.id from Membership m where m.unit.building.residence.agency.id = :agencyId")
+    List<UUID> findUserIdsInAgency(@Param("agencyId") UUID agencyId);
+
+    /** Agences des résidences où l’utilisateur a un logement. */
+    @Query("select distinct m.unit.building.residence.agency from Membership m where m.user.id = :userId")
+    List<com.immoagency.entity.Agency> findAgenciesOfUser(@Param("userId") UUID userId);
+
+    @Query("select m.user.id, m.unit.building.residence.agency.name from Membership m")
+    List<Object[]> agencyNamePerUser();
+
     @Query("select distinct m.user.id from Membership m")
     List<UUID> findAllUserIds();
 
@@ -39,4 +49,7 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     @Query("select count(distinct m.unit.id) from Membership m")
     long countOccupiedUnits();
+
+    @Query("select m.unit.building.residence.agency.id, count(distinct m.user.id) from Membership m group by m.unit.building.residence.agency.id")
+    List<Object[]> countResidentsPerAgency();
 }

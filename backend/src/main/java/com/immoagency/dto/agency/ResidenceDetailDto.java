@@ -11,4 +11,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Résidence avec ses bâtiments, logements et occupants. */
-public record ResidenceDetailDto(UUID id, String name, String address, String city, String managerName, String phone, String email, String emergencyPhone, String guardPhone, Set<String> amenities, String palette, String style, int floors, String photo, List<BuildingDto> buildings) {}
+public record ResidenceDetailDto(UUID id, String name, String address, String city, String managerName, String phone, String email, String emergencyPhone, String guardPhone, Set<String> amenities, String palette, String style, int floors, String photo, UUID agencyId, String agencyName, List<BuildingDto> buildings) {}

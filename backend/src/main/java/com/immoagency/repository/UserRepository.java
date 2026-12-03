@@ -21,4 +21,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     List<Object[]> countPerRole();
 
     List<User> findAllByOrderByCreatedAtDesc();
+
+    @org.springframework.data.jpa.repository.Query("select u.agency.id, count(u) from User u where u.role = com.immoagency.entity.enums.Role.AGENT and u.agency is not null group by u.agency.id")
+    List<Object[]> countAgentsPerAgency();
 }

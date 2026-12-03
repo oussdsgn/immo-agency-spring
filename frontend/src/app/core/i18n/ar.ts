@@ -83,6 +83,7 @@ const ar: Dictionary = {
     unitLabel: 'الشقة',
     contact: 'جهة الاتصال بالإقامة',
     manager: 'المسيّر',
+    agency: 'تسيير',
     amenities: 'التجهيزات',
     reportsForProperty: 'بلاغات هذا العقار',
     claimTitle: 'إضافة مسكن',

@@ -11,4 +11,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Demande d’achat ou de location reçue. */
-public record LeadDto(UUID id, UUID listingId, String listingTitle, String listingCity, String name, String phone, String email, String message, ContactPreference preferredContact, boolean handled, Instant at) {}
+public record LeadDto(UUID id, UUID listingId, String listingTitle, String listingCity, String name, String phone, String email, String message, ContactPreference preferredContact, boolean handled, Instant at, String agencyName) {}

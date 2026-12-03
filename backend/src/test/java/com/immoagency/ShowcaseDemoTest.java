@@ -26,6 +26,9 @@ class ShowcaseDemoTest extends IntegrationTest {
             assertThat(stats.at("/reports/" + status).asLong()).as(status).isPositive();
         }
         assertThat(stats.get("openLeads").asLong()).isEqualTo(3);
+        assertThat(stats.get("agencies").asLong()).isEqualTo(3);
+        JsonNode agencies = ok(get("/api/admin/agencies"), admin, null);
+        assertThat(agencies).allMatch(a -> a.get("residences").asLong() > 0 && a.get("residents").asLong() > 0);
 
         JsonNode residences = ok(get("/api/agency/residences"), admin, null);
         assertThat(residences).allMatch(r -> r.get("photo").asText().matches("(block|tower|villa|terrace)-[1-5]"));

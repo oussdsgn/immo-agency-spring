@@ -52,6 +52,8 @@ public interface ReportMapper {
     @Mapping(target = "residentPhone", source = "resident.phone")
     @Mapping(target = "residentEmail", source = "resident.email")
     @Mapping(target = "residentActivity", source = "residentActivityKind")
+    @Mapping(target = "agencyId", source = "unit.building.residence.agency.id")
+    @Mapping(target = "agencyName", source = "unit.building.residence.agency.name")
     AgencyReportSummaryDto toAgencySummary(Report report);
 
     default AgencyReportDetailDto toAgencyDetail(Report report) {

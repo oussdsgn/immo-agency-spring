@@ -17,6 +17,11 @@ public class Listing {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Agence qui propose le bien. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "agency_id")
+    private Agency agency;
+
     @Column(name = "title_fr", nullable = false, length = 160)
     private String titleFr;
 
@@ -236,5 +241,13 @@ public class Listing {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    public Agency getAgency() {
+        return agency;
+    }
+
+    public void setAgency(Agency agency) {
+        this.agency = agency;
     }
 }

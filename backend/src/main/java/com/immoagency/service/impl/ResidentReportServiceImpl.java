@@ -110,7 +110,7 @@ public class ResidentReportServiceImpl implements ResidentReportService {
         em.persist(report);
 
         notifications.notifyReporter(resident, report);
-        realtime.toAgency("report_created", report.getId());
+        realtime.toAgency(report.getUnit().getBuilding().getResidence().getAgency().getId(), "report_created", report.getId());
         return mapper.toDetail(report);
     }
 
@@ -134,7 +134,7 @@ public class ResidentReportServiceImpl implements ResidentReportService {
         report.setResidentActivityKind(ResidentActivity.REPLY);
         report.setResidentActivityAt(now);
         report.setUpdatedAt(now);
-        realtime.toAgency("resident_activity", report.getId());
+        realtime.toAgency(report.getUnit().getBuilding().getResidence().getAgency().getId(), "resident_activity", report.getId());
         return mapper.toDetail(report);
     }
 
@@ -168,7 +168,7 @@ public class ResidentReportServiceImpl implements ResidentReportService {
         }
         report.setResidentActivityAt(now);
         report.setUpdatedAt(now);
-        realtime.toAgency("resident_activity", report.getId());
+        realtime.toAgency(report.getUnit().getBuilding().getResidence().getAgency().getId(), "resident_activity", report.getId());
         return mapper.toDetail(report);
     }
 

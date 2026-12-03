@@ -85,6 +85,7 @@ const fr = {
     unitLabel: 'Appartement',
     contact: 'Contact de la résidence',
     manager: 'Gestionnaire',
+    agency: 'Géré par',
     amenities: 'Équipements',
     reportsForProperty: 'Signalements de ce bien',
     claimTitle: 'Ajouter un logement',

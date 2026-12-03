@@ -17,6 +17,11 @@ public class Announcement {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Agence émettrice ; nulle pour une annonce de l’administrateur à toutes les agences. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "agency_id")
+    private Agency agency;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "residence_id")
     private Residence residence;
@@ -113,5 +118,13 @@ public class Announcement {
 
     public void setRecipients(int recipients) {
         this.recipients = recipients;
+    }
+
+    public Agency getAgency() {
+        return agency;
+    }
+
+    public void setAgency(Agency agency) {
+        this.agency = agency;
     }
 }

@@ -1,5 +1,6 @@
 package com.immoagency.service.impl;
 
+import com.immoagency.security.AgencyScope;
 import com.immoagency.dto.agency.TechnicianDto;
 import com.immoagency.dto.agency.TechnicianRequest;
 import com.immoagency.entity.Technician;
@@ -20,8 +21,10 @@ public class TechnicianServiceImpl implements TechnicianService {
 
     private final TechnicianRepository technicians;
     private final RealEstateMapper mapper;
+    private final AgencyScope scope;
 
-    public TechnicianServiceImpl(TechnicianRepository technicians, RealEstateMapper mapper) {
+    public TechnicianServiceImpl(TechnicianRepository technicians, RealEstateMapper mapper, AgencyScope scope) {
+        this.scope = scope;
         this.technicians = technicians;
         this.mapper = mapper;
     }
@@ -30,12 +33,13 @@ public class TechnicianServiceImpl implements TechnicianService {
     @Transactional(readOnly = true)
     public List<TechnicianDto> list(boolean includeInactive) {
         return (includeInactive ? technicians.findAllByOrderByNameAsc() : technicians.findByActiveTrueOrderByNameAsc())
-                .stream().map(mapper::toDto).toList();
+                .stream().filter(t -> scope.allows(t.getAgency())).map(mapper::toDto).toList();
     }
 
     @Override
     public TechnicianDto create(TechnicianRequest r) {
         Technician t = new Technician();
+        t.setAgency(scope.target(r.agencyId()));
         t.setName(r.name().trim());
         t.setTrade(r.trade().name().toLowerCase(Locale.ROOT));
         t.setPhone(r.phone() == null || r.phone().isBlank() ? null : r.phone().trim());
@@ -48,6 +52,7 @@ public class TechnicianServiceImpl implements TechnicianService {
     @Override
     public TechnicianDto setActive(UUID id, boolean active) {
         Technician t = technicians.findById(id).orElseThrow(() -> ApiException.notFound("Technicien"));
+        scope.require(t.getAgency(), "Technicien");
         t.setActive(active);
         return mapper.toDto(t);
     }

@@ -9,6 +9,7 @@ import com.immoagency.mapper.ReportMapper;
 import com.immoagency.repository.ReportRepository;
 import com.immoagency.repository.TechnicianRepository;
 import com.immoagency.repository.UserRepository;
+import com.immoagency.security.AgencyScope;
 import com.immoagency.security.AuthenticatedUser;
 import com.immoagency.security.CurrentUser;
 import com.immoagency.service.AgencyReportService;
@@ -38,9 +39,12 @@ public class AgencyReportServiceImpl implements AgencyReportService {
     private final RealtimeService realtime;
     private final ReportMapper mapper;
     private final EntityManager em;
+    private final AgencyScope scope;
 
     public AgencyReportServiceImpl(ReportRepository reports, TechnicianRepository technicians, UserRepository users,
-            NotificationService notifications, PhotoService photos, RealtimeService realtime, ReportMapper mapper, EntityManager em) {
+            NotificationService notifications, PhotoService photos, RealtimeService realtime, ReportMapper mapper, EntityManager em,
+            AgencyScope scope) {
+        this.scope = scope;
         this.reports = reports;
         this.technicians = technicians;
         this.users = users;
@@ -51,8 +55,15 @@ public class AgencyReportServiceImpl implements AgencyReportService {
         this.em = em;
     }
 
+    /** Signalement d’une résidence de l’agence de l’agent (ou de n’importe quelle agence pour l’administrateur). */
     private Report load(UUID id) {
-        return reports.findById(id).orElseThrow(() -> ApiException.notFound("Signalement"));
+        Report r = reports.findById(id).orElseThrow(() -> ApiException.notFound("Signalement"));
+        scope.require(r.getUnit().getBuilding().getResidence(), "Signalement");
+        return r;
+    }
+
+    private static UUID agencyOf(Report r) {
+        return r.getUnit().getBuilding().getResidence().getAgency().getId();
     }
 
     private User actor() {
@@ -62,7 +73,7 @@ public class AgencyReportServiceImpl implements AgencyReportService {
     @Override
     @Transactional(readOnly = true)
     public List<AgencyReportSummaryDto> list() {
-        return reports.findAllForAgency().stream().map(mapper::toAgencySummary).toList();
+        return reports.findAllForAgency().stream().filter(r -> scope.allows(agencyOf(r))).map(mapper::toAgencySummary).toList();
     }
 
     @Override
@@ -90,7 +101,7 @@ public class AgencyReportServiceImpl implements AgencyReportService {
         }
         boolean done = r.status() == ReportStatus.RESOLVED || r.status() == ReportStatus.CLOSED;
         notifications.notifyUnit(report, done ? NotificationType.REPORT_RESOLVED : NotificationType.REPORT_STATUS_CHANGED);
-        realtime.toAgency("report_updated", report.getId());
+        realtime.toAgency(agencyOf(report), "report_updated", report.getId());
         return mapper.toAgencyDetail(report);
     }
 
@@ -108,7 +119,7 @@ public class AgencyReportServiceImpl implements AgencyReportService {
         }
         report.setUpdatedAt(now);
         notifications.notifyUnit(report, NotificationType.INFO_REQUESTED);
-        realtime.toAgency("report_updated", report.getId());
+        realtime.toAgency(agencyOf(report), "report_updated", report.getId());
         return mapper.toAgencyDetail(report);
     }
 
@@ -118,7 +129,9 @@ public class AgencyReportServiceImpl implements AgencyReportService {
         if (!report.getStatus().isOpen()) {
             throw ApiException.conflict("invalid_transition", "Le dossier est terminé");
         }
+        // Le technicien doit travailler pour l’agence qui gère la résidence.
         Technician tech = technicians.findById(r.technicianId()).filter(Technician::isActive)
+                .filter(t -> t.getAgency().getId().equals(agencyOf(report)))
                 .orElseThrow(() -> ApiException.notFound("Technicien"));
         ReportStatus to = report.getStatus() == ReportStatus.IN_PROGRESS || report.getStatus().agencyCanMoveTo(ReportStatus.IN_PROGRESS)
                 ? ReportStatus.IN_PROGRESS : report.getStatus();
@@ -127,7 +140,7 @@ public class AgencyReportServiceImpl implements AgencyReportService {
         String note = blankToNull(r.note());
         moveTo(report, to, note == null ? "timeline.notes.technicianScheduled" : note, mapper.technicianLabel(tech), r.scheduledAt(), Instant.now());
         notifications.notifyUnit(report, NotificationType.INTERVENTION_SCHEDULED);
-        realtime.toAgency("report_updated", report.getId());
+        realtime.toAgency(agencyOf(report), "report_updated", report.getId());
         return mapper.toAgencyDetail(report);
     }
 

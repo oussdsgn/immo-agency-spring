@@ -1,5 +1,6 @@
 package com.immoagency.service.impl;
 
+import com.immoagency.security.AgencyScope;
 import com.immoagency.dto.agency.LeadDto;
 import com.immoagency.dto.resident.InterestRequestRequest;
 import com.immoagency.dto.resident.ListingDto;
@@ -27,8 +28,11 @@ public class ListingServiceImpl implements ListingService {
     private final InterestRequestRepository leads;
     private final UserRepository users;
     private final CommunicationMapper mapper;
+    private final AgencyScope scope;
 
-    public ListingServiceImpl(ListingRepository listings, InterestRequestRepository leads, UserRepository users, CommunicationMapper mapper) {
+    public ListingServiceImpl(ListingRepository listings, InterestRequestRepository leads, UserRepository users, CommunicationMapper mapper,
+            AgencyScope scope) {
+        this.scope = scope;
         this.listings = listings;
         this.leads = leads;
         this.users = users;
@@ -70,13 +74,14 @@ public class ListingServiceImpl implements ListingService {
     @Override
     @Transactional(readOnly = true)
     public List<LeadDto> leads() {
-        return leads.findAllWithListing().stream().limit(200).map(mapper::toDto).toList();
+        return leads.findAllWithListing().stream().filter(i -> scope.allows(i.getListing().getAgency())).limit(200).map(mapper::toDto).toList();
     }
 
     @Override
     @Transactional
     public LeadDto setHandled(UUID leadId, boolean handled) {
         InterestRequest i = leads.findById(leadId).orElseThrow(() -> ApiException.notFound("Demande"));
+        scope.require(i.getListing().getAgency(), "Demande");
         i.setHandled(handled);
         return mapper.toDto(i);
     }

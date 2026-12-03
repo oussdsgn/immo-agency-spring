@@ -23,6 +23,9 @@ class DemoShowcaseLoader {
 
     static final String PASSWORD = "Demo-Resident-2026";
     static final String MARKER = "SIDIT1A3";
+    static final String HORIZON = "Agence Horizon";
+    static final String OUEST = "Immobilière de l’Ouest";
+    static final String EST = "Est Gestion";
 
     private final ResidenceRepository residences;
     private final BuildingRepository buildings;
@@ -36,16 +39,19 @@ class DemoShowcaseLoader {
     private final InterestRequestRepository leads;
     private final PasswordEncoder encoder;
     private final EntityManager em;
+    private final AgencyRepository agencies;
 
     private final Map<String, Unit> unitByCode = new HashMap<>();
     private final Map<String, User> residentByUnit = new HashMap<>();
-    private final Map<String, Technician> techByTrade = new HashMap<>();
+    /** Techniciens par agence puis par métier. */
+    private final Map<UUID, Map<String, Technician>> techByTrade = new HashMap<>();
     private Instant now;
     private String passwordHash;
 
     DemoShowcaseLoader(ResidenceRepository residences, BuildingRepository buildings, UnitRepository units, UserRepository users,
             MembershipRepository memberships, TechnicianRepository technicians, ReportRepository reports, AnnouncementRepository announcements,
-            ListingRepository listings, InterestRequestRepository leads, PasswordEncoder encoder, EntityManager em) {
+            ListingRepository listings, InterestRequestRepository leads, PasswordEncoder encoder, EntityManager em, AgencyRepository agencies) {
+        this.agencies = agencies;
         this.residences = residences;
         this.buildings = buildings;
         this.units = units;
@@ -63,6 +69,10 @@ class DemoShowcaseLoader {
     /** À appeler dans une transaction, après les données de base. */
     void load() {
         if (units.existsByAccessCode(MARKER)) {
+            // Démo chargée avant l’arrivée des agences : tout a été confié à la première ; on répartit une fois.
+            if (!agencies.existsByNameIgnoreCase(EST)) {
+                rebalance();
+            }
             return;
         }
         unitByCode.clear();
@@ -70,6 +80,10 @@ class DemoShowcaseLoader {
         techByTrade.clear();
         now = Instant.now().truncatedTo(ChronoUnit.MINUTES);
         passwordHash = encoder.encode(PASSWORD);
+
+        Agency agHorizon = agency(HORIZON, "Alger", "+213 21 00 00 00", "contact@horizon.example.com");
+        Agency agOuest = agency(OUEST, "Oran", "+213 41 00 00 00", "contact@ouest.example.com");
+        Agency agEst = agency(EST, "Constantine", "+213 31 00 00 00", "contact@estgestion.example.com");
 
         // Résidences de base : photo, et quelques logements de plus.
         Residence bahia = byName("Résidence El Bahia");
@@ -91,7 +105,7 @@ class DemoShowcaseLoader {
         }
 
         // Nouvelles résidences.
-        Residence sidi = residence("Tours Sidi Yahia", "Chemin Sidi Yahia, Hydra", "Alger", "+213 21 60 10 10", "sidiyahia@example.com",
+        Residence sidi = residence(agHorizon, "Tours Sidi Yahia", "Chemin Sidi Yahia, Hydra", "Alger", "+213 21 60 10 10", "sidiyahia@example.com",
                 "+213 21 60 10 99", "+213 5 50 10 10 10", Set.of("elevator", "parking", "concierge", "security"), "sky", "tower", 12, "tower-1");
         Building t1 = building(sidi, "Tour 1");
         Building t2 = building(sidi, "Tour 2");
@@ -102,7 +116,7 @@ class DemoShowcaseLoader {
         unit(t2, 6, "63", 92, 3, "SIDIT2B6");
         unit(t2, 9, "95", 150, 5, "SIDIT2C9");
 
-        Residence pins = residence("Domaine Les Pins", "Route du Chenoua", "Tipaza", "+213 24 40 20 20", "lespins@example.com",
+        Residence pins = residence(agHorizon, "Domaine Les Pins", "Route du Chenoua", "Tipaza", "+213 24 40 20 20", "lespins@example.com",
                 "+213 24 40 20 99", "+213 5 50 20 20 20", Set.of("garden", "pool", "parking", "security"), "stone", "villa", 2, "villa-2");
         Building lot = building(pins, "Villas");
         unit(lot, 0, "V2", 210, 6, "PINSVIL2");
@@ -110,7 +124,7 @@ class DemoShowcaseLoader {
         unit(lot, 0, "V4", 190, 5, "PINSVIL4");
         unit(lot, 0, "V5", 260, 7, "PINSVIL5");
 
-        Residence seybouse = residence("Résidence Seybouse", "Cours de la Révolution", "Annaba", "+213 38 80 30 30", "seybouse@example.com",
+        Residence seybouse = residence(agEst, "Résidence Seybouse", "Cours de la Révolution", "Annaba", "+213 38 80 30 30", "seybouse@example.com",
                 "+213 38 80 30 99", null, Set.of("elevator", "parking", "concierge"), "terracotta", "block", 7, "block-3");
         Building est = building(seybouse, "Est");
         Building ouest = building(seybouse, "Ouest");
@@ -121,7 +135,7 @@ class DemoShowcaseLoader {
         unit(ouest, 4, "O45", 110, 4, "SEYBO45X");
         unit(ouest, 6, "O67", 58, 2, "SEYBO67X");
 
-        Residence belvedere = residence("Le Belvédère", "Boulevard Zighoud Youcef", "Constantine", "+213 31 90 40 40", "belvedere@example.com",
+        Residence belvedere = residence(agEst, "Le Belvédère", "Boulevard Zighoud Youcef", "Constantine", "+213 31 90 40 40", "belvedere@example.com",
                 "+213 31 90 40 99", "+213 5 50 40 40 40", Set.of("elevator", "security", "parking"), "sand", "tower", 9, "tower-3");
         Building tour = building(belvedere, "Tour");
         unit(tour, 2, "21", 79, 3, "BELVD2AX");
@@ -129,7 +143,7 @@ class DemoShowcaseLoader {
         unit(tour, 7, "72", 118, 4, "BELVD7BX");
         unit(tour, 9, "91", 160, 5, "BELVD9AX");
 
-        Residence corniche = residence("Les Terrasses de la Corniche", "Front de mer, Aïn El Turck", "Oran", "+213 41 70 50 50",
+        Residence corniche = residence(agOuest, "Les Terrasses de la Corniche", "Front de mer, Aïn El Turck", "Oran", "+213 41 70 50 50",
                 "corniche@example.com", "+213 41 70 50 99", null, Set.of("pool", "parking", "garden", "elevator"), "olive", "terrace", 4, "terrace-1");
         Building ter = building(corniche, "Terrasses");
         unit(ter, 1, "T11", 102, 4, "CORNT11X");
@@ -159,12 +173,59 @@ class DemoShowcaseLoader {
         resident("Kenza Mokrani", "CORNT22X", Occupancy.OWNER, 30);
 
         // Techniciens : ceux de base, plus deux.
-        technician("Mehdi Saïdi", "doors_windows", "+213 5 00 00 01 05", "Menuiserie Saïdi");
-        technician("Rafik Bensalem", "electricity", "+213 5 00 00 01 06", "Élec Pro Annaba");
-        technicians.findAll().forEach(t -> techByTrade.putIfAbsent(t.getTrade(), t));
+        technician(agOuest, "Mehdi Saïdi", "doors_windows", "+213 5 00 00 01 05", "Menuiserie Saïdi");
+        technician(agEst, "Rafik Bensalem", "electricity", "+213 5 00 00 01 06", "Élec Pro Annaba");
+        technician(agEst, "Nabil Ghanem", "plumbing", "+213 5 00 00 03 01", "Plomberie de l’Est");
+        technician(agEst, "Djamel Aouf", "hvac", "+213 5 00 00 03 02", null);
+        technician(agEst, "Lamia Brik", "cleaning", "+213 5 00 00 03 03", "Est Propreté");
+        technician(agOuest, "Équipe Ouest Services", "cleaning", "+213 5 00 00 02 03", null);
+        technicians.findAll().forEach(t ->
+                techByTrade.computeIfAbsent(t.getAgency().getId(), k -> new HashMap<>()).putIfAbsent(t.getTrade(), t));
 
         reports();
-        announcementsAndLeads(bahia, sidi, pins, seybouse, belvedere);
+        announcementsAndLeads(agHorizon, bahia, sidi, pins, seybouse, belvedere);
+        em.flush();
+    }
+
+    /** Répartit une démo déjà chargée entre les trois agences (bases créées avant les agences). */
+    private void rebalance() {
+        now = Instant.now().truncatedTo(ChronoUnit.MINUTES);
+        Agency horizon = agency(HORIZON, "Alger", "+213 21 00 00 00", "contact@horizon.example.com");
+        Agency ouest = agency(OUEST, "Oran", "+213 41 00 00 00", "contact@ouest.example.com");
+        Agency est = agency(EST, "Constantine", "+213 31 00 00 00", "contact@estgestion.example.com");
+        Map<String, Agency> byResidence = Map.of("Les Jardins d’Oran", ouest, "Les Terrasses de la Corniche", ouest,
+                "Résidence Seybouse", est, "Le Belvédère", est);
+        residences.findAll().forEach(r -> {
+            Agency target = byResidence.get(r.getName());
+            if (target != null) {
+                r.setAgency(target);
+            }
+        });
+        Map<String, Agency> byTechnician = Map.of("Mehdi Saïdi", ouest, "Rafik Bensalem", est);
+        technicians.findAll().forEach(t -> {
+            Agency target = byTechnician.get(t.getName());
+            if (target != null) {
+                t.setAgency(target);
+            }
+        });
+        technician(ouest, "Hakim Ouali", "plumbing", "+213 5 00 00 02 01", "Ouest Plomberie");
+        technician(ouest, "Sonia Ferhat", "electricity", "+213 5 00 00 02 02", null);
+        technician(ouest, "Équipe Ouest Services", "cleaning", "+213 5 00 00 02 03", null);
+        technician(est, "Nabil Ghanem", "plumbing", "+213 5 00 00 03 01", "Plomberie de l’Est");
+        technician(est, "Djamel Aouf", "hvac", "+213 5 00 00 03 02", null);
+        technician(est, "Lamia Brik", "cleaning", "+213 5 00 00 03 03", "Est Propreté");
+        listings.findAll().forEach(l -> {
+            if ("Oran".equals(l.getCity())) {
+                l.setAgency(ouest);
+            }
+        });
+        announcements.findAll().forEach(a -> {
+            if (a.getResidence() != null) {
+                a.setAgency(a.getResidence().getAgency());
+            } else if (a.getTitleFr().startsWith("Nouvelle application")) {
+                a.setAgency(null);
+            }
+        });
         em.flush();
     }
 
@@ -282,7 +343,7 @@ class DemoShowcaseLoader {
             Instant reviewed = later(created, 2);
             agencyEvent(r, status == ReportStatus.REJECTED ? ReportStatus.REJECTED : ReportStatus.UNDER_REVIEW, null, null, null, reviewed);
             if (status != ReportStatus.UNDER_REVIEW && status != ReportStatus.REJECTED) {
-                Technician tech = techFor(category);
+                Technician tech = techFor(category, unit.getBuilding().getResidence().getAgency());
                 Instant planned = later(created, 6);
                 // Interventions encore à venir pour les dossiers en cours ; passées pour les autres.
                 // (les deux plus récents dans la journée, pour remplir « Interventions du jour »).
@@ -344,28 +405,28 @@ class DemoShowcaseLoader {
         return m;
     }
 
-    private void announcementsAndLeads(Residence bahia, Residence sidi, Residence pins, Residence seybouse, Residence belvedere) {
-        announcement(null, "Nouvelle application de suivi", "تطبيق جديد للمتابعة",
+    private void announcementsAndLeads(Agency horizon, Residence bahia, Residence sidi, Residence pins, Residence seybouse, Residence belvedere) {
+        announcement(null, null, "Nouvelle application de suivi", "تطبيق جديد للمتابعة",
                 "Signalez un problème, suivez l’intervention et échangez avec l’agence directement depuis votre téléphone.",
                 "أبلغوا عن أي مشكل وتابعوا التدخل وتواصلوا مع الوكالة مباشرة من هاتفكم.", false, 21);
-        announcement(null, "Horaires de l’agence pendant les fêtes", "مواعيد الوكالة خلال الأعياد",
+        announcement(null, horizon, "Horaires de l’agence pendant les fêtes", "مواعيد الوكالة خلال الأعياد",
                 "L’agence sera ouverte de 9 h à 13 h du 30 décembre au 2 janvier. Les urgences restent assurées 24 h/24.",
                 "ستفتح الوكالة من 9 إلى 13 من 30 ديسمبر إلى 2 جانفي. تبقى الطوارئ مضمونة على مدار الساعة.", true, 1);
         if (bahia != null) {
-            announcement(bahia, "Assemblée générale des copropriétaires", "الجمعية العامة للملاك",
+            announcement(bahia, null, "Assemblée générale des copropriétaires", "الجمعية العامة للملاك",
                     "L’assemblée générale annuelle aura lieu le 15 décembre à 18 h dans la salle commune du bâtiment A.",
                     "ستنعقد الجمعية العامة السنوية يوم 15 ديسمبر على الساعة 18 في القاعة المشتركة للعمارة A.", false, 4);
         }
-        announcement(sidi, "Maintenance des ascenseurs", "صيانة المصاعد",
+        announcement(sidi, null, "Maintenance des ascenseurs", "صيانة المصاعد",
                 "Les ascenseurs de la tour 2 seront à l’arrêt mardi de 9 h à 12 h pour la visite annuelle.",
                 "ستتوقف مصاعد البرج 2 يوم الثلاثاء من 9 إلى 12 للفحص السنوي.", true, 2);
-        announcement(pins, "Ouverture de la piscine", "افتتاح المسبح",
+        announcement(pins, null, "Ouverture de la piscine", "افتتاح المسبح",
                 "La piscine est de nouveau accessible de 8 h à 20 h. Merci de respecter le règlement affiché.",
                 "المسبح متاح من جديد من 8 إلى 20. يرجى احترام النظام المعلق.", false, 9);
-        announcement(seybouse, "Désinsectisation des parties communes", "مكافحة الحشرات في الأجزاء المشتركة",
+        announcement(seybouse, null, "Désinsectisation des parties communes", "مكافحة الحشرات في الأجزاء المشتركة",
                 "Une désinsectisation des caves et des halls aura lieu jeudi matin.",
                 "ستتم عملية مكافحة الحشرات في الأقبية والمداخل صباح الخميس.", false, 6);
-        announcement(belvedere, "Nouveau gardien de nuit", "حارس ليلي جديد",
+        announcement(belvedere, null, "Nouveau gardien de nuit", "حارس ليلي جديد",
                 "Un gardien est désormais présent de 20 h à 6 h. Son numéro figure dans la fiche de la résidence.",
                 "يتواجد الآن حارس من 20 إلى 6. رقمه موجود في بطاقة الإقامة.", false, 13);
 
@@ -385,16 +446,20 @@ class DemoShowcaseLoader {
         }
     }
 
-    private void announcement(Residence r, String titleFr, String titleAr, String bodyFr, String bodyAr, boolean important, double daysAgo) {
+    /** r : une résidence ; sinon toutes les résidences de l’agence ; sans agence, toutes les agences. */
+    private void announcement(Residence r, Agency agencyWide, String titleFr, String titleAr, String bodyFr, String bodyAr, boolean important, double daysAgo) {
         Announcement a = new Announcement();
+        Agency agency = r != null ? r.getAgency() : agencyWide;
         a.setResidence(r);
+        a.setAgency(agency);
         a.setTitleFr(titleFr);
         a.setTitleAr(titleAr);
         a.setBodyFr(bodyFr);
         a.setBodyAr(bodyAr);
         a.setImportant(important);
         a.setPublishedAt(now.minus(Duration.ofMinutes((long) (daysAgo * 24 * 60))));
-        a.setRecipients(r == null ? memberships.findAllUserIds().size() : memberships.findUserIdsInResidence(r.getId()).size());
+        a.setRecipients(r != null ? memberships.findUserIdsInResidence(r.getId()).size()
+                : agency != null ? memberships.findUserIdsInAgency(agency.getId()).size() : memberships.findAllUserIds().size());
         announcements.save(a);
     }
 
@@ -426,9 +491,22 @@ class DemoShowcaseLoader {
         }
     }
 
-    private Residence residence(String name, String address, String city, String phone, String email, String emergency, String guard,
+    private Agency agency(String name, String city, String phone, String email) {
+        return agencies.findByNameIgnoreCase(name).orElseGet(() -> {
+            Agency a = new Agency();
+            a.setName(name);
+            a.setCity(city);
+            a.setPhone(phone);
+            a.setEmail(email);
+            a.setCreatedAt(now);
+            return agencies.save(a);
+        });
+    }
+
+    private Residence residence(Agency agency, String name, String address, String city, String phone, String email, String emergency, String guard,
             Set<String> amenities, String palette, String style, int floors, String photo) {
         Residence r = new Residence();
+        r.setAgency(agency);
         r.setName(name);
         r.setAddress(address);
         r.setCity(city);
@@ -498,11 +576,12 @@ class DemoShowcaseLoader {
         residentByUnit.put(code, u);
     }
 
-    private void technician(String name, String trade, String phone, String company) {
+    private void technician(Agency agency, String name, String trade, String phone, String company) {
         if (technicians.findAll().stream().anyMatch(t -> t.getName().equals(name))) {
             return;
         }
         Technician t = new Technician();
+        t.setAgency(agency);
         t.setName(name);
         t.setTrade(trade);
         t.setPhone(phone);
@@ -512,7 +591,7 @@ class DemoShowcaseLoader {
         technicians.save(t);
     }
 
-    private Technician techFor(ReportCategory category) {
+    private Technician techFor(ReportCategory category, Agency agency) {
         String trade = switch (category) {
             case WATER_LEAK, PLUMBING -> "plumbing";
             case ELECTRICITY -> "electricity";
@@ -520,7 +599,8 @@ class DemoShowcaseLoader {
             case DOORS_WINDOWS, STRUCTURAL -> "doors_windows";
             default -> "cleaning";
         };
-        return techByTrade.getOrDefault(trade, techByTrade.values().iterator().next());
+        Map<String, Technician> own = techByTrade.get(agency.getId());
+        return own.getOrDefault(trade, own.values().iterator().next());
     }
 
     private static String label(Technician t) {

@@ -17,6 +17,11 @@ public class Technician {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    /** Agence qui fait appel à ce technicien. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "agency_id")
+    private Agency agency;
+
     @Column(name = "name", nullable = false, length = 120)
     private String name;
 
@@ -89,5 +94,13 @@ public class Technician {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Agency getAgency() {
+        return agency;
+    }
+
+    public void setAgency(Agency agency) {
+        this.agency = agency;
     }
 }

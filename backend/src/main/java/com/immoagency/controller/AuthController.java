@@ -30,6 +30,11 @@ public class AuthController {
         return auth.registerStaff(request);
     }
 
+    @GetMapping("/agencies")
+    public java.util.List<com.immoagency.dto.auth.AgencyOptionDto> agencies() {
+        return auth.agencyOptions();
+    }
+
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return auth.login(request);

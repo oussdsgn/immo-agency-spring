@@ -1,5 +1,7 @@
 package com.immoagency.service.impl;
 
+import com.immoagency.entity.enums.Role;
+import com.immoagency.security.AuthenticatedUser;
 import com.immoagency.service.RealtimeService;
 import java.io.IOException;
 import java.util.Map;
@@ -21,13 +23,25 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Service
 public class RealtimeServiceImpl implements RealtimeService {
 
-    private final Set<SseEmitter> agency = new CopyOnWriteArraySet<>();
+    /** Clé des abonnements de l’administrateur, qui reçoit les événements de toutes les agences. */
+    private static final UUID ALL_AGENCIES = new UUID(0, 0);
+
+    private final Map<UUID, Set<SseEmitter>> agencies = new ConcurrentHashMap<>();
     private final Map<UUID, Set<SseEmitter>> users = new ConcurrentHashMap<>();
 
     @Override
-    public SseEmitter subscribe(UUID userId, boolean staff) {
+    public SseEmitter subscribe(AuthenticatedUser user) {
         SseEmitter emitter = new SseEmitter(30 * 60 * 1000L);
-        Set<SseEmitter> target = staff ? agency : users.computeIfAbsent(userId, k -> new CopyOnWriteArraySet<>());
+        Set<SseEmitter> target;
+        if (user.role() == Role.ADMIN) {
+            target = agencies.computeIfAbsent(ALL_AGENCIES, k -> new CopyOnWriteArraySet<>());
+        } else if (user.isStaff()) {
+            // Un agent sans agence ne reçoit rien (ensemble isolé).
+            target = user.agencyId() == null ? new CopyOnWriteArraySet<>()
+                    : agencies.computeIfAbsent(user.agencyId(), k -> new CopyOnWriteArraySet<>());
+        } else {
+            target = users.computeIfAbsent(user.id(), k -> new CopyOnWriteArraySet<>());
+        }
         target.add(emitter);
         Runnable remove = () -> target.remove(emitter);
         emitter.onCompletion(remove);
@@ -38,8 +52,15 @@ public class RealtimeServiceImpl implements RealtimeService {
     }
 
     @Override
-    public void toAgency(String type, UUID reportId) {
-        afterCommit(() -> agency.forEach(e -> send(e, "message", payload(type, reportId), agency)));
+    public void toAgency(UUID agencyId, String type, UUID reportId) {
+        afterCommit(() -> {
+            for (UUID key : new UUID[] {agencyId, ALL_AGENCIES}) {
+                Set<SseEmitter> set = key == null ? null : agencies.get(key);
+                if (set != null) {
+                    set.forEach(e -> send(e, "message", payload(type, reportId), set));
+                }
+            }
+        });
     }
 
     @Override
@@ -55,7 +76,7 @@ public class RealtimeServiceImpl implements RealtimeService {
     /** Commentaire périodique pour garder les connexions ouvertes à travers les proxys. */
     @Scheduled(fixedRate = 25_000)
     public void heartbeat() {
-        agency.forEach(e -> ping(e, agency));
+        agencies.values().forEach(set -> set.forEach(e -> ping(e, set)));
         users.values().forEach(set -> set.forEach(e -> ping(e, set)));
     }
 

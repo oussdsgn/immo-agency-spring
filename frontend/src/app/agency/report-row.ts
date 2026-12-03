@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { AuthService } from '../core/auth.service';
 import { RouterLink } from '@angular/router';
 import { AgencyReportSummaryDto } from '../core/models';
 import { Icon } from '../shared/icon';
@@ -21,7 +22,7 @@ import { FR, fr, unitLabel } from './ui';
           }
         </span>
         <span class="mt-0.5 block truncate font-semibold text-ink">{{ r.title }}</span>
-        <span class="block truncate text-xs text-muted">{{ category[r.category] }} · {{ unit(r) }} · {{ r.residentName }}</span>
+        <span class="block truncate text-xs text-muted">{{ category[r.category] }} · {{ unit(r) }} · {{ r.residentName }}{{ admin ? ' · ' + r.agencyName : '' }}</span>
       </span>
       <span class="flex items-center gap-3">
         @if (r.assigneeName) { <span class="hidden text-xs text-muted md:inline">{{ r.assigneeName }}</span> }
@@ -32,6 +33,8 @@ import { FR, fr, unitLabel } from './ui';
 })
 export class ReportRow {
   readonly report = input.required<AgencyReportSummaryDto>();
+  /** L’administrateur voit toutes les agences : on précise laquelle gère le signalement. */
+  protected readonly admin = inject(AuthService).isAdmin();
   protected readonly category = FR.category;
   protected readonly activity = FR.activity;
   protected readonly unit = unitLabel;

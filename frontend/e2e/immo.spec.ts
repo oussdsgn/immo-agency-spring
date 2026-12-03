@@ -152,9 +152,12 @@ test('gestion des immeubles dans l’administration ; l’espace agence est en l
   await agency.getByRole('link', { name: 'Administration' }).click();
   await agency.getByRole('navigation', { name: 'Navigation administration' }).getByRole('link', { name: 'Immeubles' }).click();
   await agency.getByRole('button', { name: 'Nouvelle résidence' }).click();
+  // Chaque immeuble est confié à une agence.
+  await agency.getByLabel('Agence gestionnaire').selectOption({ label: 'Agence Horizon — Alger' });
   await agency.getByLabel('Nom', { exact: true }).fill(`Les Pins ${run}`);
   await agency.getByRole('button', { name: 'Créer' }).click();
   await expect(agency.getByRole('heading', { name: `Les Pins ${run}` })).toBeVisible();
+  await expect(agency.getByText('Gérée par Agence Horizon')).toBeVisible();
   await agency.getByLabel('Nom du bâtiment').fill('C');
   await agency.getByRole('button', { name: 'Bâtiment' }).click();
   await agency.getByLabel('N°').fill('7');
@@ -172,12 +175,29 @@ test('gestion des immeubles dans l’administration ; l’espace agence est en l
   await agency.getByRole('link', { name: 'Espace agence' }).click();
 });
 
+test('l’administrateur gère les agences, chacune avec ses immeubles', async () => {
+  await agency.goto('/admin/agences');
+  for (const name of ['Agence Horizon', 'Immobilière de l’Ouest', 'Est Gestion']) {
+    await expect(agency.getByRole('article', { name })).toBeVisible();
+  }
+  await agency.getByRole('button', { name: 'Nouvelle agence' }).click();
+  await agency.getByLabel('Nom').fill(`Agence Test ${run}`);
+  await agency.getByLabel('Ville').fill('Blida');
+  await agency.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(agency.getByText('Agence créée')).toBeVisible();
+  agency.once('dialog', (d) => d.accept());
+  await agency.getByRole('button', { name: `Supprimer Agence Test ${run}` }).click();
+  await expect(agency.getByText('Agence supprimée')).toBeVisible();
+  await agency.goto('/agence');
+});
+
 test('un agent demande un accès, l’administrateur le valide ; l’agent n’a pas accès à l’administration', async ({ browser }) => {
   const agent = await open(browser, false);
   const email = `agent-${run}@agence.dz`;
   await agent.goto('/agence/inscription');
   await agent.getByLabel('Nom complet').fill('Karim Agent');
   await agent.getByLabel('E-mail professionnel').fill(email);
+  await agent.getByLabel('Votre agence').selectOption({ label: 'Immobilière de l’Ouest — Oran' });
   await agent.getByLabel('Mot de passe', { exact: true }).fill('Agent-pass-2026');
   await agent.getByRole('button', { name: 'Envoyer la demande' }).click();
   await expect(agent).toHaveURL(/\/agence\/en-attente$/);
@@ -191,6 +211,10 @@ test('un agent demande un accès, l’administrateur le valide ; l’agent n’a
   await agent.getByRole('button', { name: 'Vérifier' }).click();
   await expect(agent).toHaveURL(/\/agence$/);
   await expect(agent.getByRole('link', { name: 'Administration' })).toHaveCount(0);
+  // L’agent de l’Ouest ne voit que les immeubles de son agence.
+  await agent.goto('/agence/immeubles');
+  await expect(agent.getByText('Les Jardins d’Oran')).toBeVisible();
+  await expect(agent.getByText('Résidence El Bahia')).toHaveCount(0);
   await agent.goto('/admin/comptes');
   await expect(agent).toHaveURL(/\/agence$/);
   await agent.context().close();

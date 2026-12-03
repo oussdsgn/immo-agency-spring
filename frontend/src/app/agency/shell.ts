@@ -28,7 +28,7 @@ const NAV = [
       <aside class="sticky top-0 z-20 flex shrink-0 flex-col border-b border-line bg-surface lg:h-dvh lg:w-64 lg:border-e lg:border-b-0">
         <div class="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
           <a routerLink="/agence" class="block"><app-logo /></a>
-          <p class="hidden text-xs font-semibold tracking-wide text-muted uppercase lg:mt-2 lg:block">Espace agence</p>
+          <p class="hidden text-xs font-semibold tracking-wide text-muted uppercase lg:mt-2 lg:block">{{ auth.user()?.agencyName ?? 'Espace agence' }}</p>
           <div class="lg:hidden"><ng-container *ngTemplateOutlet="actions" /></div>
         </div>
         <nav aria-label="Navigation principale" class="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:mt-2 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -47,7 +47,10 @@ const NAV = [
         }
         <div class="mt-auto hidden border-t border-line p-4 lg:block">
           <p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
-          <p class="text-xs text-muted">{{ auth.isAdmin() ? 'Administrateur' : 'Agent' }}</p>
+          <p class="text-xs text-muted">{{ auth.isAdmin() ? 'Administrateur · toutes les agences' : 'Agent' }}</p>
+          @if (auth.user()?.agencyName; as ag) {
+            <p class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ ag }}</p>
+          }
           <button type="button" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink" (click)="signOut()">
             <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
         </div>

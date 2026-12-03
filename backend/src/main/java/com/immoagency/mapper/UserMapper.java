@@ -10,9 +10,13 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface UserMapper {
 
+    @Mapping(target = "agencyId", source = "agency.id")
+    @Mapping(target = "agencyName", source = "agency.name")
     UserDto toDto(User user);
 
-    AccountDto toAccountDto(User user, long units, long reports);
+    /** agencyName : agence d’un compte agence, ou agence(s) des résidences d’un résident. */
+    @Mapping(target = "agencyId", source = "user.agency.id")
+    AccountDto toAccountDto(User user, long units, long reports, String agencyName);
 
     @Mapping(target = "reportUpdates", source = "prefReportUpdates")
     @Mapping(target = "infoRequests", source = "prefInfoRequests")

@@ -12,7 +12,7 @@ import { Kpi, PageHeader } from '../agency/ui';
   imports: [RouterLink, Kpi, Loading, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Administration" subtitle="Comptes, structure des immeubles et chiffres clés" />
+    <app-page-header title="Administration" subtitle="Agences, comptes, structure des immeubles et chiffres clés" />
     @if (stats.data(); as s) {
       @if (s.accounts.PENDING_STAFF > 0) {
         <a routerLink="/admin/comptes" [queryParams]="{ filtre: 'attente' }"
@@ -27,13 +27,14 @@ import { Kpi, PageHeader } from '../agency/ui';
         <app-kpi icon="UserRound" label="Résidents" [value]="s.accounts.RESIDENT" to="/admin/comptes" [query]="{ filtre: 'residents' }" tone="info" />
       </div>
       <h2 class="section-title mt-8 mb-3">Patrimoine</h2>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <app-kpi icon="Landmark" label="Agences" [value]="s.agencies" to="/admin/agences" tone="brand" />
         <app-kpi icon="Building2" label="Résidences" [value]="s.residences" to="/admin/immeubles" />
         <app-kpi icon="Building" label="Bâtiments" [value]="s.buildings" to="/admin/immeubles" />
         <app-kpi icon="DoorOpen" label="Logements" [value]="s.units" to="/admin/immeubles" />
         <app-kpi icon="House" label="Logements occupés" [value]="s.occupiedUnits" [hint]="occupancy()" to="/admin/immeubles" tone="success" />
       </div>
-      <h2 class="section-title mt-8 mb-3">Activité de l’agence</h2>
+      <h2 class="section-title mt-8 mb-3">Activité des agences</h2>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <app-kpi icon="ClipboardList" label="Signalements ouverts" [value]="open()" [hint]="total() + ' au total'" to="/agence/signalements" tone="brand" />
         <app-kpi icon="HardHat" label="Techniciens actifs" [value]="s.activeTechnicians" to="/agence/techniciens" />

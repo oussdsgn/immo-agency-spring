@@ -6,6 +6,7 @@ import com.immoagency.exception.ApiException;
 import com.immoagency.mapper.RealEstateMapper;
 import com.immoagency.repository.*;
 import com.immoagency.security.AccessCodeGenerator;
+import com.immoagency.security.AgencyScope;
 import com.immoagency.service.ResidenceService;
 import java.time.Instant;
 import java.util.HashSet;
@@ -27,9 +28,14 @@ public class ResidenceServiceImpl implements ResidenceService {
     private final ReportRepository reports;
     private final AccessCodeGenerator codes;
     private final RealEstateMapper mapper;
+    private final AgencyRepository agencies;
+    private final AgencyScope scope;
 
     public ResidenceServiceImpl(ResidenceRepository residences, BuildingRepository buildings, UnitRepository units,
-            MembershipRepository memberships, ReportRepository reports, AccessCodeGenerator codes, RealEstateMapper mapper) {
+            MembershipRepository memberships, ReportRepository reports, AccessCodeGenerator codes, RealEstateMapper mapper,
+            AgencyRepository agencies, AgencyScope scope) {
+        this.agencies = agencies;
+        this.scope = scope;
         this.residences = residences;
         this.buildings = buildings;
         this.units = units;
@@ -51,7 +57,9 @@ public class ResidenceServiceImpl implements ResidenceService {
         Map<UUID, Long> residents = memberships.countResidentsPerResidence().stream()
                 .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
         return residences.findAllByOrderByNameAsc().stream()
+                .filter(r -> scope.allows(r.getAgency()))
                 .map(r -> new ResidenceSummaryDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getPalette(), r.getStyle(), r.getFloors(), r.getPhoto(),
+                        r.getAgency().getId(), r.getAgency().getName(),
                         buildingCount.getOrDefault(r.getId(), 0L).intValue(), unitCount.getOrDefault(r.getId(), 0L).intValue(),
                         open.getOrDefault(r.getId(), 0L), residents.getOrDefault(r.getId(), 0L)))
                 .toList();
@@ -61,6 +69,7 @@ public class ResidenceServiceImpl implements ResidenceService {
     @Transactional(readOnly = true)
     public ResidenceDetailDto get(UUID id) {
         Residence r = residences.findById(id).orElseThrow(() -> ApiException.notFound("Résidence"));
+        scope.require(r, "Résidence");
         Map<UUID, List<Membership>> members = memberships.findByResidence(id).stream()
                 .collect(Collectors.groupingBy(m -> m.getUnit().getId()));
         return mapper.toDetail(r, buildings.findByResidenceIdOrderByNameAsc(id), units.findByResidence(id), members);
@@ -82,7 +91,17 @@ public class ResidenceServiceImpl implements ResidenceService {
         return get(id);
     }
 
-    private static void apply(Residence r, ResidenceRequest q) {
+    private void apply(Residence r, ResidenceRequest q) {
+        if (q.agencyId() != null) {
+            r.setAgency(agencies.findById(q.agencyId()).orElseThrow(() -> ApiException.notFound("Agence")));
+        } else if (r.getAgency() == null) {
+            // Sans précision, la seule agence existante ; avec plusieurs agences, il faut choisir.
+            List<Agency> all = agencies.findAll();
+            if (all.size() != 1) {
+                throw ApiException.badRequest("agency_required", "Choisissez l’agence qui gère cette résidence");
+            }
+            r.setAgency(all.getFirst());
+        }
         r.setName(q.name().trim());
         r.setAddress(trim(q.address(), ""));
         r.setCity(trim(q.city(), ""));

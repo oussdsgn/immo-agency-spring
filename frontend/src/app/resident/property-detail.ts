@@ -38,6 +38,13 @@ import { ReportCard } from './report-card';
 
       <h2 class="section-title mt-6">{{ 'properties.contact' | t }}</h2>
       <div class="card mt-2 divide-y divide-line">
+        @if (p.agencyName) {
+          <p class="flex items-center gap-3 p-4 text-sm"><app-icon name="Landmark" class="text-muted" /><span class="text-muted">{{ 'properties.agency' | t }}</span>
+            <span class="ms-auto text-end font-semibold text-ink">{{ p.agencyName }}</span></p>
+          @if (p.agencyPhone && p.agencyPhone !== p.contact.phone) {
+            <a [href]="'tel:' + p.agencyPhone" class="flex items-center gap-3 p-4 text-sm hover:bg-sunken"><app-icon name="Phone" class="text-muted" />{{ p.agencyName }}<span class="ms-auto font-semibold text-ink" dir="ltr">{{ p.agencyPhone }}</span></a>
+          }
+        }
         @if (p.contact.manager) { <p class="flex items-center gap-3 p-4 text-sm"><app-icon name="UserRound" class="text-muted" /><span class="text-muted">{{ 'properties.manager' | t }}</span><span class="ms-auto font-semibold text-ink">{{ p.contact.manager }}</span></p> }
         @if (p.contact.phone) { <a [href]="'tel:' + p.contact.phone" class="flex items-center gap-3 p-4 text-sm hover:bg-sunken"><app-icon name="Phone" class="text-muted" />{{ 'common.call' | t }}<span class="ms-auto font-semibold text-ink" dir="ltr">{{ p.contact.phone }}</span></a> }
         @if (p.contact.email) { <a [href]="'mailto:' + p.contact.email" class="flex items-center gap-3 p-4 text-sm hover:bg-sunken"><app-icon name="Mail" class="text-muted" />{{ 'common.email' | t }}<span class="ms-auto truncate font-semibold text-ink" dir="ltr">{{ p.contact.email }}</span></a> }

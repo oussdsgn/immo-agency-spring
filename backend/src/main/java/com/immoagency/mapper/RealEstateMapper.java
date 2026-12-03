@@ -21,6 +21,8 @@ import org.mapstruct.Mapping;
 @Mapper
 public interface RealEstateMapper {
 
+    @Mapping(target = "agencyId", source = "agency.id")
+    @Mapping(target = "agencyName", source = "agency.name")
     TechnicianDto toDto(Technician technician);
 
     @Mapping(target = "userId", source = "user.id")
@@ -44,6 +46,6 @@ public interface RealEstateMapper {
                         .toList()))
                 .toList();
         return new ResidenceDetailDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getManagerName(), r.getPhone(), r.getEmail(),
-                r.getEmergencyPhone(), r.getGuardPhone(), new TreeSet<>(r.getAmenities()), r.getPalette(), r.getStyle(), r.getFloors(), r.getPhoto(), b);
+                r.getEmergencyPhone(), r.getGuardPhone(), new TreeSet<>(r.getAmenities()), r.getPalette(), r.getStyle(), r.getFloors(), r.getPhoto(), r.getAgency().getId(), r.getAgency().getName(), b);
     }
 }

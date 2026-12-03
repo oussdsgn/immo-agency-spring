@@ -39,10 +39,21 @@ Le schéma est créé par Flyway (`backend/src/main/resources/db/migration`) ; H
 
 - `RESIDENT` : voit uniquement ses logements, ses signalements et les annonces de ses résidences.
 - `PENDING_STAFF` : compte agence en attente de validation.
-- `AGENT` : espace agence (`/agence`) — signalements, interventions, techniciens, annonces, demandes ; consulte les immeubles et les codes d’accès sans pouvoir les modifier.
-- `ADMIN` : administration (`/admin`, API `/api/admin/**`) — comptes et rôles, structure des immeubles, chiffres clés — et accès à l’espace agence.
+- `AGENT` : espace agence (`/agence`) de **son agence** — signalements, interventions, techniciens, annonces, demandes ; consulte les immeubles et les codes d’accès sans pouvoir les modifier.
+- `ADMIN` : administration (`/admin`, API `/api/admin/**`) — agences, comptes et rôles, structure des immeubles, chiffres clés — et accès à l’espace agence pour **toutes** les agences.
 
 Un résident s’inscrit avec le **code logement** (8 caractères) fourni par l’agence. Il peut ensuite rattacher d’autres logements depuis « Mes biens ».
+
+### Plusieurs agences
+
+La plateforme accueille plusieurs agences immobilières (`agencies`, migration `V4__agencies.sql`) :
+
+- chaque **résidence** (et donc ses bâtiments, logements et signalements), chaque **technicien** et chaque **bien publié** appartient à une agence ;
+- chaque **agent** appartient à une agence et ne voit que ses données : résidences, signalements, interventions, techniciens, annonces, demandes et alertes en temps réel (`AgencyScope`) ; une ressource d’une autre agence répond 404 ;
+- un **résident** est rattaché à l’agence de la résidence où il a un logement : son application affiche « Géré par … » et il reçoit les annonces de sa résidence et celles de son agence ;
+- l’**administrateur** crée les agences (`/admin/agences`, avec leurs chiffres clés), confie chaque résidence à une agence, et valide chaque agent dans une agence (le demandeur indique son agence à l’inscription). Il peut publier une annonce pour une résidence, une agence ou toutes les agences.
+
+Une agence qui gère encore des résidences ne peut pas être supprimée. Démo : **Agence Horizon** (Alger, Tipaza), **Immobilière de l’Ouest** (Oran), **Est Gestion** (Annaba, Constantine).
 
 ## Comptes de test
 
@@ -51,11 +62,12 @@ Un compte par rôle est déclaré dans `backend/src/main/resources/application.y
 | Rôle | E-mail | Mot de passe | Où se connecter |
 |---|---|---|---|
 | Administrateur (`ADMIN`) | `admin@immo-agency.test` | `Admin-Test-2026` | `/admin` |
-| Agent (`AGENT`) | `agent@immo-agency.test` | `Agent-Test-2026` | `/agence` |
+| Agent de l’Agence Horizon (`AGENT`) | `agent@immo-agency.test` | `Agent-Test-2026` | `/agence` |
+| Agent de l’Immobilière de l’Ouest (`AGENT`) | `agent.ouest@immo-agency.test` | `Agent-Ouest-2026` | `/agence` |
 | Compte agence en attente (`PENDING_STAFF`) | `attente@immo-agency.test` | `Attente-Test-2026` | `/agence` |
 | Résident (`RESIDENT`, locataire du logement `BAHIA12A`) | `resident@immo-agency.test` | `Resident-Test-2026` | `/` ou l'APK |
 
-Ces mots de passe sont publics : avant de mettre de vraies données, désactivez les comptes de test (`TEST_ACCOUNTS_ENABLED=false`) ou changez les mots de passe par variables d'environnement (`TEST_ADMIN_PASSWORD`, `TEST_AGENT_PASSWORD`, `TEST_PENDING_PASSWORD`, `TEST_RESIDENT_PASSWORD`). Un compte de test désactivé n'est pas supprimé.
+Ces mots de passe sont publics : avant de mettre de vraies données, désactivez les comptes de test (`TEST_ACCOUNTS_ENABLED=false`) ou changez les mots de passe par variables d'environnement (`TEST_ADMIN_PASSWORD`, `TEST_AGENT_PASSWORD`, `TEST_AGENT_OUEST_PASSWORD`, `TEST_PENDING_PASSWORD`, `TEST_RESIDENT_PASSWORD`). Un compte de test désactivé n'est pas supprimé.
 
 La migration `V2__remove_existing_accounts.sql` a supprimé une fois les comptes (et leurs signalements) créés avant les comptes de test.
 
@@ -63,16 +75,16 @@ La migration `V2__remove_existing_accounts.sql` a supprimé une fois les comptes
 
 Pour présenter l'application à des clients, l'API ajoute aux données de base un jeu plus vivant (`app.demo.showcase`, variable `DEMO_SHOWCASE`, activé par défaut) :
 
-- 7 résidences à Alger, Oran, Tipaza, Annaba et Constantine, chacune avec sa photo ;
+- 3 agences et 7 résidences à Alger, Oran, Tipaza, Annaba et Constantine, chacune avec sa photo ;
 - 20 résidents fictifs (`prenom.nom@demo.immo-agency.test`, mot de passe `Demo-Resident-2026`, par exemple `samir.hamdi@demo.immo-agency.test`) ;
 - des signalements à toutes les étapes (nouveaux, en examen, interventions planifiées, en attente du résident, résolus, clôturés avec avis, refusés) ;
-- des annonces par résidence et pour toutes les résidences, et des demandes sur les biens.
+- des annonces par résidence, par agence et pour toutes les agences, et des demandes sur les biens.
 
 Le chargement n'a lieu qu'une fois. Le logement `BAHIA12A` reste réservé au résident de test.
 
 ### Annonces
 
-Une annonce est envoyée à **une résidence** ou à **toutes les résidences**. Le formulaire indique combien de résidents la recevront (et prévient si la résidence n'a encore aucun résident inscrit) ; la liste indique à combien de résidents chaque annonce a été envoyée.
+Une annonce est envoyée à **une résidence** ou à **toutes les résidences de l’agence** (l’administrateur peut aussi cibler toutes les agences). Le formulaire indique combien de résidents la recevront (et prévient si la résidence n'a encore aucun résident inscrit) ; la liste indique à combien de résidents chaque annonce a été envoyée.
 
 ### Photos
 
@@ -121,16 +133,16 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 34 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 40 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
-# Parcours de bout en bout (15 scénarios Playwright) sur l’application lancée
+# Parcours de bout en bout (16 scénarios Playwright) sur l’application lancée
 cd frontend && npx playwright test
 # contre la pile Docker :
 E2E_BASE_URL=http://localhost:8081 npx playwright test
 ```
 
-Les tests backend couvrent la sécurité (jetons, rôles, force brute), l’isolation entre résidents, les parcours métier, les injections SQL / contenus malveillants et les transactions. Les tests de bout en bout couvrent l’inscription, le signalement avec photo, l’alerte en temps réel côté agence, la planification, la messagerie, l’avis du résident, la gestion des logements, les demandes sur les biens, l’arabe et le contrôle d’accès.
+Les tests backend couvrent la sécurité (jetons, rôles, force brute), l’isolation entre résidents et entre agences, les parcours métier, les injections SQL / contenus malveillants et les transactions. Les tests de bout en bout couvrent l’inscription, le signalement avec photo, l’alerte en temps réel côté agence, la planification, la messagerie, l’avis du résident, la gestion des logements, les demandes sur les biens, l’arabe et le contrôle d’accès.
 
 Les e2e attendent une base vide (le premier compte devient administrateur).
 

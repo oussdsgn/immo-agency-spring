@@ -1,5 +1,9 @@
 package com.immoagency.controller;
 
+import com.immoagency.dto.admin.AgencyAssignRequest;
+import com.immoagency.dto.admin.AgencyDto;
+import com.immoagency.dto.admin.AgencyRequest;
+import com.immoagency.service.AgencyService;
 import com.immoagency.dto.admin.AccountDto;
 import com.immoagency.dto.admin.AdminStatsDto;
 import com.immoagency.dto.agency.RoleChangeRequest;
@@ -18,8 +22,10 @@ public class AdminController {
 
     private final AdminService admin;
     private final DemoDataService demo;
+    private final AgencyService agencies;
 
-    public AdminController(AdminService admin, DemoDataService demo) {
+    public AdminController(AdminService admin, DemoDataService demo, AgencyService agencies) {
+        this.agencies = agencies;
         this.admin = admin;
         this.demo = demo;
     }
@@ -36,7 +42,34 @@ public class AdminController {
 
     @PatchMapping("/accounts/{id}/role")
     public AccountDto role(@PathVariable UUID id, @Valid @RequestBody RoleChangeRequest request) {
-        return admin.changeRole(id, request.role());
+        return admin.changeRole(id, request.role(), request.agencyId());
+    }
+
+    @PatchMapping("/accounts/{id}/agency")
+    public AccountDto agency(@PathVariable UUID id, @RequestBody AgencyAssignRequest request) {
+        return admin.assignAgency(id, request.agencyId());
+    }
+
+    @GetMapping("/agencies")
+    public List<AgencyDto> agencies() {
+        return agencies.list();
+    }
+
+    @PostMapping("/agencies")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AgencyDto createAgency(@Valid @RequestBody AgencyRequest request) {
+        return agencies.create(request);
+    }
+
+    @PutMapping("/agencies/{id}")
+    public AgencyDto updateAgency(@PathVariable UUID id, @Valid @RequestBody AgencyRequest request) {
+        return agencies.update(id, request);
+    }
+
+    @DeleteMapping("/agencies/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAgency(@PathVariable UUID id) {
+        agencies.delete(id);
     }
 
     @DeleteMapping("/accounts/{id}")

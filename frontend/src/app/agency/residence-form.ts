@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ResidenceRequest } from '../core/models';
+import { AgencyOptionDto, ResidenceRequest } from '../core/models';
 import { Building, PHOTOS } from '../shared/building';
 
 export const AMENITIES: Record<string, string> = {
@@ -16,6 +16,13 @@ const STYLES: Record<string, string> = { block: 'Immeuble', tower: 'Tour', terra
   template: `
     @let v = value();
     <form class="grid gap-4 sm:grid-cols-2" (ngSubmit)="saved.emit(v)">
+      @if (agencies().length) {
+        <label class="sm:col-span-2"><span class="label">Agence gestionnaire</span>
+          <select class="input" name="agency" required [(ngModel)]="v.agencyId">
+            <option [ngValue]="null" disabled>Choisir l’agence qui gère cette résidence…</option>
+            @for (a of agencies(); track a.id) { <option [ngValue]="a.id">{{ a.name }}{{ a.city ? ' — ' + a.city : '' }}</option> }
+          </select></label>
+      }
       <label class="sm:col-span-2"><span class="label">Nom</span><input class="input" name="name" minlength="2" maxlength="120" required [(ngModel)]="v.name" /></label>
       <label><span class="label">Adresse</span><input class="input" name="address" maxlength="200" [(ngModel)]="v.address" /></label>
       <label><span class="label">Ville</span><input class="input" name="city" maxlength="80" [(ngModel)]="v.city" /></label>
@@ -51,6 +58,8 @@ const STYLES: Record<string, string> = { block: 'Immeuble', tower: 'Tour', terra
 })
 export class ResidenceForm {
   readonly value = input.required<ResidenceRequest>();
+  /** Agences proposées (administration) ; vide : pas de choix d’agence. */
+  readonly agencies = input<AgencyOptionDto[]>([]);
   readonly busy = input(false);
   readonly error = input('');
   readonly submitLabel = input('Enregistrer');

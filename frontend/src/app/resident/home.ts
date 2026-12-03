@@ -58,7 +58,7 @@ import { ResidentStore } from './store';
           <article class="card p-4">
             <div class="flex items-center gap-2 text-xs text-muted">
               @if (a.important) { <span class="rounded-full bg-attention-soft px-2 py-0.5 font-bold text-attention-ink">{{ 'home.important' | t }}</span> }
-              <span>{{ a.residenceName ?? ('home.allResidences' | t) }} · {{ i18n.date(a.publishedAt) }}</span>
+              <span>{{ a.residenceName ?? a.agencyName ?? ('home.allResidences' | t) }} · {{ i18n.date(a.publishedAt) }}</span>
             </div>
             <h3 class="mt-1.5 font-bold text-ink">{{ i18n.pick(a, 'title') }}</h3>
             <p class="mt-1 text-sm whitespace-pre-line text-ink-soft">{{ i18n.pick(a, 'body') }}</p>
