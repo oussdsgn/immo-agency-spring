@@ -43,6 +43,21 @@ Le schéma est créé par Flyway (`backend/src/main/resources/db/migration`) ; H
 
 Un résident s’inscrit avec le **code logement** (8 caractères) fourni par l’agence. Il peut ensuite rattacher d’autres logements depuis « Mes biens ».
 
+## Comptes de test
+
+Un compte par rôle est déclaré dans `backend/src/main/resources/application.yml` (`app.test-accounts`). Au démarrage, l'API crée ces comptes, ou remet leur rôle et leur mot de passe s'ils existent déjà, et charge les données de démonstration.
+
+| Rôle | E-mail | Mot de passe | Où se connecter |
+|---|---|---|---|
+| Administrateur (`ADMIN`) | `admin@immo-agency.test` | `Admin-Test-2026` | `/agence` |
+| Agent (`AGENT`) | `agent@immo-agency.test` | `Agent-Test-2026` | `/agence` |
+| Compte agence en attente (`PENDING_STAFF`) | `attente@immo-agency.test` | `Attente-Test-2026` | `/agence` |
+| Résident (`RESIDENT`, locataire du logement `BAHIA12A`) | `resident@immo-agency.test` | `Resident-Test-2026` | `/` ou l'APK |
+
+Ces mots de passe sont publics : avant de mettre de vraies données, désactivez les comptes de test (`TEST_ACCOUNTS_ENABLED=false`) ou changez les mots de passe par variables d'environnement (`TEST_ADMIN_PASSWORD`, `TEST_AGENT_PASSWORD`, `TEST_PENDING_PASSWORD`, `TEST_RESIDENT_PASSWORD`). Un compte de test désactivé n'est pas supprimé.
+
+La migration `V2__remove_existing_accounts.sql` a supprimé une fois les comptes (et leurs signalements) créés avant les comptes de test.
+
 ## Démarrer avec Docker
 
 ```bash
@@ -86,7 +101,7 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 27 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 29 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
 # Parcours de bout en bout (12 scénarios Playwright) sur l’application lancée

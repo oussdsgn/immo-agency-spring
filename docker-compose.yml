@@ -27,6 +27,7 @@ services:
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-no-reply@immo-agency.dz}
+      TEST_ACCOUNTS_ENABLED: ${TEST_ACCOUNTS_ENABLED:-true}
     depends_on:
       db:
         condition: service_healthy

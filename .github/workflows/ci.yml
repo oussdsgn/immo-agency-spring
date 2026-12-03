@@ -55,6 +55,8 @@ jobs:
       - name: Démarrer la pile (PostgreSQL + API + nginx)
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET || 'Y2ktb25seS1zZWNyZXQtbm90LWZvci1wcm9kdWN0aW9uLTAwMDA=' }}
+          # Les parcours e2e partent d'une base vide (le premier compte devient administrateur).
+          TEST_ACCOUNTS_ENABLED: 'false'
         run: |
           docker compose up -d --build --wait --wait-timeout 300
           docker compose ps
