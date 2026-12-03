@@ -10,4 +10,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Signalement dans une liste. */
-public record ReportSummaryDto(UUID id, String reference, UUID unitId, String residenceName, String buildingName, String unitNumber, ReportCategory category, String title, ReportStatus status, Urgency urgency, LocationInProperty location, Instant createdAt, Instant updatedAt) {}
+public record ReportSummaryDto(UUID id, String reference, UUID unitId, String residenceName, String buildingName, String unitNumber, ReportCategory category, String title, ReportStatus status, Urgency urgency, LocationInProperty location, Instant createdAt, Instant updatedAt, Instant feedbackAt) {}

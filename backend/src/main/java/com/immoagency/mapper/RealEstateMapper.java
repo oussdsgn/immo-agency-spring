@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.TreeSet;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -43,6 +44,6 @@ public interface RealEstateMapper {
                         .toList()))
                 .toList();
         return new ResidenceDetailDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getManagerName(), r.getPhone(), r.getEmail(),
-                r.getEmergencyPhone(), r.getGuardPhone(), r.getAmenities(), r.getPalette(), r.getStyle(), r.getFloors(), b);
+                r.getEmergencyPhone(), r.getGuardPhone(), new TreeSet<>(r.getAmenities()), r.getPalette(), r.getStyle(), r.getFloors(), b);
     }
 }
