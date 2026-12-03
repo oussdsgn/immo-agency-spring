@@ -29,7 +29,7 @@ import { ResidentStore } from './store';
         <div class="grid gap-4 sm:grid-cols-2">
           @for (p of store.properties(); track p.id) {
             <a [routerLink]="['/biens', p.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
-              <app-building class="h-36" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" />
+              <app-building class="h-36" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" [photo]="p.photo" [seed]="p.residenceId" />
               <div class="p-4">
                 <div class="flex items-center justify-between gap-2">
                   <p class="font-bold text-ink">{{ p.residenceName }}</p>

@@ -31,6 +31,12 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
     @Query("select m.user.id, count(m) from Membership m group by m.user.id")
     List<Object[]> countUnitsPerUser();
 
+    @Query("select distinct m.user.id from Membership m")
+    List<UUID> findAllUserIds();
+
+    @Query("select m.unit.building.residence.id, count(distinct m.user.id) from Membership m group by m.unit.building.residence.id")
+    List<Object[]> countResidentsPerResidence();
+
     @Query("select count(distinct m.unit.id) from Membership m")
     long countOccupiedUnits();
 }

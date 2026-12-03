@@ -28,7 +28,7 @@ import { PageHeader } from './ui';
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (r of list.data(); track r.id) {
           <a [routerLink]="[base, r.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
-            <app-building class="h-32" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" />
+            <app-building class="h-32" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
             <div class="p-4">
               <p class="font-bold text-ink">{{ r.name }}</p>
               <p class="text-sm text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p>
@@ -54,7 +54,7 @@ export class Residences implements OnInit {
   protected draft: ResidenceRequest = { name: '' };
   ngOnInit() { void this.list.load(); }
   startCreate() {
-    this.draft = { name: '', address: '', city: 'Alger', amenities: [], palette: 'sand', style: 'block', floors: 5 };
+    this.draft = { name: '', address: '', city: 'Alger', amenities: [], palette: 'sand', style: 'block', photo: 'block-1', floors: 5 };
     this.error.set('');
     this.creating.set(true);
   }

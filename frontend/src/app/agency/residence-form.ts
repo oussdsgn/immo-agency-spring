@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ResidenceRequest } from '../core/models';
-import { Building } from '../shared/building';
+import { Building, PHOTOS } from '../shared/building';
 
 export const AMENITIES: Record<string, string> = {
   elevator: 'Ascenseur', parking: 'Parking', concierge: 'Gardiennage', garden: 'Jardin', pool: 'Piscine', security: 'Sécurité 24h/24',
 };
-const PALETTES = ['sand', 'terracotta', 'stone', 'olive', 'sky'];
 const STYLES: Record<string, string> = { block: 'Immeuble', tower: 'Tour', terrace: 'En terrasses', villa: 'Villa' };
 
 /** Formulaire de création / modification d’une résidence. */
@@ -32,17 +31,17 @@ const STYLES: Record<string, string> = { block: 'Immeuble', tower: 'Tour', terra
             <button type="button" class="chip" [attr.aria-pressed]="v.amenities?.includes(a)" (click)="toggleAmenity(a)">{{ amenities[a] }}</button>
           }
         </div></fieldset>
-      <fieldset><legend class="label">Illustration</legend>
+      <fieldset class="sm:col-span-2"><legend class="label">Photo de la résidence</legend>
         <div class="flex flex-wrap gap-2">
-          @for (s of styleKeys; track s) { <button type="button" class="chip" [attr.aria-pressed]="v.style === s" (click)="v.style = s">{{ styles[s] }}</button> }
+          @for (s of styleKeys; track s) { <button type="button" class="chip" [attr.aria-pressed]="v.style === s" (click)="v.style = s; v.photo = photos[s][0]">{{ styles[s] }}</button> }
         </div>
-        <div class="mt-2 flex gap-2">
-          @for (p of palettes; track p) {
-            <button type="button" class="size-9 overflow-hidden rounded-full border-2" [class]="v.palette === p ? 'border-brand' : 'border-line'" [attr.aria-label]="'Couleurs ' + p" (click)="v.palette = p">
-              <app-building class="size-full" [palette]="p" styleName="block" [floors]="3" /></button>
+        <div class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+          @for (p of photos[v.style ?? 'block']; track p) {
+            <button type="button" class="aspect-[8/5] overflow-hidden rounded-control border-2" [class]="v.photo === p ? 'border-brand ring-2 ring-brand/30' : 'border-line'"
+              [attr.aria-pressed]="v.photo === p" [attr.aria-label]="'Photo ' + p" (click)="v.photo = p">
+              <app-building class="size-full" [styleName]="v.style ?? 'block'" [photo]="p" /></button>
           }
         </div></fieldset>
-      <div class="overflow-hidden rounded-card border border-line"><app-building class="h-32" [palette]="v.palette ?? 'sand'" [styleName]="v.style ?? 'block'" [floors]="v.floors ?? 5" /></div>
       @if (error()) { <p class="field-error sm:col-span-2" role="alert">{{ error() }}</p> }
       <div class="flex gap-2 sm:col-span-2">
         <button type="submit" class="btn-primary" [disabled]="busy()">{{ submitLabel() }}</button>
@@ -61,7 +60,7 @@ export class ResidenceForm {
   protected readonly amenityKeys = Object.keys(AMENITIES);
   protected readonly styles = STYLES;
   protected readonly styleKeys = Object.keys(STYLES);
-  protected readonly palettes = PALETTES;
+  protected readonly photos = PHOTOS;
   toggleAmenity(a: string) {
     const v = this.value();
     v.amenities = v.amenities?.includes(a) ? v.amenities.filter((x) => x !== a) : [...(v.amenities ?? []), a];

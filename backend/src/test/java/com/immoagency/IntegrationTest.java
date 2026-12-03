@@ -22,7 +22,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * Base des tests d’intégration : l’application complète (sécurité, contrôleurs, services,
  * Hibernate, Flyway) contre un vrai PostgreSQL lancé dans Docker. Chaque test part d’une base vide.
  */
-@SpringBootTest(properties = "app.test-accounts.enabled=false")
+@SpringBootTest(properties = {"app.test-accounts.enabled=false", "app.demo.showcase=false"})
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
 

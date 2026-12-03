@@ -48,10 +48,12 @@ public class ResidenceServiceImpl implements ResidenceService {
                 .collect(Collectors.groupingBy(u -> u.getBuilding().getResidence().getId(), Collectors.counting()));
         Map<UUID, Long> open = reports.findAllForAgency().stream().filter(r -> r.getStatus().isOpen())
                 .collect(Collectors.groupingBy(r -> r.getUnit().getBuilding().getResidence().getId(), Collectors.counting()));
+        Map<UUID, Long> residents = memberships.countResidentsPerResidence().stream()
+                .collect(Collectors.toMap(row -> (UUID) row[0], row -> (Long) row[1]));
         return residences.findAllByOrderByNameAsc().stream()
-                .map(r -> new ResidenceSummaryDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getPalette(), r.getStyle(), r.getFloors(),
+                .map(r -> new ResidenceSummaryDto(r.getId(), r.getName(), r.getAddress(), r.getCity(), r.getPalette(), r.getStyle(), r.getFloors(), r.getPhoto(),
                         buildingCount.getOrDefault(r.getId(), 0L).intValue(), unitCount.getOrDefault(r.getId(), 0L).intValue(),
-                        open.getOrDefault(r.getId(), 0L)))
+                        open.getOrDefault(r.getId(), 0L), residents.getOrDefault(r.getId(), 0L)))
                 .toList();
     }
 
@@ -92,6 +94,7 @@ public class ResidenceServiceImpl implements ResidenceService {
         r.setAmenities(q.amenities() == null ? new HashSet<>() : new HashSet<>(q.amenities()));
         r.setPalette(q.palette() == null ? "sand" : q.palette());
         r.setStyle(q.style() == null ? "block" : q.style());
+        r.setPhoto(q.photo() == null || q.photo().isBlank() ? null : q.photo());
         r.setFloors(q.floors() == null ? 5 : q.floors());
     }
 

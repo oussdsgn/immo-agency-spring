@@ -11,4 +11,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Résidence dans la liste. */
-public record ResidenceSummaryDto(UUID id, String name, String address, String city, String palette, String style, int floors, int buildingCount, int unitCount, long openReports) {}
+public record ResidenceSummaryDto(UUID id, String name, String address, String city, String palette, String style, int floors, String photo, int buildingCount, int unitCount, long openReports, long residentCount) {}

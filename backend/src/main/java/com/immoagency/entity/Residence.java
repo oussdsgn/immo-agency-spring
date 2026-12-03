@@ -52,6 +52,9 @@ public class Residence {
     @Column(name = "style", nullable = false, length = 20)
     private String style;
 
+    @Column(name = "photo", length = 20)
+    private String photo;
+
     @Column(name = "floors", nullable = false)
     private int floors;
 
@@ -168,5 +171,13 @@ public class Residence {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo;
     }
 }

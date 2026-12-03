@@ -76,8 +76,8 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public void notifyAnnouncement(Announcement a) {
-        for (UUID userId : memberships.findUserIdsInResidence(a.getResidence().getId())) {
+    public void notifyAnnouncement(Announcement a, List<UUID> recipients) {
+        for (UUID userId : recipients) {
             User u = users.getReferenceById(userId);
             if (u.isPrefAnnouncements()) {
                 save(u, NotificationType.ANNOUNCEMENT, null, a);

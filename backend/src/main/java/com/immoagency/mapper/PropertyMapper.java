@@ -23,6 +23,7 @@ public interface PropertyMapper {
     @Mapping(target = "palette", source = "unit.building.residence.palette")
     @Mapping(target = "style", source = "unit.building.residence.style")
     @Mapping(target = "floors", source = "unit.building.residence.floors")
+    @Mapping(target = "photo", source = "unit.building.residence.photo")
     @Mapping(target = "contact", source = "unit.building.residence")
     @Mapping(target = "amenities", source = "unit.building.residence.amenities")
     PropertyDto toDto(Membership membership);

@@ -58,7 +58,7 @@ import { ResidentStore } from './store';
           <article class="card p-4">
             <div class="flex items-center gap-2 text-xs text-muted">
               @if (a.important) { <span class="rounded-full bg-attention-soft px-2 py-0.5 font-bold text-attention-ink">{{ 'home.important' | t }}</span> }
-              <span>{{ a.residenceName }} · {{ i18n.date(a.publishedAt) }}</span>
+              <span>{{ a.residenceName ?? ('home.allResidences' | t) }} · {{ i18n.date(a.publishedAt) }}</span>
             </div>
             <h3 class="mt-1.5 font-bold text-ink">{{ i18n.pick(a, 'title') }}</h3>
             <p class="mt-1 text-sm whitespace-pre-line text-ink-soft">{{ i18n.pick(a, 'body') }}</p>
@@ -74,7 +74,7 @@ import { ResidentStore } from './store';
       <div class="mt-3 grid gap-3 sm:grid-cols-2">
         @for (p of store.properties() ?? []; track p.id) {
           <a [routerLink]="['/biens', p.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
-            <app-building class="h-28" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" />
+            <app-building class="h-28" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" [photo]="p.photo" [seed]="p.residenceId" />
             <div class="p-3"><p class="font-bold text-ink">{{ p.residenceName }}</p>
               <p class="text-sm text-muted">{{ 'properties.building' | t: { value: p.buildingName } }} · {{ 'properties.unit' | t: { value: p.unit } }}</p></div>
           </a>

@@ -59,6 +59,25 @@ Ces mots de passe sont publics : avant de mettre de vraies données, désactivez
 
 La migration `V2__remove_existing_accounts.sql` a supprimé une fois les comptes (et leurs signalements) créés avant les comptes de test.
 
+### Données de démonstration « vitrine »
+
+Pour présenter l'application à des clients, l'API ajoute aux données de base un jeu plus vivant (`app.demo.showcase`, variable `DEMO_SHOWCASE`, activé par défaut) :
+
+- 7 résidences à Alger, Oran, Tipaza, Annaba et Constantine, chacune avec sa photo ;
+- 20 résidents fictifs (`prenom.nom@demo.immo-agency.test`, mot de passe `Demo-Resident-2026`, par exemple `samir.hamdi@demo.immo-agency.test`) ;
+- des signalements à toutes les étapes (nouveaux, en examen, interventions planifiées, en attente du résident, résolus, clôturés avec avis, refusés) ;
+- des annonces par résidence et pour toutes les résidences, et des demandes sur les biens.
+
+Le chargement n'a lieu qu'une fois. Le logement `BAHIA12A` reste réservé au résident de test.
+
+### Annonces
+
+Une annonce est envoyée à **une résidence** ou à **toutes les résidences**. Le formulaire indique combien de résidents la recevront (et prévient si la résidence n'a encore aucun résident inscrit) ; la liste indique à combien de résidents chaque annonce a été envoyée.
+
+### Photos
+
+Les photos de résidences et de biens (`frontend/public/photos`) proviennent d'[Unsplash](https://unsplash.com) (licence Unsplash : usage commercial libre, sans attribution obligatoire). L'administrateur choisit la photo d'une résidence dans son formulaire ; sans choix, une photo du style de la résidence est utilisée.
+
 ## Démarrer avec Docker
 
 ```bash
@@ -71,7 +90,7 @@ Ouvrez http://localhost:8081.
 
 1. Créez un compte agence (« Espace agence » → « Créer un compte »).
 2. Le tout premier compte peut devenir administrateur (« Première installation ? »).
-3. Dans **Équipe**, « Charger les données de démonstration » crée deux résidences, des techniciens et des biens. Codes logement de démonstration : `BAHIA12A`, `BAHIA14A`, `BAHIA21B`, `JARDIN4C`.
+3. Dans **Administration**, « Charger les données de démonstration » crée les résidences, des résidents fictifs, des signalements, des techniciens et des biens. Code logement libre pour vos essais : `BAHIA12A`.
 4. Inscrivez un résident avec l’un de ces codes.
 
 ## Développement
@@ -102,10 +121,10 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 32 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 34 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
-# Parcours de bout en bout (13 scénarios Playwright) sur l’application lancée
+# Parcours de bout en bout (15 scénarios Playwright) sur l’application lancée
 cd frontend && npx playwright test
 # contre la pile Docker :
 E2E_BASE_URL=http://localhost:8081 npx playwright test

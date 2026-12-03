@@ -100,6 +100,32 @@ class WorkflowTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("une annonce sans résidence atteint toutes les résidences ; le nombre de destinataires est connu")
+    void announcementToAllResidences() throws Exception {
+        Session admin = admin();
+        Session amine = resident("amine@example.com", "BAHIA12A");
+        Session jade = resident("jade@example.com", "JARDIN4C");
+        JsonNode summary = ok(get("/api/agency/residences"), admin, null);
+        assertThat(summary).allMatch(r -> r.get("residentCount").asLong() == 1);
+
+        JsonNode sent = ok(post("/api/agency/announcements"), admin, """
+                {"titleFr":"Fermeture de l’agence","titleAr":"غلق الوكالة","bodyFr":"Fermée vendredi.","bodyAr":"مغلقة يوم الجمعة.","important":true}
+                """);
+        assertThat(sent.get("recipients").asInt()).isEqualTo(2);
+        assertThat(sent.get("residenceId").isNull()).isTrue();
+        for (Session s : new Session[] {amine, jade}) {
+            assertThat(types(ok(get("/api/me/notifications"), s, null))).contains("ANNOUNCEMENT");
+            assertThat(ok(get("/api/me/announcements"), s, null).findValuesAsText("titleFr")).contains("Fermeture de l’agence");
+        }
+        String jardins = jdbc.queryForObject("select id from residences where name like '%Oran%'", String.class);
+        JsonNode scoped = ok(post("/api/agency/announcements"), admin, """
+                {"residenceId":"%s","titleFr":"Jardin","titleAr":"الحديقة","bodyFr":"Taille des haies.","bodyAr":"تقليم.","important":false}
+                """.formatted(jardins));
+        assertThat(scoped.get("recipients").asInt()).isEqualTo(1);
+        assertThat(ok(get("/api/me/announcements"), amine, null).findValuesAsText("titleFr")).doesNotContain("Jardin");
+    }
+
+    @Test
     @DisplayName("un logement avec des signalements ne peut pas être supprimé")
     void unitInUseCannotBeDeleted() throws Exception {
         Session admin = admin();

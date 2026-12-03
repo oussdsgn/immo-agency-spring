@@ -1,8 +1,28 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 /**
- * Façade dessinée à la place des photos de résidence (couleurs et style choisis par l’agence).
+ * Photos de résidences (public/photos, licence Unsplash), groupées par style.
+ * Une résidence peut avoir sa photo ; sinon une photo de son style est choisie à partir de son identifiant.
+ */
+export const PHOTOS: Record<string, readonly string[]> = {
+  block: ['block-1', 'block-2', 'block-3', 'block-4'],
+  tower: ['tower-1', 'tower-2', 'tower-3'],
+  villa: ['villa-1', 'villa-2', 'villa-3', 'villa-4', 'villa-5'],
+  terrace: ['terrace-1', 'terrace-2'],
+};
+export const ALL_PHOTOS = Object.values(PHOTOS).flat();
+
+export function photoFor(photo: string | null | undefined, style: string, seed: string): string {
+  if (photo && ALL_PHOTOS.includes(photo)) return photo;
+  const list = PHOTOS[style] ?? PHOTOS['block'];
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
+
+/**
+ * Façade dessinée, utilisée seulement si la photo ne peut pas être affichée.
  * Le SVG est construit uniquement à partir de constantes et de nombres : aucune donnée
  * saisie par un utilisateur n’y est insérée, d’où l’usage de bypassSecurityTrustHtml.
  */
@@ -82,13 +102,23 @@ export function buildingSvg(palette: string, style: string, floorsIn: number): s
 @Component({
   selector: 'app-building',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block overflow-hidden' },
-  template: `<div class="h-full w-full" [innerHTML]="svg()"></div>`,
+  host: { class: 'block overflow-hidden bg-sunken' },
+  template: `
+    @if (!failed()) {
+      <img class="size-full object-cover" [src]="'photos/' + key() + '.webp'" alt="" loading="lazy" decoding="async" (error)="failed.set(true)" />
+    } @else {
+      <div class="h-full w-full" [innerHTML]="svg()"></div>
+    }`,
 })
 export class Building {
   private readonly sanitizer = inject(DomSanitizer);
   readonly palette = input('sand');
   readonly styleName = input('block');
   readonly floors = input(4);
+  /** Photo choisie (ex. « villa-2 ») ; sinon une photo du style, stable pour un même `seed`. */
+  readonly photo = input<string | null | undefined>(null);
+  readonly seed = input('');
+  protected readonly failed = signal(false);
+  protected readonly key = computed(() => photoFor(this.photo(), this.styleName(), this.seed()));
   protected readonly svg = computed(() => this.sanitizer.bypassSecurityTrustHtml(buildingSvg(this.palette(), this.styleName(), this.floors())));
 }

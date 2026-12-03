@@ -18,7 +18,7 @@ import { ReportCard } from './report-card';
     @if (property.error()) {
       <app-error [message]="property.error()! | t" [retryLabel]="'common.retry' | t" (retry)="property.load()" />
     } @else if (property.data(); as p) {
-      <div class="overflow-hidden rounded-sheet"><app-building class="h-44 sm:h-56" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" /></div>
+      <div class="overflow-hidden rounded-sheet"><app-building class="h-44 sm:h-56" [palette]="p.palette" [styleName]="p.style" [floors]="p.floors" [photo]="p.photo" [seed]="p.residenceId" /></div>
       <h1 class="page-title mt-5">{{ p.residenceName }}</h1>
       <p class="mt-1 text-muted">{{ p.address }}{{ p.city ? ', ' + p.city : '' }}</p>
 

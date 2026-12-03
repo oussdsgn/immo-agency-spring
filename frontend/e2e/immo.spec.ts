@@ -14,6 +14,8 @@ const RESIDENT = { name: 'Amine Benali', email: `amine-${run}@example.dz`, passw
 
 let agency: Page;
 let resident: Page;
+/** Référence du signalement créé par le résident (la démo en contient déjà d’autres). */
+let reference = '';
 
 async function open(browser: Browser, mobile: boolean): Promise<Page> {
   const ctx = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1360, height: 900 } });
@@ -48,7 +50,7 @@ test('le premier compte agence devient administrateur et charge la démo depuis 
   await expect(agency.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
   await agency.getByRole('button', { name: 'Charger les données de démonstration' }).click();
   await expect(agency.getByText('Données de démonstration chargées')).toBeVisible();
-  await expect(agency.getByRole('link', { name: /Résidences/ })).toContainText('2');
+  await expect(agency.getByRole('link', { name: /Résidences/ })).toContainText('7');
   // Il peut ouvrir l’espace agence pour le travail quotidien.
   await agency.getByRole('link', { name: 'Espace agence' }).click();
   await expect(agency).toHaveURL(/\/agence$/);
@@ -93,7 +95,9 @@ test('un résident s’inscrit avec son code et signale une fuite avec photo', a
   await resident.getByRole('button', { name: 'Suivant' }).click();
   await resident.getByRole('button', { name: 'Envoyer le signalement' }).click();
   await expect(resident.getByText('Signalement enregistré')).toBeVisible();
-  await expect(resident.getByText(/SR-\d{4}-0001/)).toBeVisible();
+  const ref = resident.getByText(/SR-\d{4}-\d{4}/).first();
+  await expect(ref).toBeVisible();
+  reference = (await ref.textContent())!.match(/SR-\d{4}-\d{4}/)![0];
 });
 
 test('l’agence reçoit l’alerte en direct et planifie l’intervention', async () => {
@@ -129,8 +133,9 @@ test('l’agence résout, le résident note l’intervention', async () => {
   await expect(agency.getByText('Statut mis à jour')).toBeVisible();
 
   await resident.goto('/notifications');
-  await expect(resident.getByText(/SR-\d{4}-0001\s:\sRésolu/)).toBeVisible();
-  await resident.getByText(/SR-\d{4}-0001\s:\sRésolu/).click();
+  const resolved = resident.getByText(new RegExp(`${reference}\\s:\\sRésolu`));
+  await expect(resolved).toBeVisible();
+  await resolved.click();
   await resident.getByRole('button', { name: 'Oui, c’est réglé' }).click();
   await resident.getByRole('radio', { name: /Satisfait — 4 sur 5/ }).click();
   await resident.getByRole('button', { name: 'Envoyer mon avis' }).click();
@@ -203,6 +208,23 @@ test('demande d’information sur un bien, reçue par l’agence', async () => {
   await expect(agency.getByText('Une visite samedi est-elle possible ?')).toBeVisible();
   await agency.getByRole('button', { name: 'Marquer comme traitée' }).first().click();
   await expect(agency.getByText('Une visite samedi est-elle possible ?')).toBeHidden();
+});
+
+test('une annonce envoyée à toutes les résidences arrive chez le résident', async () => {
+  await agency.goto('/agence/annonces');
+  const target = agency.getByLabel('Résidence');
+  await target.selectOption('all');
+  await expect(agency.getByText(/Sera envoyée à \d+ résident\(s\)/)).toBeVisible();
+  await agency.getByLabel('Titre (français)').fill(`Coupure générale ${run}`);
+  await agency.getByLabel('العنوان (arabe)').fill('انقطاع عام');
+  await agency.getByLabel('Message (français)').fill('Coupure d’électricité samedi de 8 h à 10 h.');
+  await agency.getByLabel('الرسالة (arabe)').fill('انقطاع الكهرباء يوم السبت.');
+  await agency.getByRole('button', { name: 'Publier' }).click();
+  await expect(agency.getByText(/Annonce publiée — envoyée à \d+ résident\(s\)/)).toBeVisible();
+
+  await resident.goto('/');
+  await expect(resident.getByText(`Coupure générale ${run}`)).toBeVisible();
+  await expect(resident.getByText('Toutes les résidences').first()).toBeVisible();
 });
 
 test('arabe : l’interface passe de droite à gauche', async () => {

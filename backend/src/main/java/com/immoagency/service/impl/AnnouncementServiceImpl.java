@@ -36,7 +36,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         this.mapper = mapper;
     }
 
-    /** Annonces des seules résidences où le résident a un logement. */
+    /** Annonces des résidences où le résident a un logement, et annonces envoyées à toutes les résidences. */
     @Override
     @Transactional(readOnly = true)
     public List<AnnouncementDto> forCurrentResident() {
@@ -54,7 +54,8 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Override
     @Transactional
     public AnnouncementDto publish(AnnouncementRequest r) {
-        Residence residence = residences.findById(r.residenceId()).orElseThrow(() -> ApiException.notFound("Résidence"));
+        Residence residence = r.residenceId() == null ? null
+                : residences.findById(r.residenceId()).orElseThrow(() -> ApiException.notFound("Résidence"));
         Announcement a = new Announcement();
         a.setResidence(residence);
         a.setTitleFr(r.titleFr().trim());
@@ -63,8 +64,10 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         a.setBodyAr(r.bodyAr().trim());
         a.setImportant(r.important());
         a.setPublishedAt(Instant.now());
+        List<UUID> recipients = residence == null ? memberships.findAllUserIds() : memberships.findUserIdsInResidence(residence.getId());
+        a.setRecipients(recipients.size());
         announcements.save(a);
-        notifications.notifyAnnouncement(a);
+        notifications.notifyAnnouncement(a, recipients);
         return mapper.toDto(a);
     }
 

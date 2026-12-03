@@ -17,7 +17,7 @@ public class Announcement {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "residence_id")
     private Residence residence;
 
@@ -38,6 +38,9 @@ public class Announcement {
 
     @Column(name = "published_at", nullable = false)
     private Instant publishedAt;
+
+    @Column(name = "recipients", nullable = false)
+    private int recipients;
 
     public UUID getId() {
         return id;
@@ -101,5 +104,14 @@ public class Announcement {
 
     public void setPublishedAt(Instant publishedAt) {
         this.publishedAt = publishedAt;
+    }
+
+    /** Nombre de résidents qui voient l’annonce au moment de la publication. */
+    public int getRecipients() {
+        return recipients;
+    }
+
+    public void setRecipients(int recipients) {
+        this.recipients = recipients;
     }
 }

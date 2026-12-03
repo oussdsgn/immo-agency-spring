@@ -55,6 +55,7 @@ const fr = {
     noActiveTitle: 'Aucun signalement en cours',
     noActiveBody: 'Tout semble en ordre. Si un problème survient, signalez-le en quelques étapes.',
     announcements: 'Actualités de la résidence',
+    allResidences: 'Toutes les résidences',
     noAnnouncements: 'Aucune actualité pour le moment.',
     myProperties: 'Mes biens',
     discoverTitle: 'Envie d’un nouveau chez-vous ?',

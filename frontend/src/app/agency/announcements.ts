@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { problem } from '../core/http';
@@ -9,19 +9,28 @@ import { Loading } from '../shared/states';
 import { Toasts } from '../shared/toast';
 import { PageHeader, fr } from './ui';
 
-/** Annonces bilingues (FR/AR) envoyées aux résidents d’une résidence. */
+/** Annonces bilingues (FR/AR) envoyées aux résidents d’une résidence ou de toutes les résidences. */
 @Component({
   selector: 'app-announcements',
   imports: [FormsModule, Icon, Loading, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Annonces" subtitle="Informez les résidents d’une résidence (notification dans l’application)" />
+    <app-page-header title="Annonces" subtitle="Informez les résidents d’une résidence ou de toutes (notification dans l’application)" />
     <form class="card mb-6 grid gap-4 p-5 lg:grid-cols-2" (ngSubmit)="publish()">
       <label class="lg:col-span-2"><span class="label">Résidence</span>
-        <select class="input" name="res" [(ngModel)]="residenceId" required>
+        <select class="input" name="res" [ngModel]="target()" (ngModelChange)="target.set($event)" required>
           <option value="" disabled>Choisir…</option>
-          @for (r of residences(); track r.id) { <option [value]="r.id">{{ r.name }}</option> }
-        </select></label>
+          <option value="all">Toutes les résidences</option>
+          @for (r of residences(); track r.id) { <option [value]="r.id">{{ r.name }} — {{ r.residentCount }} résident(s)</option> }
+        </select>
+        @if (target()) {
+          @if (audience() === 0) {
+            <p class="mt-2 flex items-center gap-2 rounded-control bg-attention-soft px-3 py-2 text-sm font-semibold text-attention-ink" role="status">
+              <app-icon name="TriangleAlert" [size]="16" />Aucun résident inscrit dans cette résidence : personne ne recevra l’annonce.</p>
+          } @else {
+            <p class="mt-2 text-sm text-muted" role="status">Sera envoyée à {{ audience() }} résident(s).</p>
+          }
+        }</label>
       <label><span class="label">Titre (français)</span><input class="input" name="tf" maxlength="120" [(ngModel)]="titleFr" /></label>
       <label><span class="label">العنوان (arabe)</span><input class="input" name="ta" dir="rtl" lang="ar" maxlength="120" [(ngModel)]="titleAr" /></label>
       <label><span class="label">Message (français)</span><textarea class="input" name="bf" rows="4" maxlength="2000" [(ngModel)]="bodyFr"></textarea></label>
@@ -36,7 +45,7 @@ import { PageHeader, fr } from './ui';
           <article class="card p-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="text-xs text-muted">@if (a.important) { <span class="me-1 rounded-full bg-attention-soft px-2 py-0.5 font-bold text-attention-ink">Important</span> }{{ a.residenceName }} · {{ date(a.publishedAt) }}</p>
+                <p class="text-xs text-muted">@if (a.important) { <span class="me-1 rounded-full bg-attention-soft px-2 py-0.5 font-bold text-attention-ink">Important</span> }{{ a.residenceName ?? 'Toutes les résidences' }} · {{ date(a.publishedAt) }} · envoyée à {{ a.recipients }} résident(s)</p>
                 <h3 class="mt-1 font-bold text-ink">{{ a.titleFr }}</h3>
                 <p class="mt-1 text-sm whitespace-pre-line text-ink-soft">{{ a.bodyFr }}</p>
                 <p class="mt-2 text-sm text-ink-soft" dir="rtl" lang="ar"><strong>{{ a.titleAr }}</strong> — {{ a.bodyAr }}</p>
@@ -56,7 +65,13 @@ export class Announcements implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly date = fr.date;
-  residenceId = ''; titleFr = ''; titleAr = ''; bodyFr = ''; bodyAr = ''; important = false;
+  /** '' = pas encore choisi, 'all' = toutes les résidences, sinon l’id de la résidence. */
+  protected readonly target = signal('');
+  protected readonly audience = computed(() => {
+    const t = this.target(), list = this.residences();
+    return t === 'all' ? list.reduce((n, r) => n + r.residentCount, 0) : (list.find((r) => r.id === t)?.residentCount ?? 0);
+  });
+  titleFr = ''; titleAr = ''; bodyFr = ''; bodyAr = ''; important = false;
 
   ngOnInit() {
     void this.list.load();
@@ -64,17 +79,17 @@ export class Announcements implements OnInit {
   }
 
   async publish() {
-    if (!this.residenceId) return this.error.set('Choisissez une résidence.');
+    if (!this.target()) return this.error.set('Choisissez une résidence, ou « Toutes les résidences ».');
     if (this.titleFr.trim().length < 3 || !this.titleAr.trim() || this.bodyFr.trim().length < 3 || !this.bodyAr.trim())
       return this.error.set('Renseignez le titre et le message dans les deux langues.');
     this.busy.set(true);
     this.error.set('');
     try {
-      await this.api.publish({ residenceId: this.residenceId, titleFr: this.titleFr.trim(), titleAr: this.titleAr.trim(),
+      const sent = await this.api.publish({ residenceId: this.target() === 'all' ? null : this.target(), titleFr: this.titleFr.trim(), titleAr: this.titleAr.trim(),
         bodyFr: this.bodyFr.trim(), bodyAr: this.bodyAr.trim(), important: this.important });
       this.titleFr = this.titleAr = this.bodyFr = this.bodyAr = '';
       this.important = false;
-      this.toasts.show('Annonce publiée');
+      this.toasts.show(`Annonce publiée — envoyée à ${sent.recipients} résident(s)`);
       await this.list.load(true);
     } catch (e) {
       this.error.set(problem(e).detail ?? 'Publication impossible.');

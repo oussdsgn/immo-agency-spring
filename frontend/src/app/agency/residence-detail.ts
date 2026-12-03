@@ -31,7 +31,7 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
         </section>
       } @else {
         <div class="card overflow-hidden lg:flex">
-          <app-building class="h-40 lg:h-auto lg:w-80" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" />
+          <app-building class="h-40 lg:h-auto lg:w-80" [palette]="r.palette" [styleName]="r.style" [floors]="r.floors" [photo]="r.photo" [seed]="r.id" />
           <div class="flex-1 p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div><h1 class="page-title">{{ r.name }}</h1><p class="text-muted">{{ r.address }}{{ r.city ? ', ' + r.city : '' }}</p></div>
@@ -170,7 +170,7 @@ export class ResidenceDetail implements OnInit {
 
   startEdit(r: ResidenceDetailDto) {
     this.draft = { name: r.name, address: r.address, city: r.city, managerName: r.managerName ?? '', phone: r.phone ?? '', email: r.email ?? '',
-      emergencyPhone: r.emergencyPhone ?? '', guardPhone: r.guardPhone ?? '', amenities: [...r.amenities], palette: r.palette, style: r.style, floors: r.floors };
+      emergencyPhone: r.emergencyPhone ?? '', guardPhone: r.guardPhone ?? '', amenities: [...r.amenities], palette: r.palette, style: r.style, photo: r.photo, floors: r.floors };
     this.error.set('');
     this.editing.set(true);
   }

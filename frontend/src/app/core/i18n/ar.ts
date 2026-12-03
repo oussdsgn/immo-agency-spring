@@ -53,6 +53,7 @@ const ar: Dictionary = {
     noActiveTitle: 'لا توجد بلاغات جارية',
     noActiveBody: 'كل شيء على ما يرام. إذا طرأت مشكلة، يمكنك الإبلاغ عنها في بضع خطوات.',
     announcements: 'أخبار الإقامة',
+    allResidences: 'جميع الإقامات',
     noAnnouncements: 'لا توجد أخبار حالياً.',
     myProperties: 'عقاراتي',
     discoverTitle: 'تبحث عن مسكن جديد؟',

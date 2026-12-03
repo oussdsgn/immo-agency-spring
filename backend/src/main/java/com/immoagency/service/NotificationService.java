@@ -21,6 +21,6 @@ public interface NotificationService {
     /** Notifie les occupants du logement du signalement, selon leurs préférences. */
     void notifyUnit(Report report, NotificationType type);
 
-    /** Notifie les résidents d’une résidence d’une nouvelle annonce. */
-    void notifyAnnouncement(Announcement announcement);
+    /** Notifie les résidents concernés (une résidence ou toutes) d’une nouvelle annonce. */
+    void notifyAnnouncement(Announcement announcement, java.util.List<java.util.UUID> recipients);
 }

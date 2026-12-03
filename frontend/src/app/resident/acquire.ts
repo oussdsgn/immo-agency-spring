@@ -41,7 +41,7 @@ export function priceLabel(i18n: I18n, l: ListingDto): string {
         <div class="grid gap-4 sm:grid-cols-2">
           @for (l of list.data(); track l.id) {
             <a [routerLink]="['/acquerir', l.id]" class="card overflow-hidden transition-shadow hover:shadow-raised">
-              <div class="relative"><app-building class="h-40" [palette]="l.palette" [styleName]="l.style" [floors]="l.floors" />
+              <div class="relative"><app-building class="h-40" [palette]="l.palette" [styleName]="l.style" [floors]="l.floors" [photo]="l.photo" [seed]="l.id" />
                 <span class="absolute start-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-xs font-bold text-ink">{{ 'acquire.filters.' + l.transaction.toLowerCase() | t }}</span></div>
               <div class="p-4">
                 <p class="font-bold text-ink">{{ i18n.pick(l, 'title') }}</p>

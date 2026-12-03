@@ -11,7 +11,10 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Données fictives pour une démonstration ; codes logement fixes (BAHIA12A…). Sans effet si déjà chargées. */
+/**
+ * Données fictives pour une démonstration ; codes logement fixes (BAHIA12A…). Sans effet si déjà chargées.
+ * Avec app.demo.showcase (par défaut), ajoute le jeu « vitrine » : plus de résidences, de résidents et d’activité.
+ */
 @Service
 public class DemoDataServiceImpl implements DemoDataService {
 
@@ -21,9 +24,14 @@ public class DemoDataServiceImpl implements DemoDataService {
     private final TechnicianRepository technicians;
     private final AnnouncementRepository announcements;
     private final ListingRepository listings;
+    private final DemoShowcaseLoader showcase;
+    private final boolean showcaseEnabled;
 
     public DemoDataServiceImpl(ResidenceRepository residences, BuildingRepository buildings, UnitRepository units,
-            TechnicianRepository technicians, AnnouncementRepository announcements, ListingRepository listings) {
+            TechnicianRepository technicians, AnnouncementRepository announcements, ListingRepository listings, DemoShowcaseLoader showcase,
+            @org.springframework.beans.factory.annotation.Value("${app.demo.showcase:true}") boolean showcaseEnabled) {
+        this.showcase = showcase;
+        this.showcaseEnabled = showcaseEnabled;
         this.residences = residences;
         this.buildings = buildings;
         this.units = units;
@@ -35,9 +43,15 @@ public class DemoDataServiceImpl implements DemoDataService {
     @Override
     @Transactional
     public void load() {
-        if (units.existsByAccessCode("BAHIA12A")) {
-            return;
+        if (!units.existsByAccessCode("BAHIA12A")) {
+            loadBase();
         }
+        if (showcaseEnabled) {
+            showcase.load();
+        }
+    }
+
+    private void loadBase() {
         Residence bahia = residence("Résidence El Bahia", "12 Boulevard des Palmiers", "Alger", "+213 21 00 00 00", "contact@example.com",
                 "+213 21 00 00 99", "+213 5 00 00 00 10", Set.of("elevator", "parking", "concierge", "security"), "sand", "block", 5);
         Residence jardins = residence("Les Jardins d’Oran", "8 Rue des Orangers", "Oran", "+213 41 00 00 01", "jardins@example.com",

@@ -22,7 +22,7 @@ import { priceLabel } from './acquire';
     @if (listing.error()) {
       <app-error [message]="listing.error()! | t" [retryLabel]="'common.retry' | t" (retry)="listing.load()" />
     } @else if (listing.data(); as l) {
-      <div class="overflow-hidden rounded-sheet"><app-building class="h-48 sm:h-64" [palette]="l.palette" [styleName]="l.style" [floors]="l.floors" /></div>
+      <div class="overflow-hidden rounded-sheet"><app-building class="h-48 sm:h-64" [palette]="l.palette" [styleName]="l.style" [floors]="l.floors" [photo]="l.photo" [seed]="l.id" /></div>
       <p class="mt-5 text-sm font-semibold text-muted">{{ 'acquire.filters.' + l.transaction.toLowerCase() | t }} · {{ l.district ? l.district + ', ' : '' }}{{ l.city }}</p>
       <h1 class="page-title mt-1">{{ i18n.pick(l, 'title') }}</h1>
       <p class="mt-2 text-2xl font-extrabold text-brand-ink">{{ price(l) }}</p>
