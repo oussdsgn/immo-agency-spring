@@ -184,7 +184,8 @@ L'application web — espace résident et **tableau de bord agence** (`/agence`)
 
 Contrairement à la version Firebase, elle a besoin de l'API Spring Boot en ligne. Trois étapes, une seule fois :
 
-1. **API + base de données sur Render** : sur https://render.com, « New » → « Blueprint », choisissez ce dépôt. Le fichier `render.yaml` crée la base PostgreSQL et l'API (clé `JWT_SECRET` générée automatiquement, CORS déjà réglé pour GitHub Pages et l'APK). Notez l'adresse obtenue, par exemple `https://immo-agency-api.onrender.com`.
+1. **Base de données sur Neon** : créez un projet gratuit sur https://neon.com (l'offre gratuite n'expire pas, contrairement à la base gratuite de Render qui est supprimée après 30 jours + 14 jours de grâce). Choisissez la même région que l'API (Oregon → `aws-us-west-2`). Les tables sont créées par Flyway au premier démarrage.
+   **API sur Render** : sur https://render.com, « New » → « Blueprint », choisissez ce dépôt. Le fichier `render.yaml` crée l'API (clé `JWT_SECRET` générée automatiquement, CORS déjà réglé pour GitHub Pages et l'APK). Dans les variables du service, renseignez `DB_URL` (`jdbc:postgresql://<hôte-neon>/<base>?sslmode=require`), `DB_USER` et `DB_PASSWORD`. Notez l'adresse obtenue, par exemple `https://immo-agency-api.onrender.com`.
 2. **Adresse de l'API** : par défaut `https://immo-agency-api.onrender.com/api`. Pour une autre adresse : Settings → Secrets and variables → Actions → Variables → `API_URL`.
 3. **GitHub Pages** : Settings → Pages → Source : « GitHub Actions », puis Actions → « Web (GitHub Pages) » → « Run workflow » (et « Android APK » pour reconstruire l'APK avec la même adresse).
 

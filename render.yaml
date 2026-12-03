@@ -1,11 +1,8 @@
 # Déploiement de l'API sur Render (https://render.com) : « New » → « Blueprint »,
-# puis choisissez ce dépôt. Crée la base PostgreSQL et l'API Spring Boot.
-databases:
-  - name: immo-db
-    databaseName: immo
-    user: immo
-    plan: free
-
+# puis choisissez ce dépôt. Crée l'API Spring Boot.
+# La base PostgreSQL est hébergée chez Neon (https://neon.com, offre gratuite sans expiration) :
+# renseignez DB_URL (jdbc:postgresql://<hôte-neon>/<base>?sslmode=require), DB_USER et DB_PASSWORD
+# dans les variables d'environnement du service. (La base gratuite de Render expire au bout de 30 jours.)
 services:
   - type: web
     name: immo-agency-api
@@ -17,16 +14,12 @@ services:
     envVars:
       - key: PORT
         value: "8080"
-      - key: DB_HOST
-        fromDatabase: { name: immo-db, property: host }
-      - key: DB_PORT
-        fromDatabase: { name: immo-db, property: port }
-      - key: DB_NAME
-        fromDatabase: { name: immo-db, property: database }
+      - key: DB_URL
+        sync: false
       - key: DB_USER
-        fromDatabase: { name: immo-db, property: user }
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase: { name: immo-db, property: password }
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
