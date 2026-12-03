@@ -209,8 +209,8 @@ test('l’administrateur gère la fiche client d’une agence : identité, léga
   await expect(agency.getByText('Document ajouté')).toBeVisible();
   await expect(agency.getByRole('list', { name: 'Documents' }).getByText('contrat-signe.pdf')).toBeVisible();
 
-  agency.once('dialog', (d) => d.accept());
   await agency.getByRole('button', { name: 'Supprimer l’agence' }).click();
+  await agency.getByRole('dialog').getByRole('button', { name: 'Supprimer l’agence' }).click();
   await expect(agency.getByText('Agence supprimée')).toBeVisible();
   await expect(agency).toHaveURL(/\/admin\/agences$/);
   await agency.goto('/agence');
@@ -286,7 +286,7 @@ test('demande d’information sur un bien, reçue par l’agence', async () => {
   await resident.getByRole('button', { name: 'Envoyer la demande' }).click();
   await expect(resident.getByText('Demande enregistrée')).toBeVisible();
 
-  await agency.getByRole('link', { name: /Demandes d’achat/ }).click();
+  await agency.getByRole('link', { name: /^Demandes/ }).click();
   await expect(agency.getByText('Une visite samedi est-elle possible ?')).toBeVisible();
   await agency.getByRole('button', { name: 'Marquer comme traitée' }).first().click();
   await expect(agency.getByText('Une visite samedi est-elle possible ?')).toBeHidden();

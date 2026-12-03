@@ -20,7 +20,7 @@ type Filter = 'all' | 'open' | 'awaiting_resident' | 'done';
       <div><h1 class="page-title">{{ 'reports.title' | t }}</h1><p class="mt-1 text-muted">{{ 'reports.subtitle' | t }}</p></div>
       <a routerLink="/signaler" class="btn-primary"><app-icon name="Plus" />{{ 'reports.newReport' | t }}</a>
     </div>
-    <div class="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" [attr.aria-label]="'reports.filterLabel' | t">
+    <div class="chip-row mt-5" role="group" [attr.aria-label]="'reports.filterLabel' | t">
       @for (f of filters; track f) {
         <button type="button" class="chip" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">{{ 'reports.filters.' + f | t }}</button>
       }

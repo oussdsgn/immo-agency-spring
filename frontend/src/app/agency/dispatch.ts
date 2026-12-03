@@ -35,7 +35,7 @@ import { FR, PageHeader, fr, unitLabel } from './ui';
               <div class="card overflow-hidden">
                 <div class="flex items-center gap-3 border-b border-line bg-sunken/50 px-4 py-3">
                   <span class="grid size-9 place-items-center rounded-full bg-surface text-brand-ink"><app-icon name="HardHat" [size]="16" /></span>
-                  <div class="min-w-0 flex-1"><p class="truncate font-bold text-ink">{{ t.name }}</p><p class="truncate text-xs text-muted">{{ cat[t.trade] }}{{ t.company ? ' · ' + t.company : '' }}{{ auth.isAdmin() ? ' · ' + t.agencyName : '' }}</p></div>
+                  <div class="min-w-0 flex-1"><p class="truncate font-bold text-ink">{{ t.name }}</p><p class="truncate text-xs text-muted">{{ cat[t.trade.toUpperCase()] }}{{ t.company ? ' · ' + t.company : '' }}{{ auth.isAdmin() ? ' · ' + t.agencyName : '' }}</p></div>
                   @if (t.phone) { <a [href]="'tel:' + t.phone" class="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-surface" [attr.aria-label]="'Appeler ' + t.name"><app-icon name="Phone" [size]="16" /></a> }
                 </div>
                 <ul class="divide-y divide-line">

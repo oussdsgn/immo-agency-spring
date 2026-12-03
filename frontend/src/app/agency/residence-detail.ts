@@ -10,6 +10,7 @@ import { downloadCsv, preparePhoto } from '../core/photos';
 import { Building } from '../shared/building';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
+import { Confirm } from '../shared/confirm';
 import { Toasts } from '../shared/toast';
 import { AMENITIES, ResidenceForm, cleanResidence, validationMessage } from './residence-form';
 
@@ -87,7 +88,7 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
           <section class="card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-line bg-sunken/50 px-4 py-3">
               <h3 class="font-bold text-ink">Bâtiment {{ b.name }} <span class="font-normal text-muted">· {{ b.units.length }} logement(s)</span></h3>
-              @if (manage) { <button type="button" class="btn-ghost text-danger-ink" (click)="removeBuilding(b)" [attr.aria-label]="'Supprimer le bâtiment ' + b.name"><app-icon name="Trash2" [size]="16" /></button> }
+              @if (manage) { <button type="button" class="btn-ghost-danger" (click)="removeBuilding(b)" [attr.aria-label]="'Supprimer le bâtiment ' + b.name"><app-icon name="Trash2" [size]="16" /></button> }
             </div>
             <div class="overflow-x-auto">
               <table class="w-full min-w-[40rem] text-sm">
@@ -140,6 +141,7 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
 export class ResidenceDetail implements OnInit {
   private readonly api = inject(Api);
   private readonly toasts = inject(Toasts);
+  private readonly confirm = inject(Confirm);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
   /** true dans l’espace administration ; lecture seule (codes, occupants, export) dans l’espace agence. */
@@ -225,7 +227,7 @@ export class ResidenceDetail implements OnInit {
   }
 
   async remove(r: ResidenceDetailDto) {
-    if (!confirm(`Supprimer définitivement « ${r.name} », ses bâtiments et ses logements ?`)) return;
+    if (!(await this.confirm.ask({ title: `Supprimer « ${r.name} » ?`, message: 'Ses bâtiments, logements et codes d’accès seront définitivement supprimés.', confirmLabel: 'Supprimer la résidence', danger: true }))) return;
     try {
       await this.api.deleteResidence(r.id);
       this.toasts.show('Résidence supprimée');
@@ -239,22 +241,22 @@ export class ResidenceDetail implements OnInit {
     const name = this.buildingName.trim();
     if (await this.act(() => this.api.addBuilding(r.id, name), 'Bâtiment ajouté')) this.buildingName = '';
   }
-  removeBuilding(b: BuildingDto) {
-    if (confirm(`Supprimer le bâtiment ${b.name} ?`)) void this.act(() => this.api.deleteBuilding(b.id), 'Bâtiment supprimé');
+  async removeBuilding(b: BuildingDto) {
+    if (await this.confirm.ask({ title: `Supprimer le bâtiment ${b.name} ?`, message: 'Ses logements seront aussi supprimés.', confirmLabel: 'Supprimer', danger: true })) void this.act(() => this.api.deleteBuilding(b.id), 'Bâtiment supprimé');
   }
   async addUnit(b: BuildingDto) {
     const d = this.unitDraft(b.id);
     const ok = await this.act(() => this.api.addUnit(b.id, { number: d.number.trim(), floor: d.floor ?? null, areaSqm: d.areaSqm || null, rooms: d.rooms || null }), 'Logement ajouté');
     if (ok) this.drafts.delete(b.id);
   }
-  removeUnit(u: UnitDto) {
-    if (confirm(`Supprimer le logement ${u.number} ?`)) void this.act(() => this.api.deleteUnit(u.id), 'Logement supprimé');
+  async removeUnit(u: UnitDto) {
+    if (await this.confirm.ask({ title: `Supprimer le logement ${u.number} ?`, confirmLabel: 'Supprimer', danger: true })) void this.act(() => this.api.deleteUnit(u.id), 'Logement supprimé');
   }
-  regenerate(u: UnitDto) {
-    if (confirm(`Générer un nouveau code pour le logement ${u.number} ? L’ancien code ne fonctionnera plus.`)) void this.act(() => this.api.regenerateCode(u.id), 'Nouveau code généré');
+  async regenerate(u: UnitDto) {
+    if (await this.confirm.ask({ title: `Nouveau code pour le logement ${u.number} ?`, message: 'L’ancien code ne fonctionnera plus pour les inscriptions.', confirmLabel: 'Générer un nouveau code' })) void this.act(() => this.api.regenerateCode(u.id), 'Nouveau code généré');
   }
-  removeMember(u: UnitDto, m: MemberDto) {
-    if (confirm(`Retirer ${m.fullName} du logement ${u.number} ?`)) void this.act(() => this.api.removeMember(u.id, m.userId), 'Occupant retiré');
+  async removeMember(u: UnitDto, m: MemberDto) {
+    if (await this.confirm.ask({ title: `Retirer ${m.fullName} du logement ${u.number} ?`, message: 'Il n’aura plus accès à ce logement dans l’application.', confirmLabel: 'Retirer', danger: true })) void this.act(() => this.api.removeMember(u.id, m.userId), 'Occupant retiré');
   }
   async copy(code: string) {
     try { await navigator.clipboard.writeText(code); this.toasts.show('Code copié', 'info'); } catch { /* presse-papiers indisponible */ }

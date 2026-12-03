@@ -213,3 +213,18 @@ cd android && ./gradlew assembleDebug
 
 `.github/workflows/ci.yml` : tests backend, build Angular, puis démarrage de la pile Docker et parcours Playwright.
 `.github/workflows/pages.yml` : publication de l'application web sur GitHub Pages.
+
+## Système de design (frontend)
+
+Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `frontend/src/styles.css` (`@theme`). Composants à réutiliser plutôt que des classes ad hoc :
+
+| Classe | Usage |
+|---|---|
+| `btn-primary` / `btn-secondary` / `btn-ghost` / `btn-danger` / `btn-ghost-danger` | Boutons (cible tactile 44 px, état désactivé neutre, `aria-busy`) ; `btn-sm` pour les actions de ligne |
+| `badge` (+ `badge-md`, `badge-success`, `-danger`, `-progress`, `-info`, `-attention`, `-brand`, `-solid`) | Pastilles de statut |
+| `link`, `back-link` | Liens texte et retour |
+| `tile`, `tile-label`, `tile-value` | Indicateurs chiffrés |
+| `chip`, `chip-row` | Filtres (défilement horizontal sur mobile) |
+| `action-bar`, `action-bar-inner`, `action-bar-spacer` | Barre d’actions collée en bas sur mobile (assistants, formulaires longs) |
+
+Les confirmations passent par le service `Confirm` (`shared/confirm.ts`, dialogue natif accessible) — jamais `window.confirm()`.

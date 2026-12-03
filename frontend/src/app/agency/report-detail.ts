@@ -34,8 +34,8 @@ const NOTES: Record<string, string> = {
           <section class="card p-5">
             <div class="flex flex-wrap items-center gap-2 text-sm">
               <span class="font-semibold text-muted" dir="ltr">{{ r.reference }}</span><app-status [status]="r.status" />
-              <span class="rounded-full px-2.5 py-1 text-xs font-bold" [class]="r.urgency === 'URGENT' ? 'bg-danger-soft text-danger-ink' : 'bg-sunken text-ink-soft'">{{ fr.urgency[r.urgency] }}</span>
-              <span class="rounded-full bg-sunken px-2.5 py-1 text-xs font-semibold text-ink-soft">{{ fr.category[r.category] }} · {{ fr.location[d.location] }}</span>
+              <span class="badge badge-md" [class]="r.urgency === 'URGENT' ? 'bg-danger-soft text-danger-ink' : 'bg-sunken text-ink-soft'">{{ fr.urgency[r.urgency] }}</span>
+              <span class="badge badge-md bg-sunken font-semibold text-ink-soft">{{ fr.category[r.category] }} · {{ fr.location[d.location] }}</span>
             </div>
             <h1 class="mt-3 text-xl leading-snug font-bold text-ink">{{ r.title }}</h1>
             <p class="mt-3 text-sm whitespace-pre-line text-ink-soft">{{ d.description }}</p>
@@ -120,7 +120,7 @@ const NOTES: Record<string, string> = {
                 <label class="block"><span class="label">Technicien</span>
                   <select class="input" [(ngModel)]="techId">
                     <option value="">Choisir…</option>
-                    @for (t of sortedTechs(); track t.id) { <option [value]="t.id">{{ t.name }}{{ t.company ? ' (' + t.company + ')' : '' }} — {{ fr.category[t.trade] }}</option> }
+                    @for (t of sortedTechs(); track t.id) { <option [value]="t.id">{{ t.name }}{{ t.company ? ' (' + t.company + ')' : '' }} — {{ fr.category[t.trade.toUpperCase()] }}</option> }
                   </select></label>
                 <label class="block"><span class="label">Date et heure</span><input class="input" type="datetime-local" [(ngModel)]="when" /></label>
                 <label class="block"><span class="label">Note <span class="font-normal text-muted">(facultatif)</span></span>
@@ -182,9 +182,11 @@ export class AgencyReportDetail implements OnInit {
   /** Techniciens du même métier que la catégorie en premier. */
   protected readonly sortedTechs = computed(() => {
     const s = this.report.data()?.summary;
-    const cat = s?.category;
+    // Métier adapté au signalement en tête de liste (une fuite d’eau relève de la plomberie).
+    const cat = s?.category === 'WATER_LEAK' ? 'PLUMBING' : s?.category;
+    const fits = (t: { trade: string }) => Number(t.trade.toUpperCase() === cat);
     // Seuls les techniciens de l’agence qui gère la résidence peuvent être missionnés.
-    return this.techs().filter((t) => !s || t.agencyId === s.agencyId).sort((a, b) => Number(b.trade === cat) - Number(a.trade === cat) || a.name.localeCompare(b.name));
+    return this.techs().filter((t) => !s || t.agencyId === s.agencyId).sort((a, b) => fits(b) - fits(a) || a.name.localeCompare(b.name));
   });
 
   constructor() { effect(() => { if (this.alerts.tick()) void this.report.load(true); }); }

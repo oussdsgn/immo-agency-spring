@@ -42,7 +42,7 @@ import { ResidentStore } from './store';
       <section class="mt-8" aria-labelledby="active">
         <div class="flex items-baseline justify-between">
           <h2 id="active" class="section-title">{{ 'home.activeReports' | t }}</h2>
-          <a routerLink="/signalements" class="text-sm font-semibold text-brand-ink hover:underline">{{ 'common.seeAll' | t }}</a>
+          <a routerLink="/signalements" class="text-sm link">{{ 'common.seeAll' | t }}</a>
         </div>
         <div class="mt-3 flex flex-col gap-3">
           @for (r of active(); track r.id) { <app-report-card [report]="r" /> }

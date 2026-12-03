@@ -21,7 +21,7 @@ import { AuthLayout } from './layout';
         <div>
           <div class="flex items-baseline justify-between">
             <label class="label" for="password">{{ 'auth.password' | t }}</label>
-            <a routerLink="/mot-de-passe-oublie" class="text-xs font-semibold text-brand-ink hover:underline">{{ 'auth.forgot' | t }}</a>
+            <a routerLink="/mot-de-passe-oublie" class="text-xs link">{{ 'auth.forgot' | t }}</a>
           </div>
           <app-password-reveal><input #pw id="password" class="input" type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" /></app-password-reveal>
         </div>

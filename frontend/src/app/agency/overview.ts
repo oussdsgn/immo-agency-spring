@@ -34,7 +34,7 @@ const PRIORITY = (a: AgencyReportSummaryDto, b: AgencyReportSummaryDto) =>
         <div class="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section class="min-w-0" aria-labelledby="queue">
             <div class="mb-3 flex items-baseline justify-between"><h2 id="queue" class="section-title">À traiter en priorité</h2>
-              <a routerLink="/agence/signalements" class="text-sm font-semibold text-brand-ink hover:underline">Tous les signalements</a></div>
+              <a routerLink="/agence/signalements" class="text-sm link">Tous les signalements</a></div>
             <div class="card overflow-hidden">
               <ul class="divide-y divide-line">
                 @for (r of toDispatch().slice(0, 8); track r.id) { <li><app-report-row [report]="r" /></li> }
@@ -43,7 +43,7 @@ const PRIORITY = (a: AgencyReportSummaryDto, b: AgencyReportSummaryDto) =>
             </div>
             @if (awaiting().length) {
               <p class="mt-3 text-sm text-muted">{{ awaiting().length }} signalement(s) en attente de réponse d’un résident.
-                <a routerLink="/agence/signalements" [queryParams]="{ statut: 'AWAITING_RESIDENT' }" class="font-semibold text-brand-ink hover:underline">Voir</a></p>
+                <a routerLink="/agence/signalements" [queryParams]="{ statut: 'AWAITING_RESIDENT' }" class="link">Voir</a></p>
             }
           </section>
           <div class="min-w-0 space-y-6">

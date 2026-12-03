@@ -6,6 +6,7 @@ import { problem } from '../core/http';
 import { AgencyDocumentCategory, AgencyDocumentDto, AgencyDto } from '../core/models';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
+import { Confirm } from '../shared/confirm';
 import { Toasts } from '../shared/toast';
 import { fr } from '../agency/ui';
 import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, money } from './agency-ui';
@@ -19,7 +20,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
   imports: [FormsModule, RouterLink, Icon, Loading, AgencyLogo, AgencyCover],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a routerLink="/admin/agences" class="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+    <a routerLink="/admin/agences" class="back-link">
       <app-icon name="ArrowLeft" [size]="16" />Toutes les agences</a>
 
     @if (!agency()) { <app-loading /> } @else {
@@ -31,7 +32,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
           <app-agency-logo [agency]="a" [size]="96" class="-mt-12" />
           <div class="min-w-0 flex-1 pt-3">
             <h1 class="page-title flex flex-wrap items-center gap-2">{{ a.name }}
-              <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="a.active ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'">
+              <span class="badge" [class]="a.active ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'">
                 {{ a.active ? 'Active' : 'Suspendue' }}</span>
             </h1>
             <p class="text-sm text-muted">{{ a.legalName || 'Raison sociale non renseignée' }}{{ a.legalForm ? ' · ' + a.legalForm : '' }} · client depuis le {{ fr.date(a.createdAt) }}</p>
@@ -39,7 +40,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
           <div class="flex flex-wrap gap-2">
             <a [routerLink]="['/admin/agences', a.id, 'modifier']" class="btn-secondary"><app-icon name="Pencil" [size]="16" />Modifier la fiche</a>
             @if (a.active) {
-              <button type="button" class="btn-ghost text-danger-ink" (click)="startSuspend()"><app-icon name="Ban" [size]="16" />Suspendre</button>
+              <button type="button" class="btn-ghost-danger" (click)="startSuspend()"><app-icon name="Ban" [size]="16" />Suspendre</button>
             } @else {
               <button type="button" class="btn-secondary" [disabled]="busy()" (click)="reactivate(a)"><app-icon name="Power" [size]="16" />Réactiver</button>
             }
@@ -68,7 +69,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
           <section class="card p-5" aria-labelledby="contract">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 id="contract" class="section-title flex items-center gap-2"><app-icon name="Handshake" [size]="18" />Contrat</h2>
-              <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="tones[c.tone]">{{ c.label }}</span>
+              <span class="badge" [class]="tones[c.tone]">{{ c.label }}</span>
             </div>
             @if (c.progress !== null) {
               <div class="mt-4">
@@ -118,9 +119,9 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
                     <p class="truncate text-sm font-semibold text-ink">{{ d.name }}</p>
                     <p class="text-xs text-muted">{{ categories[d.category] }} · {{ size(d.sizeBytes) }} · {{ fr.date(d.uploadedAt) }}{{ d.uploadedBy ? ' · ' + d.uploadedBy : '' }}</p>
                   </div>
-                  <button type="button" class="btn-ghost min-h-9 py-1.5 text-sm" (click)="open(a, d)" [attr.aria-label]="'Ouvrir ' + d.name">
+                  <button type="button" class="btn-ghost btn-sm" (click)="open(a, d)" [attr.aria-label]="'Ouvrir ' + d.name">
                     <app-icon name="Download" [size]="14" />Ouvrir</button>
-                  <button type="button" class="btn-ghost min-h-9 py-1.5 text-sm text-danger-ink" (click)="removeDocument(a, d)" [attr.aria-label]="'Supprimer ' + d.name">
+                  <button type="button" class="btn-ghost-danger btn-sm" (click)="removeDocument(a, d)" [attr.aria-label]="'Supprimer ' + d.name">
                     <app-icon name="Trash2" [size]="14" /></button>
                 </li>
               } @empty { <li class="py-4 text-center text-sm text-muted">Aucun document. Ajoutez le contrat signé pour le garder à portée de main.</li> }
@@ -133,10 +134,10 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
             <h2 id="contact" class="section-title flex items-center gap-2"><app-icon name="Landmark" [size]="18" />Coordonnées</h2>
             <ul class="mt-3 space-y-2 text-sm">
               @if (a.address || a.city) { <li class="flex gap-2"><app-icon name="MapPin" [size]="16" class="mt-0.5 shrink-0 text-muted" />{{ a.address || '' }}{{ a.address && a.city ? ', ' : '' }}{{ a.city }}</li> }
-              @if (a.phone) { <li class="flex gap-2"><app-icon name="Phone" [size]="16" class="mt-0.5 shrink-0 text-muted" /><a [href]="'tel:' + a.phone" class="font-semibold text-brand-ink hover:underline">{{ a.phone }}</a></li> }
-              @if (a.email) { <li class="flex gap-2"><app-icon name="Mail" [size]="16" class="mt-0.5 shrink-0 text-muted" /><a [href]="'mailto:' + a.email" class="font-semibold text-brand-ink hover:underline break-all">{{ a.email }}</a></li> }
+              @if (a.phone) { <li class="flex gap-2"><app-icon name="Phone" [size]="16" class="mt-0.5 shrink-0 text-muted" /><a [href]="'tel:' + a.phone" class="link">{{ a.phone }}</a></li> }
+              @if (a.email) { <li class="flex gap-2"><app-icon name="Mail" [size]="16" class="mt-0.5 shrink-0 text-muted" /><a [href]="'mailto:' + a.email" class="link break-all">{{ a.email }}</a></li> }
               @if (a.website) { <li class="flex gap-2"><app-icon name="Globe" [size]="16" class="mt-0.5 shrink-0 text-muted" />
-                <a [href]="websiteUrl(a.website)" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand-ink hover:underline break-all">{{ a.website }}</a></li> }
+                <a [href]="websiteUrl(a.website)" target="_blank" rel="noopener noreferrer" class="link break-all">{{ a.website }}</a></li> }
               @if (!a.address && !a.city && !a.phone && !a.email && !a.website) { <li class="text-muted">Non renseignées</li> }
             </ul>
           </section>
@@ -148,8 +149,8 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
                 <p class="text-xs font-semibold text-muted">Interlocuteur au quotidien</p>
                 @if (a.contactName || a.contactPhone || a.contactEmail) {
                   <p class="font-semibold text-ink">{{ a.contactName || '—' }}</p>
-                  @if (a.contactPhone) { <p><a [href]="'tel:' + a.contactPhone" class="font-semibold text-brand-ink hover:underline">{{ a.contactPhone }}</a></p> }
-                  @if (a.contactEmail) { <p><a [href]="'mailto:' + a.contactEmail" class="font-semibold text-brand-ink hover:underline break-all">{{ a.contactEmail }}</a></p> }
+                  @if (a.contactPhone) { <p><a [href]="'tel:' + a.contactPhone" class="link">{{ a.contactPhone }}</a></p> }
+                  @if (a.contactEmail) { <p><a [href]="'mailto:' + a.contactEmail" class="link break-all">{{ a.contactEmail }}</a></p> }
                 } @else { <p class="text-muted">Non renseigné</p> }
               </div>
               <div>
@@ -178,7 +179,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
             </section>
           }
 
-          <button type="button" class="btn-ghost w-full text-danger-ink" (click)="remove(a)"><app-icon name="Trash2" [size]="16" />Supprimer l’agence</button>
+          <button type="button" class="btn-ghost-danger w-full" (click)="remove(a)"><app-icon name="Trash2" [size]="16" />Supprimer l’agence</button>
         </div>
       </div>
     }`,
@@ -186,6 +187,7 @@ import { AgencyCover, AgencyLogo, DOC_CATEGORIES, TONES, contractState, fmt, mon
 export class AgencyDetail {
   private readonly api = inject(Api);
   private readonly toasts = inject(Toasts);
+  private readonly confirm = inject(Confirm);
   private readonly router = inject(Router);
   readonly id = input.required<string>();
 
@@ -308,7 +310,7 @@ export class AgencyDetail {
   }
 
   async removeDocument(a: AgencyDto, d: AgencyDocumentDto) {
-    if (!confirm(`Supprimer le document « ${d.name} » ?`)) return;
+    if (!(await this.confirm.ask({ title: 'Supprimer ce document ?', message: d.name, confirmLabel: 'Supprimer', danger: true }))) return;
     try {
       await this.api.deleteAgencyDocument(a.id, d.id);
       this.documents.update((list) => list.filter((x) => x.id !== d.id));
@@ -320,7 +322,7 @@ export class AgencyDetail {
   }
 
   async remove(a: AgencyDto) {
-    if (!confirm(`Supprimer l’agence ${a.name} ? Ses techniciens, biens publiés et documents seront supprimés, ses agents perdront l’accès.`)) return;
+    if (!(await this.confirm.ask({ title: `Supprimer l’agence ${a.name} ?`, message: 'Ses techniciens, biens publiés et documents seront supprimés ; ses agents perdront l’accès.', confirmLabel: 'Supprimer l’agence', danger: true }))) return;
     try {
       await this.api.deleteAgency(a.id);
       this.toasts.show('Agence supprimée');

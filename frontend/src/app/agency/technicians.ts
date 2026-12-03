@@ -35,8 +35,8 @@ import { FR, PageHeader } from './ui';
           <li class="flex flex-wrap items-center gap-3 px-4 py-3" [class.opacity-60]="!t.active">
             <span class="grid size-9 place-items-center rounded-full bg-sunken text-ink-soft"><app-icon name="HardHat" [size]="16" /></span>
             <span class="min-w-0 flex-1"><span class="block font-semibold text-ink">{{ t.name }}{{ t.company ? ' (' + t.company + ')' : '' }}</span>
-              <span class="block text-xs text-muted">{{ cat[t.trade] }}@if (t.phone) { · <span dir="ltr">{{ t.phone }}</span> }@if (auth.isAdmin()) { · <span class="font-semibold text-brand-ink">{{ t.agencyName }}</span> }</span></span>
-            <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="t.active ? 'bg-success-soft text-success-ink' : 'bg-sunken text-muted'">{{ t.active ? 'Actif' : 'Inactif' }}</span>
+              <span class="block text-xs text-muted">{{ cat[t.trade.toUpperCase()] }}@if (t.phone) { · <span dir="ltr">{{ t.phone }}</span> }@if (auth.isAdmin()) { · <span class="font-semibold text-brand-ink">{{ t.agencyName }}</span> }</span></span>
+            <span class="badge" [class]="t.active ? 'bg-success-soft text-success-ink' : 'bg-sunken text-muted'">{{ t.active ? 'Actif' : 'Inactif' }}</span>
             <button type="button" class="btn-ghost" (click)="toggle(t)">{{ t.active ? 'Désactiver' : 'Réactiver' }}</button>
           </li>
         } @empty { <li class="p-6 text-center text-sm text-muted">Aucun technicien pour le moment.</li> }

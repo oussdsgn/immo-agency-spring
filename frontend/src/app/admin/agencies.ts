@@ -60,7 +60,7 @@ type Filter = (typeof FILTERS)[number]['id'];
             [class.border-danger-ink/40]="!a.active" [attr.aria-label]="a.name">
             <div class="relative">
               <app-agency-cover [agency]="a" class="h-24" [class.grayscale]="!a.active" />
-              <span class="absolute end-3 top-3 rounded-full px-2 py-0.5 text-[11px] font-bold shadow-sm"
+              <span class="badge absolute end-3 top-3 shadow-sm"
                 [class]="a.active ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'">{{ a.active ? 'Active' : 'Suspendue' }}</span>
               <app-agency-logo [agency]="a" [size]="60" class="absolute -bottom-7 start-4" />
             </div>
@@ -68,8 +68,8 @@ type Filter = (typeof FILTERS)[number]['id'];
               <h2 class="font-bold text-ink group-hover:text-brand-ink">{{ a.name }}</h2>
               <p class="text-xs text-muted">{{ a.legalName || 'Raison sociale non renseignée' }}{{ a.city ? ' · ' + a.city : '' }}</p>
               <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span class="rounded-full px-2 py-0.5 font-bold" [class]="tones[c.tone]">{{ c.label }}</span>
-                @if (a.contractPlan) { <span class="rounded-full bg-sunken px-2 py-0.5 font-semibold text-ink-soft">{{ a.contractPlan }}</span> }
+                <span class="badge badge-md" [class]="tones[c.tone]">{{ c.label }}</span>
+                @if (a.contractPlan) { <span class="badge badge-md">{{ a.contractPlan }}</span> }
                 @if (a.monthlyFee !== null) { <span class="font-semibold text-ink-soft">{{ money(a.monthlyFee) }}/mois</span> }
               </div>
               @if (c.progress !== null) {
@@ -81,7 +81,7 @@ type Filter = (typeof FILTERS)[number]['id'];
               <dl class="mt-4 grid grid-cols-4 gap-1 text-center">
                 @for (k of kpis; track k.key) {
                   <div class="rounded-control bg-sunken px-1 py-1.5">
-                    <dt class="text-[10px] font-semibold tracking-wide text-muted uppercase">{{ k.label }}</dt>
+                    <dt class="text-2xs font-semibold tracking-wide text-muted uppercase">{{ k.label }}</dt>
                     <dd class="font-bold text-ink tabular-nums">{{ a[k.key] }}</dd>
                   </div>
                 }

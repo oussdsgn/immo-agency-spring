@@ -16,7 +16,7 @@ const NAV = [
   { to: '/agence/immeubles', label: 'Immeubles', icon: 'Building2', exact: false },
   { to: '/agence/techniciens', label: 'Techniciens', icon: 'HardHat', exact: false },
   { to: '/agence/annonces', label: 'Annonces', icon: 'Megaphone', exact: false },
-  { to: '/agence/demandes', label: 'Demandes d’achat / location', icon: 'Inbox', exact: false },
+  { to: '/agence/demandes', label: 'Demandes', icon: 'Inbox', exact: false },
 ];
 
 @Component({
@@ -79,14 +79,14 @@ const NAV = [
             [attr.aria-label]="'Alertes' + (alerts.unread() ? ' (' + alerts.unread() + ' non lues)' : '')" [attr.aria-expanded]="open()" (click)="open.set(!open())">
             <app-icon name="Bell" />
             @if (alerts.unread() > 0) {
-              <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-4.5 font-bold text-white ring-2 ring-canvas">{{ alerts.unread() > 9 ? '9+' : alerts.unread() }}</span>
+              <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand px-1 text-2xs leading-4.5 font-bold text-white ring-2 ring-canvas">{{ alerts.unread() > 9 ? '9+' : alerts.unread() }}</span>
             }
           </button>
           @if (open()) {
             <div class="absolute end-0 top-12 z-30 w-[min(22rem,calc(100vw-2rem))] rounded-card border border-line bg-surface shadow-raised">
               <div class="flex items-center justify-between border-b border-line px-4 py-3">
                 <p class="text-sm font-bold text-ink">Alertes de la session</p>
-                @if (alerts.unread() > 0) { <button type="button" class="text-xs font-semibold text-brand-ink hover:underline" (click)="alerts.markAllRead()">Tout marquer comme lu</button> }
+                @if (alerts.unread() > 0) { <button type="button" class="text-xs link" (click)="alerts.markAllRead()">Tout marquer comme lu</button> }
               </div>
               <ul class="max-h-96 divide-y divide-line overflow-y-auto">
                 @for (a of alerts.alerts(); track a.id) {

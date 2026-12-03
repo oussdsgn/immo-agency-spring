@@ -52,7 +52,7 @@ import { ReportCard } from './report-card';
 
       <div class="mt-6 flex items-baseline justify-between">
         <h2 class="section-title">{{ 'properties.reportsForProperty' | t }}</h2>
-        <a routerLink="/signaler" [queryParams]="{ bien: p.id }" class="text-sm font-semibold text-brand-ink hover:underline">{{ 'properties.reportProblemHere' | t }}</a>
+        <a routerLink="/signaler" [queryParams]="{ bien: p.id }" class="text-sm link">{{ 'properties.reportProblemHere' | t }}</a>
       </div>
       <div class="mt-3 flex flex-col gap-3">
         @for (r of reports.data() ?? []; track r.id) { <app-report-card [report]="r" /> }

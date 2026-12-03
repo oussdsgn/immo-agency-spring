@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { errorKey } from '../core/http';
+import { Confirm } from '../shared/confirm';
 import { I18n } from '../core/i18n/i18n.service';
 import { TPipe } from '../core/i18n/t.pipe';
 import {
@@ -162,19 +163,23 @@ const blank = (): Draft => ({ clientId: uuid(), unitId: '', category: '', title:
       </div>
 
       <p class="mt-6 flex items-center gap-1.5 text-xs text-muted"><app-icon name="Save" [size]="14" />{{ 'newReport.draftNotice' | t }}</p>
-      <div class="mt-4 flex justify-between gap-2">
+      <div class="action-bar">
+        @if (stepError()) { <p class="field-error mx-auto mt-0 mb-2 max-w-2xl text-end" role="alert">{{ stepError()! | t }}</p> }
+        <div class="action-bar-inner">
         @if (step() > 0) { <button type="button" class="btn-secondary" (click)="step.set(step() - 1)"><app-icon name="ArrowLeft" class="flip-rtl" />{{ 'common.previous' | t }}</button> } @else { <span></span> }
         @if (step() < 3) {
-          <button type="button" class="btn-primary" (click)="next()">{{ 'common.next' | t }}<app-icon name="ArrowRight" class="flip-rtl" /></button>
+          <button type="button" class="btn-primary flex-1 sm:flex-none" (click)="next()">{{ 'common.next' | t }}<app-icon name="ArrowRight" class="flip-rtl" /></button>
         } @else {
-          <button type="button" class="btn-primary" [disabled]="busy()" (click)="submit()">{{ (busy() ? 'newReport.submitting' : 'newReport.submit') | t }}</button>
+          <button type="button" class="btn-primary flex-1 sm:flex-none" [disabled]="busy()" (click)="submit()">{{ (busy() ? 'newReport.submitting' : 'newReport.submit') | t }}</button>
         }
       </div>
-      @if (stepError()) { <p class="field-error mt-2 text-end" role="alert">{{ stepError()! | t }}</p> }
+      </div>
+      <div class="action-bar-spacer"></div>
     }`,
 })
 export class NewReport implements OnInit {
   protected readonly i18n = inject(I18n);
+  private readonly confirm = inject(Confirm);
   protected readonly store = inject(ResidentStore);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
@@ -264,10 +269,11 @@ export class NewReport implements OnInit {
     }
   }
 
-  cancel() {
+  async cancel() {
     const d = this.draft();
     const dirty = d.title || d.description || d.photos.length || d.category;
-    if (dirty && !confirm(this.i18n.t('newReport.cancelConfirm'))) return;
+    if (dirty && !(await this.confirm.ask({ title: this.i18n.t('newReport.cancelConfirm'), confirmLabel: this.i18n.t('newReport.discard'),
+      cancelLabel: this.i18n.t('common.cancel'), danger: true }))) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* rien */ }
     this.draft.set(blank());
     void this.router.navigateByUrl('/');

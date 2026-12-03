@@ -25,7 +25,7 @@ const EMPTY = (): Form => ({
   imports: [FormsModule, RouterLink, Icon, Loading, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a [routerLink]="id() ? ['/admin/agences', id()] : '/admin/agences'" class="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
+    <a [routerLink]="id() ? ['/admin/agences', id()] : '/admin/agences'" class="back-link">
       <app-icon name="ArrowLeft" [size]="16" />{{ id() ? 'Retour à la fiche' : 'Toutes les agences' }}</a>
     <app-page-header [title]="id() ? 'Modifier la fiche' : 'Nouvelle agence'" subtitle="Identité, informations légales, interlocuteurs et contrat de l’agence cliente" />
 
@@ -44,7 +44,7 @@ const EMPTY = (): Form => ({
                 <div class="flex flex-col gap-1">
                   <label class="btn-secondary min-h-9 cursor-pointer py-1.5 text-sm"><app-icon name="Upload" [size]="14" />Choisir
                     <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-label="Importer le logo" (change)="pick('logo', $event)" /></label>
-                  @if (logo()) { <button type="button" class="btn-ghost min-h-9 py-1.5 text-sm text-danger-ink" (click)="clear('logo')">Retirer</button> }
+                  @if (logo()) { <button type="button" class="btn-ghost-danger btn-sm" (click)="clear('logo')">Retirer</button> }
                 </div>
               </div>
               <p class="hint mt-1">PNG transparent conseillé.</p>
@@ -57,7 +57,7 @@ const EMPTY = (): Form => ({
                 <div class="absolute end-2 bottom-2 flex gap-1">
                   <label class="btn-secondary min-h-9 cursor-pointer py-1.5 text-sm"><app-icon name="Camera" [size]="14" />Choisir
                     <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label="Importer la photo de couverture" (change)="pick('cover', $event)" /></label>
-                  @if (cover()) { <button type="button" class="btn-secondary min-h-9 py-1.5 text-sm text-danger-ink" (click)="clear('cover')">Retirer</button> }
+                  @if (cover()) { <button type="button" class="btn-secondary btn-sm text-danger-ink" (click)="clear('cover')">Retirer</button> }
                 </div>
               </div>
             </div>

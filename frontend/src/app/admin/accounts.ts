@@ -8,6 +8,7 @@ import { Loader } from '../core/load';
 import { AccountDto, AgencyDto, Role } from '../core/models';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
+import { Confirm } from '../shared/confirm';
 import { Toasts } from '../shared/toast';
 import { PageHeader, fr } from '../agency/ui';
 
@@ -47,10 +48,10 @@ type Filter = (typeof FILTERS)[number]['id'];
               }
             </span>
             @if (a.invited) {
-              <span class="rounded-full bg-attention-soft px-2.5 py-0.5 text-xs font-bold text-attention-ink"
+              <span class="badge badge-attention"
                 title="Compte importé : le résident l’active en s’inscrivant avec son e-mail et le code de son logement">Invitation en attente</span>
             }
-            <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="tone(a.role)">{{ role[a.role] }}</span>
+            <span class="badge" [class]="tone(a.role)">{{ role[a.role] }}</span>
             @if (a.id !== auth.user()?.id) {
               @if (a.role !== 'RESIDENT') {
                 @if (a.role === 'AGENT' || a.role === 'PENDING_STAFF') {
@@ -61,7 +62,7 @@ type Filter = (typeof FILTERS)[number]['id'];
                   </select>
                 }
                 @if (a.role === 'PENDING_STAFF') {
-                  <button type="button" class="btn-primary min-h-9 py-1.5 text-sm" [disabled]="!a.agencyId" (click)="setRole(a, 'AGENT')"
+                  <button type="button" class="btn-primary btn-sm" [disabled]="!a.agencyId" (click)="setRole(a, 'AGENT')"
                     [attr.title]="a.agencyId ? null : 'Choisissez d’abord son agence'">Valider comme agent</button>
                 }
                 <select class="input min-h-9 w-auto py-1.5 text-sm" [value]="a.role" (change)="setRole(a, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + a.fullName">
@@ -79,6 +80,7 @@ type Filter = (typeof FILTERS)[number]['id'];
 export class Accounts implements OnInit {
   private readonly api = inject(Api);
   private readonly toasts = inject(Toasts);
+  private readonly confirm = inject(Confirm);
   protected readonly auth = inject(AuthService);
   protected readonly list = new Loader(() => this.api.accounts());
   protected readonly agencies = new Loader<AgencyDto[]>(() => this.api.agencies());
@@ -138,7 +140,7 @@ export class Accounts implements OnInit {
 
   async remove(a: AccountDto) {
     const extra = a.reports ? ` Ses ${a.reports} signalement(s) seront aussi supprimés.` : '';
-    if (!confirm(`Supprimer définitivement le compte de ${a.fullName} (${a.email}) ?${extra}`)) return;
+    if (!(await this.confirm.ask({ title: `Supprimer le compte de ${a.fullName} ?`, message: `${a.email} — action définitive.${extra}`, confirmLabel: 'Supprimer le compte', danger: true }))) return;
     try {
       await this.api.deleteAccount(a.id);
       this.toasts.show('Compte supprimé');

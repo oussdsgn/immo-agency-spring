@@ -7,6 +7,7 @@ import { Loader } from '../core/load';
 import { AnnouncementDto, ResidenceSummaryDto } from '../core/models';
 import { Icon } from '../shared/icon';
 import { Loading } from '../shared/states';
+import { Confirm } from '../shared/confirm';
 import { Toasts } from '../shared/toast';
 import { PageHeader, fr } from './ui';
 
@@ -61,7 +62,7 @@ import { PageHeader, fr } from './ui';
                 <p class="mt-1 text-sm whitespace-pre-line text-ink-soft">{{ a.bodyFr }}</p>
                 <p class="mt-2 text-sm text-ink-soft" dir="rtl" lang="ar"><strong>{{ a.titleAr }}</strong> — {{ a.bodyAr }}</p>
               </div>
-              <button type="button" class="btn-ghost text-danger-ink" (click)="remove(a)" aria-label="Supprimer l’annonce"><app-icon name="Trash2" [size]="16" /></button>
+              <button type="button" class="btn-ghost-danger" (click)="remove(a)" aria-label="Supprimer l’annonce"><app-icon name="Trash2" [size]="16" /></button>
             </div>
           </article>
         } @empty { <p class="card p-6 text-center text-sm text-muted">Aucune annonce publiée.</p> }
@@ -71,6 +72,7 @@ import { PageHeader, fr } from './ui';
 export class Announcements implements OnInit {
   private readonly api = inject(Api);
   private readonly toasts = inject(Toasts);
+  private readonly confirm = inject(Confirm);
   protected readonly auth = inject(AuthService);
   protected readonly list = new Loader(() => this.api.agencyAnnouncements());
   protected readonly residences = signal<ResidenceSummaryDto[]>([]);
@@ -129,7 +131,7 @@ export class Announcements implements OnInit {
   }
 
   async remove(a: AnnouncementDto) {
-    if (!confirm('Supprimer cette annonce ?')) return;
+    if (!(await this.confirm.ask({ title: 'Supprimer cette annonce ?', message: `« ${a.titleFr} » ne sera plus visible par les résidents.`, confirmLabel: 'Supprimer', danger: true }))) return;
     await this.api.deleteAnnouncement(a.id);
     await this.list.load(true);
   }

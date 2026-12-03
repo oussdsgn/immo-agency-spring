@@ -15,7 +15,7 @@ const TONES: Record<ReportStatus, string> = {
 @Component({
   selector: 'app-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap" [class]="tone()">
+  template: `<span class="badge badge-md" [class]="tone()">
     <span class="size-1.5 rounded-full bg-current"></span>{{ i18n.enumLabel('status', status()) }}</span>`,
 })
 export class StatusBadge {
@@ -27,7 +27,7 @@ export class StatusBadge {
 @Component({
   selector: 'app-urgency',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap"
+  template: `<span class="badge badge-md"
     [class]="level() === 'URGENT' ? 'bg-danger-soft text-danger-ink' : level() === 'NORMAL' ? 'bg-sunken text-ink-soft' : 'bg-neutral-soft text-neutral-ink'">
     {{ i18n.t('urgency.' + level().toLowerCase()) }}</span>`,
 })

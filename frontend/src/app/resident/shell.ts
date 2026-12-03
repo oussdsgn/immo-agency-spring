@@ -60,7 +60,7 @@ const PRIMARY = [
                 [attr.aria-label]="('nav.notifications' | t) + (store.unread() ? ' (' + store.unread() + ')' : '')">
                 <app-icon name="Bell" />
                 @if (store.unread() > 0) {
-                  <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[0.625rem] leading-4.5 font-bold text-white ring-2 ring-canvas">{{ store.unread() > 9 ? '9+' : store.unread() }}</span>
+                  <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand px-1 text-2xs leading-4.5 font-bold text-white ring-2 ring-canvas">{{ store.unread() > 9 ? '9+' : store.unread() }}</span>
                 }
               </a>
             </div>
@@ -77,7 +77,7 @@ const PRIMARY = [
             @for (item of primary; track item.to) {
               <li>
                 <a [routerLink]="item.to" routerLinkActive="text-brand! [&_.pill]:bg-brand-soft" [routerLinkActiveOptions]="{ exact: item.exact }"
-                  class="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-semibold text-muted">
+                  class="flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-2xs font-semibold tracking-tight text-muted">
                   <span class="pill grid h-7 w-12 place-items-center rounded-full"><app-icon [name]="item.icon" [size]="20" /></span>
                   <span class="max-w-full truncate">{{ item.label | t }}</span>
                 </a>

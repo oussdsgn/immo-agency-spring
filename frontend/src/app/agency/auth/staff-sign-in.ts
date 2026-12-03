@@ -16,7 +16,7 @@ import { StaffLayout } from './staff-layout';
         <div><label class="label" for="email">E-mail</label><input id="email" name="email" class="input" type="email" autocomplete="email" required [(ngModel)]="email" /></div>
         <div>
           <div class="flex items-baseline justify-between"><label class="label" for="pw">Mot de passe</label>
-            <a routerLink="/mot-de-passe-oublie" class="text-xs font-semibold text-brand-ink hover:underline">Mot de passe oublié ?</a></div>
+            <a routerLink="/mot-de-passe-oublie" class="text-xs link">Mot de passe oublié ?</a></div>
           <app-password-reveal><input #pw id="pw" name="pw" class="input" type="password" autocomplete="current-password" required [(ngModel)]="password" /></app-password-reveal>
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }

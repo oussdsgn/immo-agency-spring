@@ -49,6 +49,10 @@
   --font-sans: 'Plus Jakarta Sans Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
+  /* Type scale addition: smallest readable size (11 px) for badges, counters and dense labels. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
   /* Radii */
   --radius-control: 0.75rem;
   --radius-card: 1.125rem;
@@ -157,18 +161,94 @@
 
 /* Composants réutilisables (boutons, champs, cartes) */
 @layer components {
+  /*
+   * Buttons — one base, four variants, one size modifier.
+   * Disabled: neutral (sunken + muted), never a faded brand colour that still reads as clickable.
+   * Busy: add aria-busy="true" while an action runs.
+   */
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-bold whitespace-nowrap transition-colors
+      disabled:cursor-not-allowed disabled:border-transparent disabled:bg-sunken disabled:text-muted disabled:shadow-none aria-busy:cursor-progress aria-busy:opacity-70;
+  }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-brand px-5 text-sm font-bold text-white shadow-brand transition-colors hover:bg-brand-strong disabled:opacity-60 disabled:shadow-none;
+    @apply bg-brand px-5 text-white shadow-brand hover:bg-brand-strong;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-4 text-sm font-bold text-ink transition-colors hover:bg-sunken disabled:opacity-60;
+    @apply border border-line-strong bg-surface text-ink hover:bg-sunken;
   }
   .btn-ghost {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-sunken disabled:opacity-60;
+    @apply px-3 font-semibold text-ink-soft hover:bg-sunken;
   }
   .btn-danger {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-danger-soft bg-surface px-4 text-sm font-bold text-danger-ink hover:bg-danger-soft disabled:opacity-60;
+    @apply border border-danger-ink/25 bg-surface text-danger-ink hover:bg-danger-soft;
   }
+  /* Ghost button for destructive actions in a list (supprimer, retirer). */
+  .btn-ghost-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-3 text-sm font-semibold text-danger-ink transition-colors hover:bg-danger-soft disabled:opacity-50;
+  }
+  /* Compact size for dense rows and cards (still ≥ 36 px tall). */
+  .btn-sm {
+    @apply min-h-9 px-3 py-1.5;
+  }
+
+  /* Badges — pill labels for statuses and categories. Tone modifiers below. */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full bg-neutral-soft px-2 py-0.5 text-2xs font-bold whitespace-nowrap text-neutral-ink;
+  }
+  /* Larger badge for the main status of a page or row (report status, urgency). */
+  .badge-md { @apply gap-1.5 px-2.5 py-1 text-xs; }
+  .badge-success { @apply bg-success-soft text-success-ink; }
+  .badge-danger { @apply bg-danger-soft text-danger-ink; }
+  .badge-progress { @apply bg-progress-soft text-progress-ink; }
+  .badge-info { @apply bg-info-soft text-info-ink; }
+  .badge-attention { @apply bg-attention-soft text-attention-ink; }
+  .badge-brand { @apply bg-brand-soft text-brand-ink; }
+  .badge-solid { @apply bg-ink text-white; }
+
+  /* Inline text link. */
+  .link {
+    @apply font-semibold text-brand-ink underline-offset-2 hover:underline;
+  }
+  /* "← Back" link above a detail page. */
+  .back-link {
+    @apply mb-4 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-muted hover:text-ink;
+  }
+  /* Small figure tile (label + value) inside cards. */
+  .tile {
+    @apply rounded-control bg-sunken px-3 py-2;
+  }
+  .tile-label {
+    @apply text-2xs font-semibold text-muted;
+  }
+  .tile-value {
+    @apply font-bold text-ink tabular-nums;
+  }
+  /* Horizontal chip row that scrolls on small screens, with faded edges hinting there is more. */
+  .chip-row {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent);
+  }
+  @media (min-width: 40rem) {
+    .chip-row { mask-image: none; }
+  }
+  /* Bottom action bar for multi-step flows on phones: pinned to the screen bottom, inline from lg up.
+     Pair with .action-bar-spacer so the last content is never hidden behind it. */
+  .action-bar {
+    @apply fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur-md
+      lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .action-bar-inner {
+    @apply mx-auto flex max-w-2xl items-center justify-between gap-2;
+  }
+  .action-bar-spacer {
+    @apply h-24 lg:hidden;
+  }
+
   .card {
     @apply rounded-card border border-line bg-surface shadow-card;
   }
