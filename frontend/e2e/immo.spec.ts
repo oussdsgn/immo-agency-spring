@@ -1,4 +1,5 @@
 import { Browser, Page, expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -223,7 +224,41 @@ test('un agent demande un accès, l’administrateur le valide ; l’agent n’a
   await expect(agent.getByText('Résidence El Bahia')).toHaveCount(0);
   await agent.goto('/admin/comptes');
   await expect(agent).toHaveURL(/\/agence$/);
+
+  // Suspension de l’agence avec un motif : l’agent est bloqué, puis réactivation.
+  await agency.goto('/admin/agences');
+  const ouest = agency.getByRole('article', { name: 'Immobilière de l’Ouest' });
+  await ouest.getByRole('button', { name: 'Suspendre Immobilière de l’Ouest' }).click();
+  await ouest.getByLabel(/Motif de la suspension/).fill('Contrat en cours de renouvellement');
+  await ouest.getByRole('button', { name: 'Confirmer la suspension' }).click();
+  await expect(ouest.getByText('Suspendue', { exact: true })).toBeVisible();
+  await expect(ouest.getByText(/Contrat en cours de renouvellement/)).toBeVisible();
+  await agent.goto('/agence/immeubles');
+  await expect(agent).toHaveURL(/\/agence\/suspendue$/);
+  await ouest.getByRole('button', { name: 'Réactiver Immobilière de l’Ouest' }).click();
+  await expect(ouest.getByText('Active', { exact: true })).toBeVisible();
+  await agent.getByRole('button', { name: 'Vérifier à nouveau' }).click();
+  await expect(agent).toHaveURL(/\/agence$/);
   await agent.context().close();
+  await agency.goto('/agence');
+});
+
+test('export Excel puis réimport : aperçu sans doublon, puis confirmation', async () => {
+  await agency.goto('/admin');
+  await agency.getByRole('link', { name: 'Import / export' }).click();
+  const [download] = await Promise.all([
+    agency.waitForEvent('download'),
+    agency.getByRole('button', { name: 'Télécharger le classeur' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
+  const file = await download.path();
+  await agency.getByLabel('Fichier Excel').setInputFiles({ name: 'export.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: readFileSync(file) });
+  await agency.getByRole('button', { name: 'Prévisualiser' }).click();
+  const result = agency.getByRole('region', { name: 'Résultat de l’import' });
+  await expect(result.getByText('Aperçu — rien n’a encore été enregistré')).toBeVisible();
+  await expect(result.getByText(/^0 créé/).first()).toBeVisible();
+  await result.getByRole('button', { name: 'Confirmer l’import' }).click();
+  await expect(result.getByText('Import enregistré')).toBeVisible();
   await agency.goto('/agence');
 });
 

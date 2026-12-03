@@ -100,6 +100,16 @@ export class Api {
   createAgency(body: M.AgencyRequest) { return this.post<M.AgencyDto>('/admin/agencies', body); }
   updateAgency(id: string, body: M.AgencyRequest) { return this.put<M.AgencyDto>(`/admin/agencies/${id}`, body); }
   deleteAgency(id: string) { return this.del(`/admin/agencies/${id}`); }
+  setAgencyStatus(id: string, active: boolean, reason?: string) {
+    return this.patch<M.AgencyDto>(`/admin/agencies/${id}/status`, { active, reason: reason ?? null });
+  }
+  /** Classeur Excel de toutes les données (sert aussi de modèle d’import). */
+  exportWorkbook() { return firstValueFrom(this.http.get(this.base + '/admin/export', { responseType: 'blob' })); }
+  importWorkbook(file: File, dryRun: boolean) {
+    const form = new FormData();
+    form.append('file', file);
+    return firstValueFrom(this.http.post<M.ImportReportDto>(this.base + '/admin/import', form, { params: { dryRun } }));
+  }
   /** Liste publique, pour l’inscription du personnel. */
   agencyOptions() { return this.get<M.AgencyOptionDto[]>('/auth/agencies'); }
   deleteAccount(id: string) { return this.del(`/admin/accounts/${id}`); }

@@ -44,7 +44,7 @@ public class AgencyServiceImpl implements AgencyService {
         Map<UUID, Long> agents = toMap(users.countAgentsPerAgency());
         Map<UUID, Long> open = toMap(reports.countPerAgency(OPEN));
         return agencies.findAllByOrderByNameAsc().stream().map(a -> new AgencyDto(a.getId(), a.getName(), a.getCity(), a.getPhone(), a.getEmail(),
-                a.getCreatedAt(), res.getOrDefault(a.getId(), 0L), uni.getOrDefault(a.getId(), 0L), people.getOrDefault(a.getId(), 0L),
+                a.getCreatedAt(), a.isActive(), a.getSuspendedAt(), a.getSuspensionReason(), res.getOrDefault(a.getId(), 0L), uni.getOrDefault(a.getId(), 0L), people.getOrDefault(a.getId(), 0L),
                 agents.getOrDefault(a.getId(), 0L), open.getOrDefault(a.getId(), 0L))).toList();
     }
 
@@ -61,6 +61,27 @@ public class AgencyServiceImpl implements AgencyService {
     public AgencyDto update(UUID id, AgencyRequest r) {
         Agency a = agencies.findById(id).orElseThrow(() -> ApiException.notFound("Agence"));
         apply(a, r);
+        return one(id);
+    }
+
+    @Override
+    public AgencyDto setStatus(UUID id, com.immoagency.dto.admin.AgencyStatusRequest r) {
+        Agency a = agencies.findById(id).orElseThrow(() -> ApiException.notFound("Agence"));
+        if (r.active()) {
+            a.setActive(true);
+            a.setSuspendedAt(null);
+            a.setSuspensionReason(null);
+        } else {
+            String reason = blank(r.reason());
+            if (reason == null) {
+                throw ApiException.badRequest("reason_required", "Indiquez le motif de la suspension");
+            }
+            if (a.isActive()) {
+                a.setSuspendedAt(Instant.now());
+            }
+            a.setActive(false);
+            a.setSuspensionReason(reason);
+        }
         return one(id);
     }
 

@@ -52,6 +52,17 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.FORBIDDEN, "forbidden", "Accès refusé");
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ProblemDetail tooLarge(Exception e) {
+        return problem(HttpStatus.PAYLOAD_TOO_LARGE, "file_too_large", "Fichier trop lourd (5 Mo maximum)");
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ProblemDetail badUpload(Exception e) {
+        return problem(HttpStatus.BAD_REQUEST, "invalid_file", "Envoyez un fichier Excel (.xlsx)");
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail integrity(DataIntegrityViolationException e) {
         return problem(HttpStatus.CONFLICT, "conflict", "Cette opération entre en conflit avec des données existantes");

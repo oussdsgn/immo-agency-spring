@@ -39,6 +39,8 @@ export interface UserDto {
   id: string; email: string; fullName: string; phone: string | null; role: Role; createdAt: string;
   /** Agence de l’agent (null pour l’administrateur et les résidents). */
   agencyId: string | null; agencyName: string | null;
+  /** false : l’agence de l’agent est suspendue (accès à l’espace agence bloqué). */
+  agencyActive: boolean;
 }
 export interface AuthResponse { token: string; user: UserDto }
 export interface LoginRequest { email: string; password: string }
@@ -130,6 +132,8 @@ export interface TechnicianRequest { name: string; trade: ReportCategory; phone?
 export interface AccountDto { id: string; fullName: string; email: string; phone: string | null; role: Role; createdAt: string; units: number; reports: number;
   /** Agence de l’agent, ou agence(s) des résidences du résident. */
   agencyId: string | null; agencyName: string | null;
+  /** Résident importé qui n’a pas encore activé son compte. */
+  invited: boolean;
 }
 export interface AdminStatsDto {
   accounts: Record<Role, number>; agencies: number; residences: number; buildings: number; units: number; occupiedUnits: number;
@@ -142,10 +146,17 @@ export interface LeadDto {
 }
 export interface AgencyDto {
   id: string; name: string; city: string; phone: string | null; email: string | null; createdAt: string;
+  active: boolean; suspendedAt: string | null; suspensionReason: string | null;
   residences: number; units: number; residents: number; agents: number; openReports: number;
 }
 export interface AgencyRequest { name: string; city?: string; phone?: string | null; email?: string | null }
 export interface AgencyOptionDto { id: string; name: string; city: string }
+export interface ImportReportDto {
+  /** false : aperçu ou erreurs — rien n’a été enregistré. */
+  applied: boolean;
+  sheets: { sheet: string; created: number; updated: number }[];
+  errors: { sheet: string; row: number; message: string }[];
+}
 
 /** Corps d’erreur ProblemDetail renvoyé par GlobalExceptionHandler. */
 export interface ApiProblem { status: number; code?: string; detail?: string; fields?: Record<string, string> }

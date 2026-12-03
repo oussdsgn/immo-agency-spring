@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, guestGuard, pendingGuard, residentGuard, staffGuard } from './core/guards';
+import { adminGuard, guestGuard, pendingGuard, residentGuard, staffGuard, suspendedGuard } from './core/guards';
 
 /**
  * Une seule application, deux espaces :
@@ -17,6 +17,7 @@ export const routes: Routes = [
 
   { path: 'agence/connexion', canActivate: [guestGuard], loadComponent: () => import('./agency/auth/staff-sign-in').then((m) => m.StaffSignIn) },
   { path: 'agence/inscription', canActivate: [guestGuard], loadComponent: () => import('./agency/auth/staff-sign-up').then((m) => m.StaffSignUp) },
+  { path: 'agence/suspendue', canActivate: [suspendedGuard], loadComponent: () => import('./agency/auth/suspended').then((m) => m.Suspended) },
   { path: 'agence/en-attente', canActivate: [pendingGuard], loadComponent: () => import('./agency/auth/pending').then((m) => m.Pending) },
   {
     path: 'agence',
@@ -43,6 +44,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./admin/overview').then((m) => m.AdminOverview) },
       { path: 'agences', loadComponent: () => import('./admin/agencies').then((m) => m.Agencies) },
+      { path: 'import-export', loadComponent: () => import('./admin/import-export').then((m) => m.ImportExport) },
       { path: 'comptes', loadComponent: () => import('./admin/accounts').then((m) => m.Accounts) },
       { path: 'immeubles', data: { manage: true }, loadComponent: () => import('./agency/residences').then((m) => m.Residences) },
       { path: 'immeubles/:id', data: { manage: true }, loadComponent: () => import('./agency/residence-detail').then((m) => m.ResidenceDetail) },

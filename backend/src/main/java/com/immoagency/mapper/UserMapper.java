@@ -12,10 +12,12 @@ public interface UserMapper {
 
     @Mapping(target = "agencyId", source = "agency.id")
     @Mapping(target = "agencyName", source = "agency.name")
+    @Mapping(target = "agencyActive", expression = "java(user.getAgency() == null || user.getAgency().isActive())")
     UserDto toDto(User user);
 
     /** agencyName : agence d’un compte agence, ou agence(s) des résidences d’un résident. */
     @Mapping(target = "agencyId", source = "user.agency.id")
+    @Mapping(target = "invited", expression = "java(user.getPasswordHash() == null)")
     AccountDto toAccountDto(User user, long units, long reports, String agencyName);
 
     @Mapping(target = "reportUpdates", source = "prefReportUpdates")

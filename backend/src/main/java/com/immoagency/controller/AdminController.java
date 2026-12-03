@@ -66,6 +66,11 @@ public class AdminController {
         return agencies.update(id, request);
     }
 
+    @PatchMapping("/agencies/{id}/status")
+    public AgencyDto setAgencyStatus(@PathVariable UUID id, @Valid @RequestBody com.immoagency.dto.admin.AgencyStatusRequest request) {
+        return agencies.setStatus(id, request);
+    }
+
     @DeleteMapping("/agencies/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAgency(@PathVariable UUID id) {

@@ -55,6 +55,20 @@ La plateforme accueille plusieurs agences immobilières (`agencies`, migration `
 
 Une agence qui gère encore des résidences ne peut pas être supprimée. Démo : **Agence Horizon** (Alger, Tipaza), **Immobilière de l’Ouest** (Oran), **Est Gestion** (Annaba, Constantine).
 
+### Import / export Excel (administration)
+
+Menu **Import / export** : l’export produit un classeur `.xlsx` (feuilles Agences, Résidences, Logements, Résidents) qui sert aussi de modèle d’import.
+L’import affiche d’abord un aperçu (rien n’est enregistré), puis l’administrateur confirme. Il est « tout ou rien » : la moindre erreur
+(feuille + numéro de ligne indiqués) annule tout. Les lignes existantes sont reconnues par leur nom (e-mail pour les résidents) et les cellules
+vides ne modifient rien ; réimporter un export ne crée donc aucun doublon. Les codes d’accès des nouveaux logements sont générés.
+Chaque résident importé reçoit un compte sans mot de passe rattaché à son logement : il l’active en s’inscrivant avec le même e-mail et le code de son logement.
+
+### Suspension d’une agence
+
+Sur la page **Agences**, l’administrateur peut suspendre une agence avec un motif obligatoire (visible par l’administration seulement), puis la réactiver.
+Pendant la suspension, ses agents n’ont plus accès à l’espace agence (écran « accès suspendu ») et l’agence n’apparaît plus à l’inscription du personnel ;
+ses résidents continuent d’utiliser l’application et l’administrateur garde la main sur ses immeubles.
+
 ## Comptes de test
 
 Un compte par rôle est déclaré dans `backend/src/main/resources/application.yml` (`app.test-accounts`). Au démarrage, l'API crée ces comptes, ou remet leur rôle et leur mot de passe s'ils existent déjà, et charge les données de démonstration.
@@ -135,10 +149,10 @@ cd frontend && npm ci && npx ng serve
 ## Tests
 
 ```bash
-# Backend : 41 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
+# Backend : 45 tests d’intégration sur un vrai PostgreSQL (Testcontainers)
 cd backend && mvn verify
 
-# Parcours de bout en bout (16 scénarios Playwright) sur l’application lancée
+# Parcours de bout en bout (17 scénarios Playwright) sur l’application lancée
 cd frontend && npx playwright test
 # contre la pile Docker :
 E2E_BASE_URL=http://localhost:8081 npx playwright test

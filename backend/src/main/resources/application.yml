@@ -19,9 +19,12 @@ spring:
     enabled: true
   jackson:
     default-property-inclusion: always
+  # Envois de fichiers : uniquement l’import Excel de l’administration (5 Mo maximum).
   servlet:
     multipart:
-      enabled: false
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 6MB
   mail:
     host: ${MAIL_HOST:}
     port: ${MAIL_PORT:587}

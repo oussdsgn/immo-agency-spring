@@ -17,7 +17,15 @@ export const staffGuard: CanActivateFn = async () => {
   const router = inject(Router);
   const user = await auth.restore();
   if (!user) return router.parseUrl('/agence/connexion');
+  if (user.role === 'AGENT' && user.agencyActive === false) return router.parseUrl('/agence/suspendue');
   return auth.isStaff() ? true : router.parseUrl(auth.home(user));
+};
+
+/** Agent dont l’agence est suspendue par l’administrateur. */
+export const suspendedGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const user = await auth.restore();
+  return user?.role === 'AGENT' && user.agencyActive === false ? true : inject(Router).parseUrl(auth.home(user));
 };
 
 /** Espace administration : ADMIN uniquement (l’API revérifie le rôle sur /api/admin). */

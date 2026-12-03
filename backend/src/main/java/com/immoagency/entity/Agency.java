@@ -75,4 +75,20 @@ public class Agency {
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(name = "suspended_at")
+    private java.time.Instant suspendedAt;
+
+    @Column(name = "suspension_reason", length = 500)
+    private String suspensionReason;
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+    public java.time.Instant getSuspendedAt() { return suspendedAt; }
+    public void setSuspendedAt(java.time.Instant suspendedAt) { this.suspendedAt = suspendedAt; }
+    public String getSuspensionReason() { return suspensionReason; }
+    public void setSuspensionReason(String suspensionReason) { this.suspensionReason = suspensionReason; }
 }

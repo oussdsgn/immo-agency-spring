@@ -20,6 +20,7 @@ import com.immoagency.service.MailService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -50,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(readOnly = true)
     public java.util.List<com.immoagency.dto.auth.AgencyOptionDto> agencyOptions() {
-        return agencies.findAllByOrderByNameAsc().stream()
+        return agencies.findAllByOrderByNameAsc().stream().filter(com.immoagency.entity.Agency::isActive)
                 .map(a -> new com.immoagency.dto.auth.AgencyOptionDto(a.getId(), a.getName(), a.getCity())).toList();
     }
 
@@ -103,7 +104,12 @@ public class AuthServiceImpl implements AuthService {
             unit = units.findByAccessCode(r.unitCode().trim().toUpperCase(Locale.ROOT))
                     .orElseThrow(() -> ApiException.badRequest("invalid_code", "Code logement invalide"));
         }
-        User user = newUser(r.fullName(), normalize(r.email()), r.password(), r.phone(), Role.RESIDENT);
+        String email = normalize(r.email());
+        User invited = activateInvitation(email, unit, r);
+        if (invited != null) {
+            return new AuthResponse(jwt.issue(invited.getId()), mapper.toDto(invited));
+        }
+        User user = newUser(r.fullName(), email, r.password(), r.phone(), Role.RESIDENT);
         if (unit != null) {
             Membership m = new Membership();
             m.setUser(user);
@@ -113,6 +119,28 @@ public class AuthServiceImpl implements AuthService {
             memberships.save(m);
         }
         return new AuthResponse(jwt.issue(user.getId()), mapper.toDto(user));
+    }
+
+    /**
+     * Résident importé par l’administrateur (compte sans mot de passe) : il active son compte en
+     * s’inscrivant avec le même e-mail et le code d’un de ses logements. Sans ce code, l’adresse
+     * est simplement « déjà utilisée », comme pour tout autre compte.
+     */
+    private User activateInvitation(String email, Unit unit, RegisterResidentRequest r) {
+        User user = users.findByEmailIgnoreCase(email).orElse(null);
+        if (user == null || user.getPasswordHash() != null || user.getRole() != Role.RESIDENT || unit == null) {
+            return null;
+        }
+        UUID unitId = unit.getId();
+        if (memberships.findForUser(user.getId()).stream().noneMatch(m -> m.getUnit().getId().equals(unitId))) {
+            return null;
+        }
+        user.setPasswordHash(passwords.encode(r.password()));
+        user.setFullName(r.fullName().trim());
+        if (r.phone() != null && !r.phone().isBlank()) {
+            user.setPhone(r.phone().trim());
+        }
+        return user;
     }
 
     @Override
@@ -135,7 +163,7 @@ public class AuthServiceImpl implements AuthService {
         if (user == null) {
             passwords.matches(r.password(), dummyHash);
         }
-        boolean ok = user != null && passwords.matches(r.password(), user.getPasswordHash());
+        boolean ok = user != null && user.getPasswordHash() != null && passwords.matches(r.password(), user.getPasswordHash());
         if (!ok) {
             attempts.recordFailure(email);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials", "E-mail ou mot de passe incorrect");

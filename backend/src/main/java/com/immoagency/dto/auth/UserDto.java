@@ -10,4 +10,4 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Compte exposé au client (jamais le mot de passe). */
-public record UserDto(UUID id, String email, String fullName, String phone, Role role, Instant createdAt, UUID agencyId, String agencyName) {}
+public record UserDto(UUID id, String email, String fullName, String phone, Role role, Instant createdAt, UUID agencyId, String agencyName, boolean agencyActive) {}

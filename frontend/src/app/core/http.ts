@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
@@ -8,12 +9,17 @@ import { ApiProblem } from './models';
 /** Ajoute le jeton aux appels de l’API (et seulement à ceux-là) ; une réponse 401 ferme la session. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const router = inject(Router);
   const token = auth.token();
   const toApi = req.url.startsWith(environment.apiUrl);
   const request = token && toApi ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   return next(request).pipe(
     catchError((e: unknown) => {
       if (e instanceof HttpErrorResponse && e.status === 401 && token && !req.url.endsWith('/auth/me')) auth.logout();
+      // Agence suspendue pendant la session : l’agent est conduit vers l’écran d’explication.
+      if (e instanceof HttpErrorResponse && e.status === 403 && (e.error as Partial<ApiProblem> | null)?.code === 'agency_suspended') {
+        void auth.refresh().then(() => router.navigateByUrl('/agence/suspendue'));
+      }
       return throwError(() => e);
     }),
   );

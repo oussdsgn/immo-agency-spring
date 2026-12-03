@@ -15,5 +15,8 @@ public interface AgencyService {
     AgencyDto update(UUID id, AgencyRequest request);
 
     /** Uniquement une agence sans résidence ; ses agents sont détachés, ses techniciens et biens supprimés. */
+    /** Active ou suspend une agence : ses agents perdent l’accès à l’espace agence pendant la suspension. */
+    AgencyDto setStatus(UUID id, com.immoagency.dto.admin.AgencyStatusRequest request);
+
     void delete(UUID id);
 }

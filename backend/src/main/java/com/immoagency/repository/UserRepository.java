@@ -11,6 +11,10 @@ import org.springframework.data.jpa.repository.Query;
 public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmailIgnoreCase(String email);
 
+    /** Utilisateur et son agence (statut compris), pour l’authentification de chaque requête. */
+    @org.springframework.data.jpa.repository.Query("select u from User u left join fetch u.agency where u.id = :id")
+    Optional<User> findWithAgencyById(@org.springframework.data.repository.query.Param("id") UUID id);
+
     boolean existsByEmailIgnoreCase(String email);
 
     long countByRole(Role role);

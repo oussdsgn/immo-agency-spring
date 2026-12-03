@@ -34,10 +34,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             jwt.verify(header.substring(7).trim())
-                    .flatMap(users::findById)
+                    .flatMap(users::findWithAgencyById)
                     .ifPresent(user -> {
                         AuthenticatedUser principal = new AuthenticatedUser(user.getId(), user.getEmail(), user.getFullName(), user.getRole(),
-                                user.getAgency() == null ? null : user.getAgency().getId());
+                                user.getAgency() == null ? null : user.getAgency().getId(),
+                                user.getAgency() != null && !user.getAgency().isActive());
                         var auth = new UsernamePasswordAuthenticationToken(
                                 principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
                         SecurityContextHolder.getContext().setAuthentication(auth);

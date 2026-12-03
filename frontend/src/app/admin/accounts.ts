@@ -46,6 +46,10 @@ type Filter = (typeof FILTERS)[number]['id'];
                 <span class="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ a.agencyName }}</span>
               }
             </span>
+            @if (a.invited) {
+              <span class="rounded-full bg-attention-soft px-2.5 py-0.5 text-xs font-bold text-attention-ink"
+                title="Compte importé : le résident l’active en s’inscrivant avec son e-mail et le code de son logement">Invitation en attente</span>
+            }
             <span class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="tone(a.role)">{{ role[a.role] }}</span>
             @if (a.id !== auth.user()?.id) {
               @if (a.role !== 'RESIDENT') {

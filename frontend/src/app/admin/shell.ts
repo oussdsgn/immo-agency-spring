@@ -9,6 +9,7 @@ const NAV = [
   { to: '/admin/agences', label: 'Agences', icon: 'Landmark', exact: false },
   { to: '/admin/comptes', label: 'Comptes', icon: 'Users', exact: false },
   { to: '/admin/immeubles', label: 'Immeubles', icon: 'Building2', exact: false },
+  { to: '/admin/import-export', label: 'Import / export', icon: 'FileSpreadsheet', exact: false },
 ];
 
 /** Espace administration : séparé de l’espace agence (/agence), réservé au rôle ADMIN. */

@@ -91,7 +91,7 @@ export class AuthService {
   home(user = this.user()): string {
     if (!user) return '/connexion';
     if (user.role === 'ADMIN') return '/admin';
-    if (user.role === 'AGENT') return '/agence';
+    if (user.role === 'AGENT') return user.agencyActive === false ? '/agence/suspendue' : '/agence';
     if (user.role === 'PENDING_STAFF') return '/agence/en-attente';
     return '/';
   }
