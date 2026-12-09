@@ -1,8 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768">
-  <g fill="none" stroke-width="86" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke="#E2622B" d="M596 200 L430 70 Q383 30 336 72 L120 278 Q84 314 84 380 L84 616 Q84 708 176 708 L196 708 Q236 708 268 678 L486 482 Q520 452 486 420 L226 196"/>
-    <path stroke="#2F63AA" d="M134 466 Q204 468 248 426 L420 262 Q470 214 548 218 Q674 230 674 372 L674 614 Q674 708 586 708 Q546 708 512 680 L270 470"/>
-    <path stroke="#E2622B" d="M226 196 L436 378"/>
-    <path stroke="#E2622B" d="M84 420 L84 520"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" role="img" aria-label="IMMO Agency">
+  <title>IMMO Agency</title>
+  <defs>
+    <linearGradient id="im-gO" gradientUnits="userSpaceOnUse" x1="80" y1="700" x2="560" y2="80">
+      <stop offset="0" stop-color="#DA5F33"/><stop offset="1" stop-color="#E36A3C"/>
+    </linearGradient>
+    <linearGradient id="im-gB" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="730" y2="0">
+      <stop offset="0" stop-color="#3164AA"/><stop offset=".72" stop-color="#3A70B4"/><stop offset="1" stop-color="#4E85C3"/>
+    </linearGradient>
+    <linearGradient id="im-gH" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="380" y2="0">
+      <stop offset="0" stop-color="#4A80C0"/><stop offset="1" stop-color="#3F76B8"/>
+    </linearGradient>
+    <filter id="im-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <path id="im-P"  d="M95 465 L150 465 Q205 465 245 428 L372 300"/>
+    <path id="im-O1" d="M380 595 L488 486 Q526 448 488 412 L235 180"/>
+    <path id="im-O2" d="M576 221 L420 64 Q385 30 350 62 L140 252 Q86 304 86 395 L86 600 Q86 712 200 712 Q270 712 320 662 L390 590"/>
+    <path id="im-Q"  d="M405 262 Q452 224 525 223 Q600 222 642 266 Q674 302 674 395 L674 610 Q674 712 575 712 Q525 712 480 678 L248 482"/>
+    <path id="im-H"  d="M132 465 L150 465 Q205 465 245 428 L262 412"/>
+    <mask id="im-mO1" maskUnits="userSpaceOnUse"><use href="#im-O1" fill="none" stroke="#fff" stroke-width="88"/></mask>
+    <mask id="im-mO2" maskUnits="userSpaceOnUse"><use href="#im-O2" fill="none" stroke="#fff" stroke-width="88"/></mask>
+    <mask id="im-mQ" maskUnits="userSpaceOnUse"><use href="#im-Q" fill="none" stroke="#fff" stroke-width="86"/></mask>
+    <mask id="im-mP" maskUnits="userSpaceOnUse"><use href="#im-P" fill="none" stroke="#fff" stroke-width="86"/></mask>
+  </defs>
+  <g fill="none" stroke-linejoin="round">
+    <use href="#im-P" stroke="url(#im-gH)" stroke-width="86"/>
+    <g mask="url(#im-mP)"><circle cx="372" cy="300" r="40" fill="#123" opacity=".22" filter="url(#im-blur)"/></g>
+    <use href="#im-O1" stroke="url(#im-gO)" stroke-width="88"/>
+    <g mask="url(#im-mO1)"><circle cx="262" cy="212" r="48" fill="#5a1a05" opacity=".3" filter="url(#im-blur)"/><circle cx="410" cy="572" r="42" fill="#5a1a05" opacity=".22" filter="url(#im-blur)"/></g>
+    <use href="#im-O2" stroke="url(#im-gO)" stroke-width="88"/>
+    <g mask="url(#im-mO2)"><circle cx="340" cy="640" r="46" fill="#5a1a05" opacity=".28" filter="url(#im-blur)"/></g>
+    <use href="#im-Q" stroke="url(#im-gB)" stroke-width="86"/>
+    <g mask="url(#im-mQ)"><circle cx="414" cy="258" r="46" fill="#0b1e40" opacity=".32" filter="url(#im-blur)"/><circle cx="268" cy="500" r="46" fill="#0b1e40" opacity=".32" filter="url(#im-blur)"/></g>
+    <use href="#im-H" stroke="url(#im-gH)" stroke-width="86"/>
   </g>
 </svg>
