@@ -1,35 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" role="img" aria-label="IMMO Agency">
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
   <title>IMMO Agency</title>
   <defs>
-    <linearGradient id="im-gO" gradientUnits="userSpaceOnUse" x1="80" y1="700" x2="560" y2="80">
-      <stop offset="0" stop-color="#DA5F33"/><stop offset="1" stop-color="#E36A3C"/>
-    </linearGradient>
-    <linearGradient id="im-gB" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="730" y2="0">
-      <stop offset="0" stop-color="#3164AA"/><stop offset=".72" stop-color="#3A70B4"/><stop offset="1" stop-color="#4E85C3"/>
-    </linearGradient>
-    <linearGradient id="im-gH" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="380" y2="0">
-      <stop offset="0" stop-color="#4A80C0"/><stop offset="1" stop-color="#3F76B8"/>
-    </linearGradient>
-    <filter id="im-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
-    <path id="im-P"  d="M95 465 L150 465 Q205 465 245 428 L372 300"/>
-    <path id="im-O1" d="M380 595 L488 486 Q526 448 488 412 L235 180"/>
-    <path id="im-O2" d="M576 221 L420 64 Q385 30 350 62 L140 252 Q86 304 86 395 L86 600 Q86 712 200 712 Q270 712 320 662 L390 590"/>
-    <path id="im-Q"  d="M405 262 Q452 224 525 223 Q600 222 642 266 Q674 302 674 395 L674 610 Q674 712 575 712 Q525 712 480 678 L248 482"/>
-    <path id="im-H"  d="M132 465 L150 465 Q205 465 245 428 L262 412"/>
-    <mask id="im-mO1" maskUnits="userSpaceOnUse"><use href="#im-O1" fill="none" stroke="#fff" stroke-width="88"/></mask>
-    <mask id="im-mO2" maskUnits="userSpaceOnUse"><use href="#im-O2" fill="none" stroke="#fff" stroke-width="88"/></mask>
-    <mask id="im-mQ" maskUnits="userSpaceOnUse"><use href="#im-Q" fill="none" stroke="#fff" stroke-width="86"/></mask>
-    <mask id="im-mP" maskUnits="userSpaceOnUse"><use href="#im-P" fill="none" stroke="#fff" stroke-width="86"/></mask>
+    <linearGradient id="imO" gradientUnits="userSpaceOnUse" x1="80" y1="700" x2="560" y2="80"><stop offset="0" stop-color="#DA5F33"/><stop offset="1" stop-color="#E36A3C"/></linearGradient>
+    <linearGradient id="imB" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="730" y2="0"><stop offset="0" stop-color="#3164AA"/><stop offset=".72" stop-color="#3A70B4"/><stop offset="1" stop-color="#4E85C3"/></linearGradient>
+    <linearGradient id="imH" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="380" y2="0"><stop offset="0" stop-color="#4A80C0"/><stop offset="1" stop-color="#3F76B8"/></linearGradient>
+    <linearGradient id="imS1" gradientUnits="userSpaceOnUse" x1="368" y1="304" x2="300" y2="372"><stop offset="0" stop-color="#0B1E40" stop-opacity="0.35"/><stop offset="1" stop-color="#0B1E40" stop-opacity="0"/></linearGradient>
+    <linearGradient id="imS2" gradientUnits="userSpaceOnUse" x1="262" y1="204" x2="345" y2="278"><stop offset="0" stop-color="#5A1A05" stop-opacity="0.34"/><stop offset="1" stop-color="#5A1A05" stop-opacity="0"/></linearGradient>
+    <linearGradient id="imS3" gradientUnits="userSpaceOnUse" x1="398" y1="577" x2="470" y2="504"><stop offset="0" stop-color="#5A1A05" stop-opacity="0.35"/><stop offset="1" stop-color="#5A1A05" stop-opacity="0"/></linearGradient>
+    <linearGradient id="imS4" gradientUnits="userSpaceOnUse" x1="372" y1="608" x2="318" y2="664"><stop offset="0" stop-color="#5A1A05" stop-opacity="0.4"/><stop offset="1" stop-color="#5A1A05" stop-opacity="0"/></linearGradient>
+    <linearGradient id="imS5" gradientUnits="userSpaceOnUse" x1="410" y1="258" x2="500" y2="222"><stop offset="0" stop-color="#0B1E40" stop-opacity="0.45"/><stop offset="1" stop-color="#0B1E40" stop-opacity="0"/></linearGradient>
+    <linearGradient id="imS6" gradientUnits="userSpaceOnUse" x1="256" y1="489" x2="340" y2="559"><stop offset="0" stop-color="#0B1E40" stop-opacity="0.45"/><stop offset="1" stop-color="#0B1E40" stop-opacity="0"/></linearGradient>
   </defs>
   <g fill="none" stroke-linejoin="round">
-    <use href="#im-P" stroke="url(#im-gH)" stroke-width="86"/>
-    <g mask="url(#im-mP)"><circle cx="372" cy="300" r="40" fill="#123" opacity=".22" filter="url(#im-blur)"/></g>
-    <use href="#im-O1" stroke="url(#im-gO)" stroke-width="88"/>
-    <g mask="url(#im-mO1)"><circle cx="262" cy="212" r="48" fill="#5a1a05" opacity=".3" filter="url(#im-blur)"/><circle cx="410" cy="572" r="42" fill="#5a1a05" opacity=".22" filter="url(#im-blur)"/></g>
-    <use href="#im-O2" stroke="url(#im-gO)" stroke-width="88"/>
-    <g mask="url(#im-mO2)"><circle cx="340" cy="640" r="46" fill="#5a1a05" opacity=".28" filter="url(#im-blur)"/></g>
-    <use href="#im-Q" stroke="url(#im-gB)" stroke-width="86"/>
-    <g mask="url(#im-mQ)"><circle cx="414" cy="258" r="46" fill="#0b1e40" opacity=".32" filter="url(#im-blur)"/><circle cx="268" cy="500" r="46" fill="#0b1e40" opacity=".32" filter="url(#im-blur)"/></g>
-    <use href="#im-H" stroke="url(#im-gH)" stroke-width="86"/>
+    <path d="M95 465 L150 465 Q205 465 245 428 L372 300" stroke="url(#imH)" stroke-width="86"/>
+    <path d="M290 382 L372 300" stroke="url(#imS1)" stroke-width="86"/>
+    <path d="M380 595 L488 486 Q526 448 488 412 L235 180" stroke="url(#imO)" stroke-width="88"/>
+    <path d="M235 180 L345 278" stroke="url(#imS2)" stroke-width="88"/>
+    <path d="M380 595 L470 504" stroke="url(#imS3)" stroke-width="88"/>
+    <path d="M576 221 L420 64 Q385 30 350 62 L140 252 Q86 304 86 395 L86 600 Q86 712 200 712 Q270 712 320 662 L390 590" stroke="url(#imO)" stroke-width="88"/>
+    <path d="M318 664 L390 590" stroke="url(#imS4)" stroke-width="88"/>
+    <path d="M405 262 Q452 224 525 223 Q600 222 642 266 Q674 302 674 395 L674 610 Q674 712 575 712 Q525 712 480 678 L248 482" stroke="url(#imB)" stroke-width="86"/>
+    <path d="M405 262 Q452 224 525 223" stroke="url(#imS5)" stroke-width="86"/>
+    <path d="M340 559 L248 482" stroke="url(#imS6)" stroke-width="86"/>
+    <path d="M132 465 L150 465 Q205 465 245 428 L262 412" stroke="url(#imH)" stroke-width="86"/>
   </g>
 </svg>
