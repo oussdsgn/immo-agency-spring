@@ -20,7 +20,7 @@ const NAV = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
-      <aside class="sticky top-0 z-20 flex shrink-0 flex-col border-b border-line bg-surface lg:h-dvh lg:w-64 lg:border-e lg:border-b-0">
+      <aside class="glass-sidebar">
         <div class="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
           <a routerLink="/admin" class="block"><app-logo /></a>
           <p class="mt-2 hidden items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-bold tracking-wide text-canvas uppercase lg:inline-flex">

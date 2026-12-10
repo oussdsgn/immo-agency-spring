@@ -230,7 +230,8 @@ Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `fronte
 | `hero`, `btn-light`, `btn-glass` | Bandeau d’accueil (salutation selon l’heure, résumé du jour, actions rapides) |
 | `card-hover` | Carte cliquable qui se soulève au survol |
 | `stagger` | Les enfants apparaissent l’un après l’autre |
-| `nav-item` (+ `active`) | Entrée de menu latéral avec barre d’accent |
+| `nav-item` (+ `active`) | Entrée de menu latéral ; l’entrée active est une pastille de verre blanche |
+| `glass`, `glass-bar`, `glass-sidebar` | Verre dépoli (« liquid glass ») : cartes, barres flottantes, menu latéral flottant. Les tableaux restent sur fond blanc plein ; repli en fond plein sans `backdrop-filter`, avec « transparence réduite » ou sur téléphone lent (`html.no-glass`) |
 
 Composants Angular partagés : `app-avatar` (initiales colorées de façon stable), `app-skyline` (illustration décorative), `app-empty` (état vide illustré), `app-kpi` (indicateur cliquable).
 

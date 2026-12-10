@@ -38,7 +38,7 @@ export class Confirm {
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dlg class="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-sheet border border-line bg-surface p-0 text-ink shadow-raised backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+    <dialog #dlg class="m-auto w-[min(26rem,calc(100vw-2rem))] glass-bar rounded-sheet p-0 text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
       aria-labelledby="confirm-title" (cancel)="$event.preventDefault(); confirm.close(false)" (click)="backdrop($event)">
       @if (confirm.pending(); as p) {
         <div class="p-5 sm:p-6">

@@ -25,7 +25,7 @@ const PRIMARY = [
     <div class="min-h-dvh lg:flex">
       <a href="#main" class="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4">{{ 'nav.skipToContent' | t }}</a>
 
-      <aside class="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-e border-line bg-surface/70 px-4 py-6 lg:flex">
+      <aside class="glass-bar sticky top-3.5 m-3.5 hidden h-[calc(100dvh-1.75rem)] w-68 shrink-0 flex-col rounded-[1.75rem] px-4 py-6 lg:flex">
         <a routerLink="/" class="px-2"><app-logo /></a>
         <p class="mt-2 px-2 text-xs text-muted">{{ 'common.tagline' | t }}</p>
         <nav [attr.aria-label]="'nav.main' | t" class="mt-8 flex flex-col gap-1">
@@ -49,7 +49,7 @@ const PRIMARY = [
       </aside>
 
       <div class="min-w-0 flex-1">
-        <header class="sticky top-0 z-30 border-b border-line/70 bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+        <div class="sticky top-0 z-30 px-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] lg:hidden"><header class="glass-bar rounded-[1.375rem]">
           <div class="mx-auto flex h-15 max-w-2xl items-center justify-between gap-2 px-4">
             <a routerLink="/" [attr.aria-label]="'nav.home' | t"><app-logo /></a>
             <div class="flex items-center gap-2">
@@ -64,20 +64,20 @@ const PRIMARY = [
               </a>
             </div>
           </div>
-        </header>
+        </header></div>
         <main id="main" tabindex="-1" class="mx-auto w-full max-w-2xl px-4 pt-5 outline-none sm:px-6 lg:max-w-4xl lg:px-10 lg:pt-10 lg:pb-12" [class]="focus() ? 'pb-10' : 'pb-28'">
           <router-outlet />
         </main>
       </div>
 
       @if (!focus()) {
-        <nav [attr.aria-label]="'nav.main' | t" class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden">
+        <nav [attr.aria-label]="'nav.main' | t" class="glass-bar fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 rounded-[1.75rem] lg:hidden">
           <ul class="mx-auto grid max-w-2xl grid-cols-5">
             @for (item of primary; track item.to) {
               <li>
-                <a [routerLink]="item.to" routerLinkActive="text-brand! [&_.pill]:bg-brand-soft" [routerLinkActiveOptions]="{ exact: item.exact }"
+                <a [routerLink]="item.to" routerLinkActive="text-brand! [&_.pill]:bg-white [&_.pill]:shadow-[inset_0_1px_0_#fff,0_4px_12px_-4px_rgb(226_98_43/0.45),0_0_0_1px_rgb(226_98_43/0.18)]" [routerLinkActiveOptions]="{ exact: item.exact }"
                   class="flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-2xs font-semibold tracking-tight text-muted">
-                  <span class="pill grid h-7 w-12 place-items-center rounded-full transition-colors duration-200"><app-icon [name]="item.icon" [size]="20" /></span>
+                  <span class="pill grid h-7 w-12 place-items-center rounded-full transition-[background-color,box-shadow] duration-200"><app-icon [name]="item.icon" [size]="20" /></span>
                   <span class="max-w-full truncate">{{ item.label | t }}</span>
                 </a>
               </li>

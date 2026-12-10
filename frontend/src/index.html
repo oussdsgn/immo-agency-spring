@@ -13,6 +13,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+      <script>
+      // Frosted glass costs GPU time: fall back to solid surfaces on low-memory or low-core phones.
+      (function () { var n = navigator, m = n.deviceMemory, c = n.hardwareConcurrency;
+        if ((m && m <= 2) || (c && c <= 2) || (m && m <= 4 && c && c <= 4 && /Android/i.test(n.userAgent))) document.documentElement.classList.add('no-glass'); })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

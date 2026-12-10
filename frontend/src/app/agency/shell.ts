@@ -26,7 +26,7 @@ const NAV = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
-      <aside class="sticky top-0 z-20 flex shrink-0 flex-col border-b border-line bg-surface lg:h-dvh lg:w-64 lg:border-e lg:border-b-0">
+      <aside class="glass-sidebar">
         <div class="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
           <a routerLink="/agence" class="block"><app-logo /></a>
           <p class="hidden text-xs font-semibold tracking-wide text-muted uppercase lg:mt-2 lg:block">{{ auth.user()?.agencyName ?? 'Espace agence' }}</p>
@@ -61,8 +61,8 @@ const NAV = [
         </div>
       </aside>
       <div class="min-w-0 flex-1">
-        <div class="sticky top-0 z-10 hidden items-center justify-end border-b border-line/70 bg-canvas/90 px-8 py-3 backdrop-blur lg:flex">
-          <ng-container *ngTemplateOutlet="actions" />
+        <div class="pointer-events-none sticky top-0 z-10 hidden justify-end px-8 pt-3.5 lg:flex">
+          <div class="glass-bar pointer-events-auto flex items-center rounded-full px-2 py-1.5"><ng-container *ngTemplateOutlet="actions" /></div>
         </div>
         <main class="mx-auto w-full max-w-7xl animate-fade-up px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
       </div>
@@ -88,7 +88,7 @@ const NAV = [
             }
           </button>
           @if (open()) {
-            <div class="absolute end-0 top-12 z-30 w-[min(22rem,calc(100vw-2rem))] rounded-card border border-line bg-surface shadow-raised">
+            <div class="absolute end-0 top-12 z-30 w-[min(22rem,calc(100vw-2rem))] glass-bar rounded-card">
               <div class="flex items-center justify-between border-b border-line px-4 py-3">
                 <p class="text-sm font-bold text-ink">Alertes de la session</p>
                 @if (alerts.unread() > 0) { <button type="button" class="text-xs link" (click)="alerts.markAllRead()">Tout marquer comme lu</button> }
@@ -116,7 +116,7 @@ const NAV = [
     <div class="pointer-events-none fixed end-4 bottom-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       @for (a of alerts.toasts(); track a.id) {
         <a [routerLink]="['/agence/signalements', a.reportId]" (click)="alerts.dismissToast(a.id); alerts.markRead(a.id)"
-          class="pointer-events-auto animate-fade-up rounded-card border bg-surface p-4 shadow-raised" [class]="a.urgent ? 'border-danger-ink/40' : 'border-line'">
+          class="glass-bar pointer-events-auto animate-fade-up rounded-card p-4" [class]="a.urgent ? 'border-danger-ink/40' : 'border-line'">
           <p class="flex items-center gap-2 text-xs font-bold" [class]="a.urgent ? 'text-danger-ink' : 'text-brand-ink'">
             <app-icon [name]="icon(a.kind)" [size]="16" />{{ label(a.kind) }}{{ a.urgent ? ' · URGENT' : '' }}{{ a.rating ? ' · ' + a.rating + '/5' : '' }}</p>
           <p class="mt-1 text-sm font-semibold text-ink">{{ a.reference }} — {{ a.title }}</p>
