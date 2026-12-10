@@ -4,6 +4,7 @@ import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
 import { Avatar } from '../shared/avatar';
+import { FullscreenToggle } from '../shared/fullscreen-toggle';
 
 const NAV = [
   { to: '/admin', label: 'Vue d’ensemble', icon: 'LayoutDashboard', exact: true },
@@ -16,7 +17,7 @@ const NAV = [
 /** Espace administration : séparé de l’espace agence (/agence), réservé au rôle ADMIN. */
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, Avatar, FullscreenToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
@@ -25,7 +26,10 @@ const NAV = [
           <a routerLink="/admin" class="block"><app-logo /></a>
           <p class="mt-2 hidden items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-bold tracking-wide text-canvas uppercase lg:inline-flex">
             <app-icon name="ShieldCheck" [size]="14" />Administration</p>
-          <button type="button" class="btn-ghost lg:hidden" (click)="auth.logout()"><app-icon name="LogOut" [size]="16" />Quitter</button>
+          <div class="flex items-center gap-1 lg:hidden">
+            <app-fullscreen-toggle />
+            <button type="button" class="btn-ghost" (click)="auth.logout()"><app-icon name="LogOut" [size]="16" />Quitter</button>
+          </div>
         </div>
         <nav aria-label="Navigation administration" class="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:mt-2 lg:flex-col lg:overflow-visible lg:pb-0">
           @for (n of nav; track n.to) {
@@ -48,7 +52,12 @@ const NAV = [
           </div>
         </div>
       </aside>
-      <main class="mx-auto w-full max-w-6xl min-w-0 flex-1 animate-fade-up px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
+      <div class="min-w-0 flex-1">
+        <div class="pointer-events-none sticky top-0 z-10 hidden justify-end px-8 pt-3.5 lg:flex">
+          <div class="glass-bar pointer-events-auto flex items-center rounded-full p-1.5"><app-fullscreen-toggle /></div>
+        </div>
+        <main class="mx-auto w-full max-w-6xl min-w-0 animate-fade-up px-4 py-6 sm:px-6 lg:px-8"><router-outlet /></main>
+      </div>
     </div>`,
 })
 export class AdminShell {

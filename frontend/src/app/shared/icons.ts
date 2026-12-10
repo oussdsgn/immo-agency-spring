@@ -87,6 +87,8 @@ import {
   X,
   Zap,
   Coffee,
+  Maximize,
+  Minimize,
 } from 'lucide';
 
 export const ICONS: Record<string, unknown> = {
@@ -177,4 +179,6 @@ export const ICONS: Record<string, unknown> = {
   X,
   Zap,
   Coffee,
+  Maximize,
+  Minimize,
 };

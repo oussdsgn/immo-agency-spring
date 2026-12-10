@@ -6,6 +6,7 @@ import { I18n } from '../core/i18n/i18n.service';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
 import { Avatar } from '../shared/avatar';
+import { FullscreenToggle } from '../shared/fullscreen-toggle';
 import { ALERT_LABEL, AgencyAlerts } from './alerts';
 import { fr } from './ui';
 
@@ -22,7 +23,7 @@ const NAV = [
 
 @Component({
   selector: 'app-agency-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, Logo, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, Icon, Logo, Avatar, FullscreenToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-dvh lg:flex">
@@ -110,6 +111,7 @@ const NAV = [
             </div>
           }
         </div>
+        <app-fullscreen-toggle />
       </div>
     </ng-template>
 
