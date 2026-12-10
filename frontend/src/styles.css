@@ -115,18 +115,26 @@
     background: var(--color-canvas);
   }
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
-    /* Warm, very soft glows so large screens never feel like a blank spreadsheet. */
-    /* Liquid glass: brand-coloured light behind the frosted surfaces, so the glass has something to show. */
-    background-image:
+    @apply text-ink font-sans antialiased;
+    /* The brand-coloured light behind the glass lives on a fixed layer (body::before), not on a
+       fixed background: background-attachment: fixed repaints the whole page on every scroll frame. */
+    background: transparent;
+    font-feature-settings: 'ss01';
+    min-height: 100dvh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
       radial-gradient(38rem 30rem at 6% 10%, rgb(226 98 43 / 0.34), transparent 62%),
       radial-gradient(34rem 28rem at 94% 16%, rgb(47 99 170 / 0.30), transparent 64%),
       radial-gradient(30rem 26rem at 72% 90%, rgb(226 98 43 / 0.22), transparent 62%),
       radial-gradient(36rem 30rem at 16% 94%, rgb(47 99 170 / 0.24), transparent 64%),
       radial-gradient(24rem 20rem at 50% 50%, rgb(255 214 170 / 0.35), transparent 70%);
-    background-attachment: fixed;
-    font-feature-settings: 'ss01';
-    min-height: 100dvh;
+    transform: translateZ(0);
   }
   /* Arabic: dedicated font, slightly taller lines, no letter-spacing tricks. */
   html[lang='ar'] body {
@@ -398,4 +406,36 @@ html.no-glass .card {
   background: var(--color-surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/*
+ * Phones and tablets: keep the glass smooth.
+ *  - only the floating bars, sidebar and dialogs blur what is behind them; cards are frosted-looking
+ *    (near-opaque gradient + light edge) but do not blur, so scrolling a long list stays at 60 fps;
+ *  - no endless decorative animation behind or under glass (it forces the blur to redraw every frame);
+ *  - lighter blur on the bars.
+ */
+@media (pointer: coarse), (max-width: 63.98rem) {
+  .card {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.84));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-bar {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+  .glass-bar,
+  .glass-sidebar {
+    transform: translateZ(0);
+  }
+  .animate-float {
+    animation: none;
+  }
+  .stagger > * {
+    animation-duration: 180ms;
+  }
+  .stagger > *:nth-child(n + 4) {
+    animation-delay: 60ms;
+  }
 }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { I18n } from './core/i18n/i18n.service';
+import { BackButton } from './core/back-button';
 import { ConfirmHost } from './shared/confirm';
 import { ToastHost } from './shared/toast';
 
@@ -13,4 +14,8 @@ import { ToastHost } from './shared/toast';
 export class App {
   // Instancié dès le démarrage pour appliquer la langue et le sens d’écriture.
   protected readonly i18n = inject(I18n);
+
+  constructor() {
+    inject(BackButton).start();
+  }
 }
