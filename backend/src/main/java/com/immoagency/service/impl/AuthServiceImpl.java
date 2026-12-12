@@ -155,7 +155,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest r) {
         String email = normalize(r.email());
         attempts.checkAllowed(email);
@@ -169,6 +169,10 @@ public class AuthServiceImpl implements AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials", "E-mail ou mot de passe incorrect");
         }
         attempts.recordSuccess(email);
+        if (costOf(user.getPasswordHash()) > com.immoagency.security.PasswordConfig.BCRYPT_COST) {
+            // Hachage d’avant la baisse du coût : recalculé une fois, les connexions suivantes sont plus rapides.
+            user.setPasswordHash(passwords.encode(r.password()));
+        }
         return new AuthResponse(jwt.issue(user.getId()), mapper.toDto(user));
     }
 
@@ -215,5 +219,15 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> ApiException.badRequest("invalid_token", "Lien expiré ou déjà utilisé"));
         t.setUsedAt(Instant.now());
         t.getUser().setPasswordHash(passwords.encode(r.password()));
+    }
+
+    /** Coût BCrypt lu dans le hachage ($2a$12$…), ou 0 s’il est illisible. */
+    private static int costOf(String hash) {
+        if (hash == null || hash.length() < 7 || hash.charAt(0) != '$') return 0;
+        try {
+            return Integer.parseInt(hash.substring(4, 6));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 }

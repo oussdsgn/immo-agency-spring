@@ -14,7 +14,20 @@ class SecurityTest extends IntegrationTest {
     void passwordsAreHashed() throws Exception {
         resident("karima@example.com", null);
         String stored = jdbc.queryForObject("select password_hash from users where email = 'karima@example.com'", String.class);
-        assertThat(stored).startsWith("$2a$12$").doesNotContain("Test-password-123");
+        assertThat(stored).startsWith("$2a$10$").doesNotContain("Test-password-123");
+    }
+
+    @Test
+    @DisplayName("un ancien hachage de coût 12 reste valide et passe au coût 10 à la connexion")
+    void legacyHashIsUpgradedOnLogin() throws Exception {
+        resident("legacy@example.com", null);
+        String legacy = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(12).encode("Test-password-123");
+        jdbc.update("update users set password_hash = ? where email = 'legacy@example.com'", legacy);
+        String right = "{\"email\":\"legacy@example.com\",\"password\":\"Test-password-123\"}";
+        assertThat(status(post("/api/auth/login"), null, right)).isEqualTo(200);
+        String stored = jdbc.queryForObject("select password_hash from users where email = 'legacy@example.com'", String.class);
+        assertThat(stored).startsWith("$2a$10$");
+        assertThat(status(post("/api/auth/login"), null, right)).isEqualTo(200);
     }
 
     @Test
