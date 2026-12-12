@@ -477,7 +477,7 @@ const fr = {
     unitCode: 'Code logement',
     unitCodeHint: 'Code de 8 caractères remis par votre agence. Vous pourrez aussi l’ajouter plus tard.',
     occupancy: 'Vous êtes',
-    serverWaking: 'Le serveur se réveille, cela peut prendre jusqu’à une minute…',
+    serverWaking: 'Le serveur se réveille, cela peut prendre une à deux minutes…',
     forgot: 'Mot de passe oublié ?',
     sendReset: 'Envoyer le lien',
     resetSent: 'Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.',

@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 
 /**
@@ -8,8 +8,11 @@ import { environment } from '../../environments/environment';
  */
 @Injectable({ providedIn: 'root' })
 export class ServerWake {
-  /** Vrai pendant qu’une requête attend que le serveur se réveille. */
-  readonly waking = signal(false);
+  private readonly pending = signal(0);
+  /** Vrai pendant qu’au moins une requête attend que le serveur se réveille. */
+  readonly waking = computed(() => this.pending() > 0);
+  begin() { this.pending.update((n) => n + 1); }
+  end() { this.pending.update((n) => Math.max(0, n - 1)); }
   private lastPing = 0;
 
   start() {

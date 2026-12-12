@@ -22,7 +22,7 @@ import { StaffLayout } from './staff-layout';
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">{{ busy() ? 'Connexion…' : 'Se connecter' }}</button>
-        @if (busy() && wake.waking()) { <p class="text-center text-sm text-muted" role="status">Le serveur se réveille, cela peut prendre jusqu’à une minute…</p> }
+        @if (busy() && wake.waking()) { <p class="text-center text-sm text-muted" role="status">Le serveur se réveille, cela peut prendre une à deux minutes…</p> }
       </form>
       @if (admin) {
         <p class="mt-6 text-center text-sm text-muted">Membre de l’équipe ? <a routerLink="/agence/connexion" class="font-bold text-brand-ink hover:underline">Espace agence</a></p>
