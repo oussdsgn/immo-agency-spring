@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { I18n } from './core/i18n/i18n.service';
 import { BackButton } from './core/back-button';
+import { ServerWake } from './core/server-wake';
 import { ConfirmHost } from './shared/confirm';
 import { ToastHost } from './shared/toast';
 
@@ -17,5 +18,6 @@ export class App {
 
   constructor() {
     inject(BackButton).start();
+    inject(ServerWake).start();
   }
 }

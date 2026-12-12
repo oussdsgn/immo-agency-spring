@@ -1,10 +1,17 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, finalize, retry, throwError, timer } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { ApiProblem } from './models';
+import { ServerWake } from './server-wake';
+
+/** Attentes successives (ms) quand le serveur se réveille : environ deux minutes en tout. */
+const WAKE_DELAYS = [1500, 2500, 4000, 6000, 8000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000];
+
+/** Réponse typique d’un serveur endormi ou en train de démarrer. */
+const asleep = (e: unknown) => e instanceof HttpErrorResponse && [0, 502, 503, 504].includes(e.status);
 
 /** Ajoute le jeton aux appels de l’API (et seulement à ceux-là) ; une réponse 401 ferme la session. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -13,7 +20,25 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = auth.token();
   const toApi = req.url.startsWith(environment.apiUrl);
   const request = token && toApi ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
-  return next(request).pipe(
+  // On ne rejoue que ce qui ne risque pas d’être enregistré deux fois : lectures et connexion.
+  const replayable = toApi && (req.method === 'GET' || req.method === 'HEAD' || req.url.endsWith('/auth/login'));
+  const wake = inject(ServerWake);
+  let waited = false;
+  const sent = !replayable
+    ? next(request)
+    : next(request).pipe(
+        retry({
+          count: WAKE_DELAYS.length,
+          delay: (e: unknown, attempt: number) => {
+            if (!asleep(e) || (typeof navigator !== 'undefined' && navigator.onLine === false)) return throwError(() => e);
+            waited = true;
+            wake.waking.set(true);
+            return timer(WAKE_DELAYS[attempt - 1]);
+          },
+        }),
+        finalize(() => waited && wake.waking.set(false)),
+      );
+  return sent.pipe(
     catchError((e: unknown) => {
       if (e instanceof HttpErrorResponse && e.status === 401 && token && !req.url.endsWith('/auth/me')) auth.logout();
       // Agence suspendue pendant la session : l’agent est conduit vers l’écran d’explication.

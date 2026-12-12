@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { problem } from '../../core/http';
+import { ServerWake } from '../../core/server-wake';
 import { StaffLayout } from './staff-layout';
 
 @Component({
@@ -20,7 +21,8 @@ import { StaffLayout } from './staff-layout';
           <app-password-reveal><input #pw id="pw" name="pw" class="input" type="password" autocomplete="current-password" required [(ngModel)]="password" /></app-password-reveal>
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error() }}</p> }
-        <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">Se connecter</button>
+        <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">{{ busy() ? 'Connexion…' : 'Se connecter' }}</button>
+        @if (busy() && wake.waking()) { <p class="text-center text-sm text-muted" role="status">Le serveur se réveille, cela peut prendre jusqu’à une minute…</p> }
       </form>
       @if (admin) {
         <p class="mt-6 text-center text-sm text-muted">Membre de l’équipe ? <a routerLink="/agence/connexion" class="font-bold text-brand-ink hover:underline">Espace agence</a></p>
@@ -32,6 +34,7 @@ import { StaffLayout } from './staff-layout';
 export class StaffSignIn {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected readonly wake = inject(ServerWake);
   /** Même formulaire pour /agence/connexion et /admin/connexion. */
   protected readonly admin = inject(ActivatedRoute).snapshot.data['area'] === 'admin';
   email = '';

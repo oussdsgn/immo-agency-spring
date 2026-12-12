@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { errorKey } from '../core/http';
+import { ServerWake } from '../core/server-wake';
 import { TPipe } from '../core/i18n/t.pipe';
 import { AuthLayout } from './layout';
 
@@ -27,6 +28,7 @@ import { AuthLayout } from './layout';
         </div>
         @if (error()) { <p class="field-error" role="alert">{{ error()! | t }}</p> }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !email || !password">{{ (busy() ? 'common.loading' : 'auth.signIn') | t }}</button>
+        @if (busy() && wake.waking()) { <p class="text-center text-sm text-muted" role="status">{{ 'auth.serverWaking' | t }}</p> }
       </form>
       <p class="mt-6 text-center text-sm text-muted">{{ 'auth.noAccount' | t }}
         <a routerLink="/inscription" class="font-bold text-brand-ink hover:underline">{{ 'auth.createAccount' | t }}</a></p>
@@ -37,6 +39,7 @@ import { AuthLayout } from './layout';
 export class SignIn {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected readonly wake = inject(ServerWake);
   email = '';
   password = '';
   protected readonly busy = signal(false);
