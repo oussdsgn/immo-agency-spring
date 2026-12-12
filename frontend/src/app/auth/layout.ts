@@ -15,11 +15,11 @@ import { Logo } from '../shared/logo';
         <app-building class="absolute inset-0" palette="sand" styleName="block" [floors]="6" />
       </div>
       <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-10">
-        <div class="flex items-center justify-between">
-          <a [routerLink]="homeLink()"><app-logo /></a>
-          <app-lang-switch />
+        <div class="flex justify-end"><app-lang-switch /></div>
+        <div class="flex flex-1 items-center justify-center py-8">
+          <a [routerLink]="homeLink()" class="rounded-2xl"><app-logo [stacked]="true" /></a>
         </div>
-        <div class="my-auto pt-10">
+        <div>
           <h1 class="page-title">{{ title() }}</h1>
           @if (subtitle()) { <p class="mt-2 text-muted">{{ subtitle() }}</p> }
           <div class="mt-7"><ng-content /></div>

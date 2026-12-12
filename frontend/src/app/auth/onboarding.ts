@@ -22,15 +22,13 @@ const SLIDES = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-8" [attr.aria-label]="'onboarding.label' | t">
-      <div class="flex items-center justify-between">
-        <app-logo />
-        <div class="flex items-center gap-2">
-          <app-lang-switch />
-          @if (index() < slides.length - 1) { <button type="button" class="btn-ghost" (click)="finish()">{{ 'onboarding.skip' | t }}</button> }
-        </div>
+      <div class="flex items-center justify-between gap-2">
+        <app-lang-switch />
+        @if (index() < slides.length - 1) { <button type="button" class="btn-ghost" (click)="finish()">{{ 'onboarding.skip' | t }}</button> }
       </div>
+      <div class="flex justify-center pt-4 pb-7"><app-logo [stacked]="true" /></div>
       @let s = slides[index()];
-      <div class="mt-8 flex flex-1 flex-col animate-fade-up" aria-live="polite">
+      <div class="flex flex-1 flex-col animate-fade-up" aria-live="polite">
         <div class="relative aspect-[4/3] overflow-hidden rounded-sheet">
           <app-building class="absolute inset-0" [palette]="s.palette" [styleName]="s.style" [floors]="5" />
           <span class="absolute start-4 bottom-4 grid size-12 place-items-center rounded-full bg-surface text-brand shadow-raised"><app-icon [name]="s.icon" [size]="22" /></span>
