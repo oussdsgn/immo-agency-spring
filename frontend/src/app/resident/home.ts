@@ -42,7 +42,7 @@ import { ResidentStore } from './store';
     <nav class="stagger mt-5 grid grid-cols-4 gap-2 sm:gap-3" [attr.aria-label]="'home.shortcuts' | t">
       @for (q of quick; track q.to) {
         <a [routerLink]="q.to" class="card card-hover flex flex-col items-center gap-2 px-1 py-3 text-center">
-          <span class="grid size-11 place-items-center rounded-2xl" [class]="q.tone"><app-icon [name]="q.icon" [size]="22" /></span>
+          <span class="grid size-11 place-items-center rounded-tile" [class]="q.tone"><app-icon [name]="q.icon" [size]="22" /></span>
           <span class="text-2xs leading-tight font-bold text-ink-soft sm:text-xs">{{ q.label | t }}</span>
         </a>
       }
@@ -114,7 +114,7 @@ import { ResidentStore } from './store';
     </section>
 
     <a routerLink="/acquerir" class="card card-hover mt-8 flex items-center gap-4 overflow-hidden bg-linear-to-br from-dev-soft to-surface p-5">
-      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-dev text-white shadow-sm"><app-icon name="KeyRound" [size]="22" /></span>
+      <span class="grid size-12 shrink-0 place-items-center rounded-tile bg-dev text-white shadow-card"><app-icon name="KeyRound" [size]="22" /></span>
       <span class="min-w-0 flex-1"><span class="block font-bold text-ink">{{ 'home.discoverTitle' | t }}</span>
         <span class="block text-sm text-muted">{{ 'home.discoverBody' | t }}</span></span>
       <app-icon name="ChevronRight" class="flip-rtl text-muted" />

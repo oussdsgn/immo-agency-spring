@@ -37,7 +37,7 @@ const NOTES: Record<string, string> = {
               <span class="badge badge-md" [class]="r.urgency === 'URGENT' ? 'bg-danger-soft text-danger-ink' : 'bg-sunken text-ink-soft'">{{ fr.urgency[r.urgency] }}</span>
               <span class="badge badge-md bg-sunken font-semibold text-ink-soft">{{ fr.category[r.category] }} · {{ fr.location[d.location] }}</span>
             </div>
-            <h1 class="mt-3 text-xl leading-snug font-bold text-ink">{{ r.title }}</h1>
+            <h1 class="page-title mt-3 leading-snug">{{ r.title }}</h1>
             <p class="mt-3 text-sm whitespace-pre-line text-ink-soft">{{ d.description }}</p>
             <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2">
               <div class="flex gap-2"><app-icon name="Building2" class="text-muted" /><div><dt class="text-xs text-muted">Logement</dt><dd class="font-semibold text-ink">{{ unit(r) }}{{ r.unitFloor !== null ? ' · Étage ' + r.unitFloor : '' }}</dd></div></div>

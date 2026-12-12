@@ -25,7 +25,7 @@ export function initials(name: string): string {
   selector: 'app-agency-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'inline-grid shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-surface bg-surface shadow-sm',
+    class: 'inline-grid shrink-0 place-items-center overflow-hidden rounded-tile border-2 border-surface bg-surface shadow-card',
     '[style.width.px]': 'size()', '[style.height.px]': 'size()',
   },
   template: `

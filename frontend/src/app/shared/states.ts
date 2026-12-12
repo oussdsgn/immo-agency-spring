@@ -11,7 +11,7 @@ import { Icon } from './icon';
         <span class="absolute inset-0 rounded-full bg-linear-to-br from-brand-soft to-info-soft"></span>
         <span class="absolute -end-1 top-1 size-2.5 rounded-full bg-brand/40"></span>
         <span class="absolute -start-1.5 bottom-2 size-1.5 rounded-full bg-info-ink/40"></span>
-        <span class="relative grid size-11 animate-float place-items-center rounded-2xl bg-surface text-brand-ink shadow-raised"><app-icon [name]="icon()" [size]="22" /></span>
+        <span class="relative grid size-11 animate-float place-items-center rounded-tile bg-surface text-brand-ink shadow-raised"><app-icon [name]="icon()" [size]="22" /></span>
       </span>
       <p class="mt-4 font-bold text-ink">{{ title() }}</p>
       @if (body()) { <p class="mt-1 max-w-sm text-sm text-muted">{{ body() }}</p> }

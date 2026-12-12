@@ -60,7 +60,7 @@ type Filter = (typeof FILTERS)[number]['id'];
             [class.border-danger-ink/40]="!a.active" [attr.aria-label]="a.name">
             <div class="relative">
               <app-agency-cover [agency]="a" class="h-24" [class.grayscale]="!a.active" />
-              <span class="badge absolute end-3 top-3 shadow-sm"
+              <span class="badge absolute end-3 top-3 shadow-card"
                 [class]="a.active ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger-ink'">{{ a.active ? 'Active' : 'Suspendue' }}</span>
               <app-agency-logo [agency]="a" [size]="60" class="absolute -bottom-7 start-4" />
             </div>

@@ -35,7 +35,7 @@ const PRIORITY = (a: AgencyReportSummaryDto, b: AgencyReportSummaryDto) =>
       </div>
     </section>
     @if (list.error()) {
-      <p class="card p-4 text-sm text-danger-ink" role="alert">Impossible de charger les signalements. <button type="button" class="underline" (click)="list.load()">Réessayer</button></p>
+      <p class="card p-4 text-sm text-danger-ink" role="alert">Impossible de charger les signalements. <button type="button" class="link" (click)="list.load()">Réessayer</button></p>
     } @else if (!list.data()) {
       <app-loading [count]="3" />
     } @else {

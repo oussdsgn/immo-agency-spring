@@ -217,11 +217,25 @@ cd android && ./gradlew assembleDebug
 
 ## Système de design (frontend)
 
-Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `frontend/src/styles.css` (`@theme`). Composants à réutiliser plutôt que des classes ad hoc :
+Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `frontend/src/styles.css` (`@theme`).
+
+Jetons à connaître :
+
+| Jeton | Usage |
+|---|---|
+| `brand-strong` | Fond du bouton principal et des compteurs : le blanc y atteint 4,7:1 (l’orange `brand` seul, 3,5:1, est réservé aux icônes et accents) |
+| `muted` | Texte secondaire, ≥ 4,5:1 sur `canvas`, `surface` et `sunken` |
+| `line-input` | Contour des champs (≥ 3:1 sur blanc) ; `line` / `line-strong` pour les séparateurs |
+| `text-input` | Taille du texte saisi (15 px) |
+| `rounded-control` / `-card` / `-sheet` / `-tile` / `-panel` | Champs et boutons · cartes · feuilles et barres · tuiles d’icône · panneaux de verre flottants |
+| `shadow-card` / `-raised` / `-brand` / `-glass` / `-pill`, `drop-shadow-mark` | Élévations ; `pill` = onglet actif de la barre du bas résident, `mark` = symbole du logo |
+ Composants à réutiliser plutôt que des classes ad hoc :
 
 | Classe | Usage |
 |---|---|
 | `btn-primary` / `btn-secondary` / `btn-ghost` / `btn-danger` / `btn-ghost-danger` | Boutons (cible tactile 44 px, état désactivé neutre, `aria-busy`) ; `btn-sm` pour les actions de ligne |
+| `btn-icon` / `btn-icon-danger` (+ `btn-icon-sm` 32 px, `btn-icon-xs` 24 px) | Boutons avec icône seule (40 px) ; `aria-label` obligatoire |
+| `display-title`, `page-title`, `section-title` | Titres : grand titre d’accueil ou de diapositive · titre de page · titre de section |
 | `badge` (+ `badge-md`, `badge-success`, `-danger`, `-progress`, `-info`, `-attention`, `-brand`, `-solid`) | Pastilles de statut |
 | `link`, `back-link` | Liens texte et retour |
 | `tile`, `tile-label`, `tile-value` | Indicateurs chiffrés |
@@ -230,9 +244,21 @@ Les jetons (couleurs, rayons, ombres, tailles dont `text-2xs`) sont dans `fronte
 | `hero`, `btn-light`, `btn-glass` | Bandeau d’accueil (salutation selon l’heure, résumé du jour, actions rapides) |
 | `card-hover` | Carte cliquable qui se soulève au survol |
 | `stagger` | Les enfants apparaissent l’un après l’autre |
-| `nav-item` (+ `active`) | Entrée de menu latéral ; l’entrée active est une pastille de verre blanche |
+| `nav-item` (+ `active`), `nav-signout` | Entrée de menu latéral ; l’entrée active est une pastille de verre blanche · bouton Déconnexion en bas du menu |
 | `glass`, `glass-bar`, `glass-sidebar` | Verre dépoli (« liquid glass ») : cartes, barres flottantes, menu latéral flottant. Les tableaux restent sur fond blanc plein ; repli en fond plein sans `backdrop-filter`, avec « transparence réduite » ou sur téléphone lent (`html.no-glass`) |
 
-Composants Angular partagés : `app-avatar` (initiales colorées de façon stable), `app-skyline` (illustration décorative), `app-empty` (état vide illustré), `app-kpi` (indicateur cliquable).
+Composants Angular partagés (`frontend/src/app/shared`) :
+
+| Composant | Usage |
+|---|---|
+| `app-logo` | Logo ; `[large]` plus grand, `[stacked]` vertical et centré (accueil, connexion). Toujours en latin, de gauche à droite |
+| `app-loading`, `app-empty`, `app-error` (+ `(retry)`) | Chargement, état vide illustré, erreur avec « Réessayer » |
+| `app-status`, `app-urgency` | Pastilles de statut et d’urgence d’un signalement |
+| `app-avatar` | Initiales colorées de façon stable |
+| `app-icon` | Icône Lucide déclarée dans `shared/icons.ts` |
+| `app-building`, `app-skyline` | Illustrations décoratives (leurs palettes sont propres à l’illustration) |
+| `app-password-reveal`, `app-lang-switch`, `app-fullscreen-toggle` | Afficher le mot de passe · français/arabe · plein écran (tableaux de bord, masqué si non pris en charge) |
+| `app-toasts` + service `Toasts` | Messages brefs après une action |
+| `app-confirm` + service `Confirm` | Dialogue de confirmation natif ; Échap et le bouton retour Android le ferment |
 
 Les confirmations passent par le service `Confirm` (`shared/confirm.ts`, dialogue natif accessible) — jamais `window.confirm()`.

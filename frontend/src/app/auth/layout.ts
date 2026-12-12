@@ -17,7 +17,7 @@ import { Logo } from '../shared/logo';
       <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-10">
         <div class="flex justify-end"><app-lang-switch /></div>
         <div class="flex flex-1 items-center justify-center py-8">
-          <a [routerLink]="homeLink()" class="rounded-2xl"><app-logo [stacked]="true" /></a>
+          <a [routerLink]="homeLink()" class="rounded-tile"><app-logo [stacked]="true" /></a>
         </div>
         <div>
           <h1 class="page-title">{{ title() }}</h1>

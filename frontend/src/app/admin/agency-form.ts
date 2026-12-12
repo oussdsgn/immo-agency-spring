@@ -37,7 +37,7 @@ const EMPTY = (): Form => ({
             <div>
               <span class="label">Logo</span>
               <div class="flex items-center gap-3">
-                <span class="grid size-24 place-items-center overflow-hidden rounded-2xl border border-line bg-sunken">
+                <span class="grid size-24 place-items-center overflow-hidden rounded-tile border border-line bg-sunken">
                   @if (logo(); as l) { <img [src]="l" alt="Logo" class="size-full object-contain p-1" /> }
                   @else { <span class="text-2xl font-extrabold text-muted">{{ letters() }}</span> }
                 </span>

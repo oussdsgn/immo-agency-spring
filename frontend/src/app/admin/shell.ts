@@ -47,7 +47,7 @@ const NAV = [
               <div class="min-w-0"><p class="truncate text-sm font-bold text-ink">{{ auth.user()?.fullName }}</p>
                 <p class="text-xs text-muted">Administrateur</p></div>
             </div>
-            <button type="button" class="mt-2 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm font-semibold text-ink-soft hover:bg-sunken hover:text-ink" (click)="auth.logout()">
+            <button type="button" class="nav-signout" (click)="auth.logout()">
               <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
           </div>
         </div>

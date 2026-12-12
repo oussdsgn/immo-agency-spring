@@ -21,7 +21,7 @@ import { contractState } from './agency-ui';
       <div class="relative max-w-xl">
         <p class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold tracking-wide uppercase ring-1 ring-white/25">
           <app-icon name="ShieldCheck" [size]="14" />Administration</p>
-        <h1 class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ greeting }}, {{ firstName() }}
+        <h1 class="display-title mt-3">{{ greeting }}, {{ firstName() }}
           <span class="inline-block origin-[70%_70%] animate-wave" aria-hidden="true">👋</span></h1>
         <p class="mt-2 text-white/90"><span class="first-letter:uppercase inline-block">{{ today_ }}</span> · {{ summary() }}</p>
         <div class="mt-5 flex flex-wrap gap-2">

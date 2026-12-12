@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     @if (stacked()) {
       <span class="inline-flex flex-col items-center" dir="ltr">
         <span class="sr-only">IMMO Agency</span>
-        <img src="logo-mark.svg" alt="" aria-hidden="true" class="size-20 shrink-0 object-contain drop-shadow-[0_10px_18px_rgba(47,99,170,0.18)]" />
+        <img src="logo-mark.svg" alt="" aria-hidden="true" class="size-20 shrink-0 object-contain drop-shadow-mark" />
         <span class="mt-3 flex flex-col items-center font-sans leading-none" aria-hidden="true">
           <span class="text-[2rem] font-extrabold tracking-tight text-brand-blue">IMMO</span>
           <span class="mt-1.5 ps-[0.42em] text-xs font-semibold tracking-[0.42em] text-brand">AGENCY</span>

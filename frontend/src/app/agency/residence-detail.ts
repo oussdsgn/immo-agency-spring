@@ -103,19 +103,19 @@ interface UnitDraft { number: string; floor: number | null; areaSqm: number | nu
                       <td class="px-2">{{ u.floor ?? '—' }}</td>
                       <td class="px-2">{{ u.areaSqm ? u.areaSqm + ' m²' : '—' }}{{ u.rooms ? ' · ' + u.rooms + ' p.' : '' }}</td>
                       <td class="px-2"><span class="inline-flex items-center gap-1">
-                        <code class="rounded bg-sunken px-2 py-0.5 font-mono font-bold tracking-wider text-ink">{{ u.accessCode }}</code>
-                        <button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken" (click)="copy(u.accessCode)" aria-label="Copier le code"><app-icon name="Copy" [size]="14" /></button>
-                        @if (manage) { <button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken" (click)="regenerate(u)" aria-label="Générer un nouveau code"><app-icon name="RefreshCw" [size]="14" /></button> }
+                        <code class="rounded-md bg-sunken px-2 py-0.5 font-mono font-bold tracking-wider text-ink">{{ u.accessCode }}</code>
+                        <button type="button" class="btn-icon btn-icon-sm" (click)="copy(u.accessCode)" aria-label="Copier le code"><app-icon name="Copy" [size]="14" /></button>
+                        @if (manage) { <button type="button" class="btn-icon btn-icon-sm" (click)="regenerate(u)" aria-label="Générer un nouveau code"><app-icon name="RefreshCw" [size]="14" /></button> }
                       </span></td>
                       <td class="px-2">
                         @for (m of u.occupants; track m.userId) {
                           <span class="me-1 mb-1 inline-flex items-center gap-1 rounded-full bg-sunken py-0.5 ps-2.5 pe-1 text-xs">
                             {{ m.fullName }} ({{ m.occupancy === 'OWNER' ? 'propriétaire' : 'locataire' }})
-                            @if (manage) { <button type="button" class="grid size-5 place-items-center rounded-full hover:bg-line" (click)="removeMember(u, m)" [attr.aria-label]="'Retirer ' + m.fullName"><app-icon name="X" [size]="12" /></button> }
+                            @if (manage) { <button type="button" class="btn-icon-danger btn-icon-xs" (click)="removeMember(u, m)" [attr.aria-label]="'Retirer ' + m.fullName"><app-icon name="X" [size]="12" /></button> }
                           </span>
                         } @empty { <span class="text-xs text-muted">Aucun</span> }
                       </td>
-                      <td class="px-2 text-end">@if (manage) {<button type="button" class="grid size-8 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger-ink" (click)="removeUnit(u)" [attr.aria-label]="'Supprimer le logement ' + u.number"><app-icon name="Trash2" [size]="14" /></button>}</td>
+                      <td class="px-2 text-end">@if (manage) {<button type="button" class="btn-icon-danger btn-icon-sm" (click)="removeUnit(u)" [attr.aria-label]="'Supprimer le logement ' + u.number"><app-icon name="Trash2" [size]="14" /></button>}</td>
                     </tr>
                   }
                 </tbody>

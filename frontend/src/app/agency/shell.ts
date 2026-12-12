@@ -56,7 +56,7 @@ const NAV = [
             @if (auth.user()?.agencyName; as ag) {
               <p class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink"><app-icon name="Landmark" [size]="12" />{{ ag }}</p>
             }
-            <button type="button" class="mt-2 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm font-semibold text-ink-soft hover:bg-sunken hover:text-ink" (click)="signOut()">
+            <button type="button" class="nav-signout" (click)="signOut()">
               <app-icon name="LogOut" [size]="16" />Se déconnecter</button>
           </div>
         </div>
@@ -85,7 +85,7 @@ const NAV = [
             [attr.aria-label]="'Alertes' + (alerts.unread() ? ' (' + alerts.unread() + ' non lues)' : '')" [attr.aria-expanded]="open()" (click)="open.set(!open())">
             <app-icon name="Bell" />
             @if (alerts.unread() > 0) {
-              <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand px-1 text-2xs leading-4.5 font-bold text-white ring-2 ring-canvas">{{ alerts.unread() > 9 ? '9+' : alerts.unread() }}</span>
+              <span class="absolute -end-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-brand-strong px-1 text-2xs leading-4.5 font-bold text-white ring-2 ring-canvas">{{ alerts.unread() > 9 ? '9+' : alerts.unread() }}</span>
             }
           </button>
           @if (open()) {

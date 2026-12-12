@@ -34,7 +34,7 @@ const SLIDES = [
           <span class="absolute start-4 bottom-4 grid size-12 place-items-center rounded-full bg-surface text-brand shadow-raised"><app-icon [name]="s.icon" [size]="22" /></span>
         </div>
         <p class="mt-6 text-xs font-semibold text-muted">{{ 'onboarding.slideOf' | t: { current: index() + 1, total: slides.length } }}</p>
-        <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-ink">{{ 'onboarding.slides.' + s.key + '.title' | t }}</h1>
+        <h1 class="display-title mt-2">{{ 'onboarding.slides.' + s.key + '.title' | t }}</h1>
         <p class="mt-3 text-ink-soft">{{ 'onboarding.slides.' + s.key + '.body' | t }}</p>
       </div>
       <div class="mt-8 flex items-center justify-between gap-3">
