@@ -1,5 +1,8 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
+.env
+.editorconfig
+Dockerfile
+nginx.conf
 # Compiled output
 /dist
 /tmp
@@ -37,8 +40,11 @@ yarn-error.log
 /libpeerconnection.log
 testem.log
 /typings
-__screenshots__/
+_screenshots_/
 
 # System files
 .DS_Store
 Thumbs.db
+
+src/environments/environment.ts
+!.env.example
